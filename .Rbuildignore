@@ -26,3 +26,4 @@ CLAUDE.md
 ^\.claude$
 ^\.positai$
 AGENTS.md
+^tests/testthat/Rplots\.pdf$
