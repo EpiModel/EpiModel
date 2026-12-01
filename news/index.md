@@ -86,6 +86,11 @@
   [`remove_node_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md)
   now stop with an error when `posit_ids` holds `NA` or values below 1
   ([\#1143](https://github.com/EpiModel/EpiModel/issues/1143)).
+- Two-group ICMs with unequal group sizes now balance acts on the size
+  of the group named in `balance`, as documented and as
+  [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) does;
+  they previously used the mean of the two group sizes for either
+  setting ([\#1152](https://github.com/EpiModel/EpiModel/issues/1152)).
 
 ### OTHER
 
