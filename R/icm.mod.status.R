@@ -153,12 +153,10 @@ infection.icm.bip <- function(dat, at) {
 
   ## Expected acts
   if (dat$param$balance == "g1") {
-    acts <- round(dat$param$act.rate *
-                    (dat$epi$num[at - 1] + dat$epi$num.g2[at - 1]) / 2)
+    acts <- round(dat$param$act.rate * dat$epi$num[at - 1])
   }
   if (dat$param$balance == "g2") {
-    acts <- round(dat$param$act.rate.g2 *
-                    (dat$epi$num[at - 1] + dat$epi$num.g2[at - 1]) / 2)
+    acts <- round(dat$param$act.rate.g2 * dat$epi$num.g2[at - 1])
   }
 
 

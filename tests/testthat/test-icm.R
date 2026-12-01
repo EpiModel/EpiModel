@@ -148,6 +148,28 @@ test_that("Act rate balance works when specified to g2", {
   expect_is(x, "icm")
 })
 
+test_that("Two-group ICM balances acts using the controlling group size", {
+  set.seed(123)
+  init_i <- init.icm(s.num = 400, i.num = 100, s.num.g2 = 2000, i.num.g2 = 500)
+  ctrl_i <- control.icm(type = "SI", nsteps = 2, nsims = 40, verbose = FALSE)
+
+  # balance = "g1": acts = act.rate * N1 = 0.4 * 500 = 200
+  # E[si.flow.g2] at step 2 = 200 * (100/500) * (2000/2500) * 0.5 = 16
+  param_g1 <- param.icm(inf.prob = 0.5, inf.prob.g2 = 0.5,
+                        act.rate = 0.4, balance = "g1")
+  mod_g1 <- icm(param_g1, init_i, ctrl_i)
+  mean_g1 <- mean(as.numeric(mod_g1$epi$si.flow.g2[2, ]))
+  expect_equal(mean_g1, 16, tolerance = 0.15)
+
+  # balance = "g2": acts = act.rate.g2 * N2 = 0.4 * 2500 = 1000
+  # E[si.flow.g2] at step 2 = 1000 * (100/500) * (2000/2500) * 0.5 = 80
+  param_g2 <- param.icm(inf.prob = 0.5, inf.prob.g2 = 0.5,
+                        act.rate.g2 = 0.4, balance = "g2")
+  mod_g2 <- icm(param_g2, init_i, ctrl_i)
+  mean_g2 <- mean(as.numeric(mod_g2$epi$si.flow.g2[2, ]))
+  expect_equal(mean_g2, 80, tolerance = 0.15)
+})
+
 context("ICM Extension Models Not Supported")
 
 test_that("ICM rejects custom module arguments", {
