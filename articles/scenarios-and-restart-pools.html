@@ -14,6 +14,12 @@
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Running Scenarios in Batches and From Restart Pools">
 <link rel="icon" href="https://epimodel.github.io/sismid/images/movie.gif" type="image/gif">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JL64DTF607"></script><script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-JL64DTF607');
+</script>
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -58,7 +64,7 @@
                         <h4 data-toc-skip class="author">EpiModel
 v2.7.1</h4>
             
-            <h4 data-toc-skip class="date">2026-12-01</h4>
+            <h4 data-toc-skip class="date">2026-12-13</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/EpiModel/EpiModel/blob/main/vignettes/scenarios-and-restart-pools.Rmd" class="external-link"><code>vignettes/scenarios-and-restart-pools.Rmd</code></a></small>
       <div class="d-none name"><code>scenarios-and-restart-pools.Rmd</code></div>
@@ -166,19 +172,19 @@ plan, so that it starts no R sessions.</p>
 <span><span class="co">#&gt; Starting simulation for scenario: base</span></span>
 <span><span class="co">#&gt; Batch number: 1 / 2</span></span>
 <span><span class="co">#&gt; Saving simulation in file: sim__base__1.rds</span></span>
-<span><span class="co">#&gt; Done in: 1.759806 secs</span></span>
+<span><span class="co">#&gt; Done in: 3.295579 secs</span></span>
 <span><span class="co">#&gt; Starting simulation for scenario: base</span></span>
 <span><span class="co">#&gt; Batch number: 2 / 2</span></span>
 <span><span class="co">#&gt; Saving simulation in file: sim__base__2.rds</span></span>
-<span><span class="co">#&gt; Done in: 1.599542 secs</span></span>
+<span><span class="co">#&gt; Done in: 2.872486 secs</span></span>
 <span><span class="co">#&gt; Starting simulation for scenario: low_inf</span></span>
 <span><span class="co">#&gt; Batch number: 1 / 2</span></span>
 <span><span class="co">#&gt; Saving simulation in file: sim__low_inf__1.rds</span></span>
-<span><span class="co">#&gt; Done in: 1.610402 secs</span></span>
+<span><span class="co">#&gt; Done in: 2.865285 secs</span></span>
 <span><span class="co">#&gt; Starting simulation for scenario: low_inf</span></span>
 <span><span class="co">#&gt; Batch number: 2 / 2</span></span>
 <span><span class="co">#&gt; Saving simulation in file: sim__low_inf__2.rds</span></span>
-<span><span class="co">#&gt; Done in: 1.59841 secs</span></span></code></pre></div>
+<span><span class="co">#&gt; Done in: 2.885513 secs</span></span></code></pre></div>
 <p>With a <code>multisession</code> plan, each simulation runs in a
 separate R session that has neither the global objects nor the attached
 packages of the current one. Modules written in a script must therefore
@@ -195,10 +201,10 @@ their scenario and batch number.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 3</span></span></span>
 <span><span class="co">#&gt;   file_path                                           scenario_name batch_number</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims/sim__base_… base                     1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims/sim__base_… base                     2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims/sim__low_i… low_inf                  1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims/sim__low_i… low_inf                  2</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims/sim__base_… base                     1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims/sim__base_… base                     2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims/sim__low_i… low_inf                  1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims/sim__low_i… low_inf                  2</span></span></code></pre></div>
 <p><code><a href="../reference/merge_netsim_scenarios.html">merge_netsim_scenarios()</a></code> merges the batches of each
 scenario into a single <code>netsim</code> object, saved as
 <code>merged__&lt;scenario&gt;.rds</code>.</p>
@@ -268,8 +274,8 @@ time steps, and <code>cols</code> only some columns.
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
 <span><span class="co">#&gt;   file_path                                                  scenario_name</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> /tmp/RtmpbNcXpi/scenarios-vignette/tibbles/df__base.rds    base         </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> /tmp/RtmpbNcXpi/scenarios-vignette/tibbles/df__low_inf.rds low_inf</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> /tmp/RtmpR3W3t3/scenarios-vignette/tibbles/df__base.rds    base         </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> /tmp/RtmpR3W3t3/scenarios-vignette/tibbles/df__low_inf.rds low_inf</span></span>
 <span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">infos</span><span class="op">$</span><span class="va">file_path</span>, <span class="va">readRDS</span><span class="op">)</span>, .id <span class="op">=</span> <span class="st">"scenario"</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">scenario</span> <span class="op">&lt;-</span> <span class="va">infos</span><span class="op">$</span><span class="va">scenario_name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">scenario</span><span class="op">)</span><span class="op">]</span></span>
@@ -371,10 +377,10 @@ start at <code>start = 2</code>. Here they run 25 more time steps.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 3</span></span></span>
 <span><span class="co">#&gt;   file_path                                           scenario_name batch_number</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                               <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims_restart/si… base                     1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims_restart/si… base                     2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims_restart/si… low_inf                  1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> /tmp/RtmpbNcXpi/scenarios-vignette/sims_restart/si… low_inf                  2</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims_restart/si… base                     1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims_restart/si… base                     2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims_restart/si… low_inf                  1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> /tmp/RtmpR3W3t3/scenarios-vignette/sims_restart/si… low_inf                  2</span></span></code></pre></div>
 <p><code><a href="../reference/netsim_scenarios.html">netsim_scenarios()</a></code> runs each batch with
 <code><a href="../reference/netsim_path_wrapper.html">netsim_path_wrapper()</a></code>, which can also be called directly to
 run some simulations from a pool or from a single file. It returns a
@@ -390,7 +396,7 @@ records the restart point used.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">sims</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">restart_point</span></span>
 <span><span class="co">#&gt; $sim1</span></span>
-<span><span class="co">#&gt; [1] "/tmp/RtmpbNcXpi/scenarios-vignette/pool/2.rds"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "/tmp/RtmpR3W3t3/scenarios-vignette/pool/2.rds"</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
