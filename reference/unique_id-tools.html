@@ -7,11 +7,43 @@ they are deactivated."><meta property="og:description" content="EpiModel refers 
 (posit_ids), which describe the position of a node in the
 attr vector, or by unique identifiers
 (unique_ids), which allow references to nodes even after
-they are deactivated."><link rel="icon" href="https://epimodel.github.io/sismid/images/movie.gif" type="image/gif"><script async src="https://www.googletagmanager.com/gtag/js?id=G-JL64DTF607"></script><script>
+they are deactivated."><link rel="icon" href="https://epimodel.github.io/sismid/images/movie.gif" type="image/gif"><!-- Google Analytics, unless this browser has said not to count it:
+     ?notrack=1 at the end of an address on epimodel.github.io stops the
+     counting in this browser from then on (for the Gallery and the
+     course too, which share the address), and ?notrack=0 starts it
+     again. The same loader is in those two sites. --><script>
+(function () {
+  var id = 'G-JL64DTF607';
+  var said = null;
+  var off = false;
+  try {
+    said = new URLSearchParams(location.search).get('notrack');
+    if (said === '1') localStorage.setItem('notrack', '1');
+    if (said === '0') localStorage.removeItem('notrack');
+    off = said === '1' || localStorage.getItem('notrack') === '1';
+  } catch (e) {
+    off = said === '1';
+  }
+  if (said === '1' || said === '0') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var note = document.createElement('div');
+      note.setAttribute('role', 'status');
+      note.textContent = said === '1' ? 'Visits from this browser are no longer counted on this site.' : 'Visits from this browser are counted again on this site.';
+      note.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:10000;max-width:22rem;padding:10px 14px;border-radius:8px;background:#17324d;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25)';
+      document.body.appendChild(note);
+      setTimeout(function () { note.remove(); }, 8000);
+    });
+  }
+  if (off) return;
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-JL64DTF607');
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', id);
+  var tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  document.head.appendChild(tag);
+})();
 </script></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
