@@ -285,7 +285,9 @@ nodal degrees in a different network.}
 \item{ergmkit}{If \code{TRUE}, use ergmkit for network timesteps. Requires
 \code{tergmLite = TRUE} and the optional \code{ergmkit} package (version 0.1.0
 or later). Only models supported by \code{ergmkit::ergm_spec()} can use
-this engine. Defaults to \code{FALSE}.}
+this engine. Defaults to \code{FALSE}. When enabled, \code{\link[=netsim]{netsim()}} sets the
+extension control \code{inst.resim} to \code{"tergm"} so extensions can route
+duration-one layers through the selected EpiModel engine.}
 
 \item{ergmkit.control}{Optional control from \code{ergmkit::stergm_control()} or
 \code{ergmkit::as_stergm_control()}, used when \code{ergmkit = TRUE}.

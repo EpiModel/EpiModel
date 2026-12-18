@@ -594,7 +594,9 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #' @param ergmkit If `TRUE`, use ergmkit for network timesteps. Requires
 #'        `tergmLite = TRUE` and the optional `ergmkit` package (version 0.1.0
 #'        or later). Only models supported by `ergmkit::ergm_spec()` can use
-#'        this engine. Defaults to `FALSE`.
+#'        this engine. Defaults to `FALSE`. When enabled, [netsim()] sets the
+#'        extension control `inst.resim` to `"tergm"` so extensions can route
+#'        duration-one layers through the selected EpiModel engine.
 #' @param ergmkit.control Optional control from `ergmkit::stergm_control()` or
 #'        `ergmkit::as_stergm_control()`, used when `ergmkit = TRUE`.
 #'        For example, `ergmkit::stergm_control(separable = TRUE)` selects the
