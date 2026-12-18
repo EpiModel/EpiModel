@@ -21,6 +21,14 @@ ergmkit_config <- function(dat, network, nwparam) {
     ergmkit::ergm_spec(nwparam$coef.diss$dissolution, node_attributes)
   }
 
+  control <- get_network_control(dat, network, "ergmkit.control", override.null.error = TRUE)
+  if (is.null(control)) {
+    control <- ergmkit::as_stergm_control(
+      get_network_control(dat, network, "set.control.tergm"),
+      discordance_fraction = if (!has_persistence) 0
+    )
+  }
+
   list(
     formation = formation,
     persistence = persistence,
@@ -32,10 +40,7 @@ ergmkit_config <- function(dat, network, nwparam) {
     persistence_index = if (has_persistence) {
       ergmkit::spec_coef_index(persistence, nwparam$coef.diss$coef.adj)
     },
-    control = ergmkit::as_stergm_control(
-      get_network_control(dat, network, "set.control.tergm"),
-      discordance_fraction = if (!has_persistence) 0
-    )
+    control = control
   )
 }
 
