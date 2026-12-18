@@ -126,7 +126,7 @@ simulate_dat <- function(dat, at, network = 1L, nsteps = 1L) {
     return(simulate_model_free_dat(dat, at, network, nsteps))
   }
 
-  if (isTRUE(get_control(dat, "ergmkit", override.null.error = TRUE))) {
+  if (isTRUE(dat$control[["ergmkit"]])) {
     return(simulate_dat_ergmkit(dat, at, network, nsteps))
   }
 
