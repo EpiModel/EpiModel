@@ -434,6 +434,7 @@ netsim_run <- function(dat, s = 1) {
       netsim_save_checkpoint(dat, s)
   }
 
+  dat$ergmkit_models <- NULL
   return(dat)
 }
 

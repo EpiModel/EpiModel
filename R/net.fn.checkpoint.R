@@ -38,6 +38,8 @@ netsim_save_checkpoint <- function(dat, s) {
   checkpoint_file_name <- netsim_get_checkpoint_filename(dat[["control"]], s)
   tmp_file_name <- paste0(checkpoint_file_name, "_tmp")
 
+  # Compiled network models are rebuilt from the saved simulation state.
+  dat$ergmkit_models <- NULL
   saveRDS(dat, tmp_file_name,
           compress = get_control(dat, ".checkpoint.compress"))
 

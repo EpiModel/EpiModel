@@ -48,6 +48,7 @@ control.net(
     .Machine$integer.max),
   save.diss.stats = TRUE,
   dat.updates = NULL,
+  ergmkit = FALSE,
   ...
 )
 }
@@ -279,6 +280,11 @@ simulations in \code{\link{sim_nets_t1}}.) The function(s) should return the
 network states for calls to \code{simulate} and/or \code{summary}. This can be
 useful if nodal attributes appearing in one network model depend on
 nodal degrees in a different network.}
+
+\item{ergmkit}{If \code{TRUE}, use ergmkit for network timesteps. Requires
+\code{tergmLite = TRUE} and the optional \code{ergmkit} package (version 0.1.0
+or later). Only models supported by \code{ergmkit::ergm_spec()} can use
+this engine. Defaults to \code{FALSE}.}
 
 \item{...}{Additional control settings passed to model.}
 }

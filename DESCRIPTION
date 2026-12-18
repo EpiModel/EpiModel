@@ -57,6 +57,7 @@ Suggests:
     bslib (>= 0.6.0),
     DT,
     ergm.ego (>= 1.1.0),
+    ergmkit (>= 0.1.0),
     egor,
     knitr,
     ndtv,

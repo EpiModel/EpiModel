@@ -591,6 +591,10 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #' @param verbose.int Time step interval for printing progress to console, where `0` prints
 #'        completion status of entire simulation and positive integer `x` prints progress after
 #'        every `x` time steps. The default is to print progress after each time step.
+#' @param ergmkit If `TRUE`, use ergmkit for network timesteps. Requires
+#'        `tergmLite = TRUE` and the optional `ergmkit` package (version 0.1.0
+#'        or later). Only models supported by `ergmkit::ergm_spec()` can use
+#'        this engine. Defaults to `FALSE`.
 #' @param skip.check If `TRUE`, skips the default error checking for the structure and consistency
 #'        of the parameter values, initial conditions, and control settings before running base
 #'        epidemic models. Setting this to `FALSE` is recommended when running models with new
@@ -779,7 +783,10 @@ control.net <- function(type,
                         set.control.tergm = control.simulate.formula.tergm(MCMC.maxchanges = .Machine$integer.max),
                         save.diss.stats = TRUE,
                         dat.updates = NULL,
+                        ergmkit = FALSE,
                         ...) {
+
+  check_ergmkit_control(ergmkit, tergmLite)
 
   # Get arguments
   p <- list()
@@ -982,6 +989,14 @@ control.net <- function(type,
 #'
 crosscheck.net <- function(x, param, init, control) {
   check.control.class("net", "EpiModel crosscheck.net")
+
+  if (!is.null(control[["ergmkit"]])) {
+    check_ergmkit_control(control[["ergmkit"]], control[["tergmLite"]])
+  }
+  if (isTRUE(control[["ergmkit"]]) &&
+      (!requireNamespace("ergmkit", quietly = TRUE) || utils::packageVersion("ergmkit") < "0.1.0")) {
+    stop("`ergmkit = TRUE` requires the ergmkit package (version 0.1.0 or later).")
+  }
 
   # The random parameter interface was removed in v2.7.0. param.net() refuses
   # the argument, but a param.net object saved under 2.6.x, or one given
