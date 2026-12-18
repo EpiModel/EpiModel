@@ -363,6 +363,11 @@ netsim_validate_control <- function(control) {
       if (is.null(control[[flag]])) control[[flag]] <- as.logical(val)
   }
 
+  if (isTRUE(control[["tergmLite"]]) && isTRUE(control[["ergmkit"]])) {
+    # Route duration-one layers through the selected EpiModel engine.
+    control[["inst.resim"]] <- "tergm"
+  }
+
   # Controls to be set to `character(0)` if missing
   control_default_char <- c(
     "save.other",
@@ -434,6 +439,7 @@ netsim_run <- function(dat, s = 1) {
       netsim_save_checkpoint(dat, s)
   }
 
+  dat$ergmkit_models <- NULL
   return(dat)
 }
 
