@@ -218,7 +218,6 @@ dcm <- function(param, init, control) {
 
     longi <- which(sapply(init, length) == control$nruns)
     longin <- names(longi)
-    lim.i <- init[!(names(init) %in% longin)]
   }
 
 
@@ -236,14 +235,13 @@ dcm <- function(param, init, control) {
       all.p <- param
     }
 
-    ## Per-run initial conditions
-    if (control$nruns > 1 && length(longin) > 0) {
-      all.i <- lim.i
+    ## Per-run initial conditions, replaced in place to keep the order of init:
+    ## deSolve matches the derivatives to the states by position
+    all.i <- init
+    if (control$nruns > 1) {
       for (j in seq_along(longin)) {
         all.i[[longin[j]]] <- init[[longin[j]]][s]
       }
-    } else {
-      all.i <- init
     }
     t0 <- setNames(as.numeric(all.i), names(all.i))
 

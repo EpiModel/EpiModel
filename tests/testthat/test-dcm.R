@@ -562,6 +562,47 @@ test_that("SIR, 1G, CL: varying init and param together", {
   expect_equal(x$epi$s.num[1, 3], 300)
 })
 
+test_that("DCM init sensitivity: vector runs match single runs", {
+  expect_match_single_runs <- function(param, init, control) {
+    x <- dcm(param, do.call(init.dcm, init), control)
+    for (s in seq_len(max(lengths(init)))) {
+      init_s <- lapply(init, function(v) if (length(v) > 1) v[s] else v)
+      y <- dcm(param, do.call(init.dcm, init_s), control)
+      expect_equal(names(x$epi), names(y$epi))
+      for (out in names(y$epi)) {
+        expect_equal(x$epi[[out]][[s]], y$epi[[out]][[1]])
+      }
+    }
+  }
+
+  # SIR, 1G, CL: each compartment in turn, then two together
+  param <- param.dcm(inf.prob = 0.2, act.rate = 0.5, rec.rate = 1 / 20)
+  control <- control.dcm(type = "SIR", nsteps = 100, verbose = FALSE)
+  expect_match_single_runs(param, list(s.num = c(400, 500), i.num = 1, r.num = 0), control)
+  expect_match_single_runs(param, list(s.num = 500, i.num = c(1, 5, 25), r.num = 0), control)
+  expect_match_single_runs(param, list(s.num = 500, i.num = 1, r.num = c(0, 50)), control)
+  expect_match_single_runs(param, list(s.num = c(400, 500), i.num = 1, r.num = c(0, 50)), control)
+
+  # SIS, 2G, OP
+  param <- param.dcm(inf.prob = 0.2, inf.prob.g2 = 0.1, act.rate = 0.5, balance = "g1",
+                     rec.rate = 1 / 20, rec.rate.g2 = 1 / 20, a.rate = 1 / 100, a.rate.g2 = NA,
+                     ds.rate = 1 / 100, ds.rate.g2 = 1 / 100, di.rate = 1 / 50, di.rate.g2 = 1 / 50)
+  control <- control.dcm(type = "SIS", nsteps = 100, verbose = FALSE)
+  expect_match_single_runs(param, list(s.num = 500, i.num = c(1, 5), s.num.g2 = 500, i.num.g2 = 0), control)
+
+  # Custom model
+  sir_mod <- function(t, t0, parms) {
+    with(as.list(c(t0, parms)), {
+      si <- inf.prob * act.rate * i.num / (s.num + i.num + r.num) * s.num
+      ir <- rec.rate * i.num
+      list(c(-si, si - ir, ir))
+    })
+  }
+  param <- param.dcm(inf.prob = 0.2, act.rate = 0.5, rec.rate = 1 / 20)
+  control <- control.dcm(nsteps = 100, new.mod = sir_mod, verbose = FALSE)
+  expect_match_single_runs(param, list(s.num = 500, i.num = c(1, 5, 25), r.num = 0), control)
+})
+
 test_that("DCM init sensitivity: mismatched init vector lengths error", {
   param <- param.dcm(inf.prob = 0.2, act.rate = 0.25)
   init <- init.dcm(s.num = c(500, 400), i.num = c(1, 5, 10))
