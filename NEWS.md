@@ -15,6 +15,7 @@
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
 -   `get_attr()`, `set_attr()`, and `remove_node_attr()` now stop with an error when `posit_ids` holds `NA` or values below 1 (#1143).
 -   Two-group ICMs with unequal group sizes now balance acts on the size of the group named in `balance`, as documented and as `dcm()` does; they previously used the mean of the two group sizes for either setting (#1152).
+-   `dcm()` with a vector in `init.dcm()` now returns the same results as one run per value; it previously added the derivatives to the wrong compartments in most models (#1160).
 
 ### OTHER
 
