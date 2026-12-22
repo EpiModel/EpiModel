@@ -272,7 +272,7 @@ mod5
 #> 
 #> Model Output
 #> -----------------------
-#> Variables: s.num si.flow i.num num
+#> Variables: s.num i.num si.flow num
 plot(mod5)
 
 ```

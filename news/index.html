@@ -90,6 +90,8 @@
 <li>
 <code><a href="../reference/get_attr.html">get_attr()</a></code>, <code><a href="../reference/get_attr.html">set_attr()</a></code>, and <code><a href="../reference/get_attr.html">remove_node_attr()</a></code> now stop with an error when <code>posit_ids</code> holds <code>NA</code> or values below 1 (<a href="https://github.com/EpiModel/EpiModel/issues/1143" class="external-link">#1143</a>).</li>
 <li>Two-group ICMs with unequal group sizes now balance acts on the size of the group named in <code>balance</code>, as documented and as <code><a href="../reference/dcm.html">dcm()</a></code> does; they previously used the mean of the two group sizes for either setting (<a href="https://github.com/EpiModel/EpiModel/issues/1152" class="external-link">#1152</a>).</li>
+<li>
+<code><a href="../reference/dcm.html">dcm()</a></code> with a vector in <code><a href="../reference/init.dcm.html">init.dcm()</a></code> now returns the same results as one run per value; it previously added the derivatives to the wrong compartments in most models (<a href="https://github.com/EpiModel/EpiModel/issues/1160" class="external-link">#1160</a>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-2-7-1">OTHER<a class="anchor" aria-label="anchor" href="#other-2-7-1"></a></h3>

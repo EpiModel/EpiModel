@@ -91,6 +91,12 @@
   [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) does;
   they previously used the mean of the two group sizes for either
   setting ([\#1152](https://github.com/EpiModel/EpiModel/issues/1152)).
+- [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) with a
+  vector in
+  [`init.dcm()`](https://epimodel.github.io/EpiModel/reference/init.dcm.md)
+  now returns the same results as one run per value; it previously added
+  the derivatives to the wrong compartments in most models
+  ([\#1160](https://github.com/EpiModel/EpiModel/issues/1160)).
 
 ### OTHER
 
