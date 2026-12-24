@@ -25,7 +25,7 @@ initialize.icm <- function(param, init, control) {
 
   # Set attributes
   dat$attr <- list()
-  numeric.init <- init[which(sapply(init, class) == "numeric")]
+  numeric.init <- init[which(sapply(init, is.numeric))]
   n <- do.call("sum", numeric.init)
   dat$attr$active <- rep(1, n)
   if (dat$param$groups == 1) {

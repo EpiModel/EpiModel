@@ -201,6 +201,34 @@ test_that("Two-group ICM balances acts using the controlling group size", {
 
 context("ICM Extension Models Not Supported")
 
+test_that("ICM initial numbers may be integers", {
+  expect_same_epi <- function(param, init, type) {
+    control <- control.icm(type = type, nsteps = 10, nsims = 1, verbose = FALSE)
+    run <- function(init) {
+      set.seed(1)
+      icm(param, do.call(init.icm, init), control)$epi
+    }
+    ref <- run(init)
+    for (state in names(init)) {
+      expect_equal(ref[[state]][1, 1], init[[state]])
+    }
+
+    # Each number as an integer in turn, then all of them
+    for (i in seq_along(init)) {
+      expect_equal(run(replace(init, i, as.integer(init[[i]]))), ref)
+    }
+    expect_equal(run(lapply(init, as.integer)), ref)
+  }
+
+  param <- param.icm(inf.prob = 0.2, act.rate = 0.5, rec.rate = 1 / 20)
+  expect_same_epi(param, list(s.num = 200, i.num = 50, r.num = 20), "SIR")
+
+  param <- param.icm(inf.prob = 0.2, inf.prob.g2 = 0.1, act.rate = 0.5, balance = "g1",
+                     rec.rate = 1 / 20, rec.rate.g2 = 1 / 20)
+  expect_same_epi(param, list(s.num = 200, i.num = 50, r.num = 20,
+                              s.num.g2 = 100, i.num.g2 = 25, r.num.g2 = 10), "SIR")
+})
+
 test_that("ICM rejects custom module arguments", {
   expect_error(
     control.icm(type = "SI", nsteps = 10,
