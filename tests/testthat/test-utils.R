@@ -81,6 +81,10 @@ test_that("apportion_lr happy path returns a vector of the requested length", {
 
   out3 <- apportion_lr(10, 1:4, c(0.25, 0.25, 0.25, 0.25), shuffled = TRUE)
   expect_length(out3, 10)
+
+  # A single number is a value to return, not a range to draw from.
+  out4 <- replicate(20, apportion_lr(1, 5, 1, shuffled = TRUE))
+  expect_equal(out4, rep(5, 20))
 })
 
 test_that("apportion_lr validates its arguments", {

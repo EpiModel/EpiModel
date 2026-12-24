@@ -965,36 +965,19 @@ auto_update_attr <- function(dat, newNodes, curr.tab) {
         rule <- "current"
       }
       # identical() rather than ==, so that a fixed value of NA is a valid rule
-      if (identical(rule, "current")) {
+      if (identical(rule, "current") || identical(rule, "t1")) {
+        tab <- if (rule == "current") curr.tab[[vname]] else t1.tab[[vname]]
+        vals <- names(tab)
         vclass <- class(get_attr(dat, vname))
-        if (vclass == "character") {
-          nattr <- sample(names(curr.tab[[vname]]),
-                          size = length(newNodes),
-                          replace = TRUE,
-                          prob = curr.tab[[vname]])
-        } else {
-          # by position, since sample() reads a single number as a range
-          vals <- as.numeric(names(curr.tab[[vname]]))
-          nattr <- vals[sample.int(length(vals),
-                                   size = length(newNodes),
-                                   replace = TRUE,
-                                   prob = curr.tab[[vname]])]
+        if (vclass != "character") {
+          # go by the names, not vclass: a module may have changed the type of the
+          # attribute since the time 1 table was made
+          is_lgl <- all(vals %in% c("TRUE", "FALSE"))
+          vals <- if (is_lgl) as.logical(vals) else as.numeric(vals)
         }
-      } else if (identical(rule, "t1")) {
-        vclass <- class(get_attr(dat, vname))
-        if (vclass == "character") {
-          nattr <- sample(names(t1.tab[[vname]]),
-                          size = length(newNodes),
-                          replace = TRUE,
-                          prob = t1.tab[[vname]])
-        } else {
-          # by position, since sample() reads a single number as a range
-          vals <- as.numeric(names(t1.tab[[vname]]))
-          nattr <- vals[sample.int(length(vals),
-                                   size = length(newNodes),
-                                   replace = TRUE,
-                                   prob = t1.tab[[vname]])]
-        }
+        # by position, since sample() reads a single number as a range
+        nattr <- vals[sample.int(length(vals), size = length(newNodes),
+                                 replace = TRUE, prob = tab)]
       } else {
         nattr <- rep(rules[[vname]], length(newNodes))
       }

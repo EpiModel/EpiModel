@@ -271,7 +271,8 @@ apportion_lr <- function(vector.length, values,
   }
   result <- rep(values, counts)
   if (shuffled == TRUE) {
-    result <- sample(result, length(result))
+    # by position, since sample() reads a single number as a range
+    result <- result[sample.int(length(result))]
   }
 
   return(result)
