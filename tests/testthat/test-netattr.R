@@ -500,3 +500,23 @@ test_that("get_attr_prop restricts the tables to attrs", {
   expect_equal(tabs$risk, all_tabs$risk)
   expect_null(get_attr_prop(dat, NULL, attrs = "risk"))
 })
+
+test_that("arrivals get the value of a numeric attribute that is the same for everyone", {
+  param <- param.net(inf.prob = 0.3, a.rate = 0.1, ds.rate = 0.01, di.rate = 0.01)
+  init <- init.net(i.num = 5)
+  for (risk in c(2, 1.5)) {
+    nw <- network_initialize(n = 50)
+    nw <- set_vertex_attribute(nw, "risk", rep(risk, 50))
+    est <- netest(nw, ~edges, 20, dissolution_coefs(~offset(edges), 10, 0.01),
+                  verbose = FALSE)
+    for (rule in c("current", "t1")) {
+      control <- control.net(type = "SI", nsteps = 5, nsims = 1, tergmLite = TRUE,
+                             resimulate.network = TRUE, verbose = FALSE,
+                             save.run = TRUE, attr.rules = list(risk = rule))
+      set.seed(1)
+      sim <- netsim(est, param, init, control)
+      expect_gt(sum(sim$epi$a.flow, na.rm = TRUE), 0)
+      expect_equal(unique(sim$run[[1]]$attr$risk), risk)
+    }
+  }
+})

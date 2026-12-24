@@ -973,10 +973,12 @@ auto_update_attr <- function(dat, newNodes, curr.tab) {
                           replace = TRUE,
                           prob = curr.tab[[vname]])
         } else {
-          nattr <- sample(as.numeric(names(curr.tab[[vname]])),
-                          size = length(newNodes),
-                          replace = TRUE,
-                          prob = curr.tab[[vname]])
+          # by position, since sample() reads a single number as a range
+          vals <- as.numeric(names(curr.tab[[vname]]))
+          nattr <- vals[sample.int(length(vals),
+                                   size = length(newNodes),
+                                   replace = TRUE,
+                                   prob = curr.tab[[vname]])]
         }
       } else if (identical(rule, "t1")) {
         vclass <- class(get_attr(dat, vname))
@@ -986,10 +988,12 @@ auto_update_attr <- function(dat, newNodes, curr.tab) {
                           replace = TRUE,
                           prob = t1.tab[[vname]])
         } else {
-          nattr <- sample(as.numeric(names(t1.tab[[vname]])),
-                          size = length(newNodes),
-                          replace = TRUE,
-                          prob = t1.tab[[vname]])
+          # by position, since sample() reads a single number as a range
+          vals <- as.numeric(names(t1.tab[[vname]]))
+          nattr <- vals[sample.int(length(vals),
+                                   size = length(newNodes),
+                                   replace = TRUE,
+                                   prob = t1.tab[[vname]])]
         }
       } else {
         nattr <- rep(rules[[vname]], length(newNodes))
