@@ -150,9 +150,7 @@ shinyServer(function(input, output, session) {
 
     param <- do.call(param.icm, p_args)
 
-    # Build init — as.numeric() is critical: Shiny numericInput returns
-    # integer class, but init.icm internally filters with
-    # sapply(init, class) == "numeric" which excludes integers
+    # Build init
     i_args <- list(s.num = as.numeric(s_num), i.num = as.numeric(i_num))
     if (modtype == "SIR") {
       i_args$r.num <- as.numeric(r_num)
