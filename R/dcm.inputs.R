@@ -178,7 +178,8 @@ param.dcm <- function(inf.prob, inter.eff, inter.start, act.rate, rec.rate,
 #' Original models may use the parameter names listed as arguments here, a new
 #' set of names, or a combination of both. With new models, initial conditions
 #' must be input in the same order that the solved derivatives from the model
-#' are output.
+#' are output. With base models, named initial conditions may be input in any
+#' order.
 #'
 #' @section Sensitivity Analyses:
 #' Like [param.dcm()], initial conditions may be specified as vectors of length
@@ -226,8 +227,12 @@ init.dcm <- function(s.num, i.num, r.num, s.num.g2, i.num.g2, r.num.g2,
 
   check_m2_suffix(names(p), "init")
 
-  # Reorder arguments
-  mc <- names(as.list(sys.call()[-1]))
+  # Reorder arguments to the order of the call, which new models rely on. The
+  # first match.call() expands a `...` in the call without reordering it, and
+  # the second one names the arguments that were matched by position.
+  cl <- match.call(function(...) NULL, sys.call(), envir = parent.frame())
+  cl[-1] <- seq_along(cl[-1])
+  mc <- names(sort(unlist(as.list(match.call(sys.function(), cl)[-1]))))
   out.p <- list()
   for (i in seq_along(mc)) {
     out.p[[mc[i]]] <- p[[mc[i]]]

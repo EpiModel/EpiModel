@@ -603,6 +603,64 @@ test_that("DCM init sensitivity: vector runs match single runs", {
   expect_match_single_runs(param, list(s.num = 500, i.num = c(1, 5, 25), r.num = 0), control)
 })
 
+test_that("Base DCMs do not depend on the order of init.dcm() arguments", {
+  par_1g <- list(inf.prob = 0.2, act.rate = 0.5, rec.rate = 1 / 20)
+  par_2g <- c(par_1g, list(inf.prob.g2 = 0.1, rec.rate.g2 = 1 / 30, balance = "g1"))
+  vital_1g <- list(a.rate = 1 / 100, ds.rate = 1 / 100, di.rate = 1 / 50, dr.rate = 1 / 100)
+  vital_2g <- c(vital_1g, list(a.rate.g2 = NA, ds.rate.g2 = 1 / 100, di.rate.g2 = 1 / 60, dr.rate.g2 = 1 / 90))
+  pars <- list(par_1g, c(par_1g, vital_1g), par_2g, c(par_2g, vital_2g))
+
+  for (type in c("SI", "SIR", "SIS")) {
+    control <- control.dcm(type = type, nsteps = 50, verbose = FALSE)
+    for (par in pars) {
+      init <- list(s.num = 500, i.num = 5, r.num = 20)
+      if ("inf.prob.g2" %in% names(par)) {
+        init <- c(init, list(s.num.g2 = 400, i.num.g2 = 1, r.num.g2 = 10))
+      }
+      if (type != "SIR") {
+        init <- init[!grepl("r.num", names(init), fixed = TRUE)]
+      }
+      param <- do.call(param.dcm, par)
+      x <- dcm(param, do.call(init.dcm, init), control)
+      y <- dcm(param, do.call(init.dcm, rev(init)), control)
+      expect_equal(x$epi, y$epi)
+    }
+  }
+
+  # With a vector
+  param <- do.call(param.dcm, par_1g)
+  control <- control.dcm(type = "SIR", nsteps = 50, verbose = FALSE)
+  x <- dcm(param, init.dcm(s.num = 500, i.num = c(1, 5, 25), r.num = 0), control)
+  y <- dcm(param, init.dcm(r.num = 0, i.num = c(1, 5, 25), s.num = 500), control)
+  expect_equal(x$epi, y$epi)
+})
+
+test_that("init.dcm() keeps the order of the call and matches unnamed arguments", {
+  named <- init.dcm(s.num = 500, i.num = 1, r.num = 0)
+  expect_identical(init.dcm(500, 1, 0), named)
+  expect_identical(init.dcm(500, i.num = 1, 0), named)
+  expect_identical(unlist(init.dcm(i.num = 1, 500, e.num = 3, r.num = 0)),
+                   c(i.num = 1, s.num = 500, e.num = 3, r.num = 0))
+
+  # Through a function that passes `...`
+  wrapper <- function(...) init.dcm(...)
+  expect_identical(unlist(wrapper(s.num = 500, e.num = 3, i.num = 1)),
+                   c(s.num = 500, e.num = 3, i.num = 1))
+
+  # New models get the states in the order of the call
+  mod <- function(t, t0, parms) {
+    with(as.list(c(t0, parms)), {
+      si <- inf.prob * act.rate * i.num * s.num / (s.num + i.num)
+      list(c(si, -si))
+    })
+  }
+  param <- param.dcm(inf.prob = 0.2, act.rate = 0.5)
+  x <- dcm(param, init.dcm(i.num = 1, s.num = 500), control.dcm(nsteps = 50, new.mod = mod))
+  y <- dcm(param, init.dcm(s.num = 500, i.num = 1), control.dcm(type = "SI", nsteps = 50))
+  expect_equal(names(x$epi), c("i.num", "s.num"))
+  expect_equal(x$epi$i.num, y$epi$i.num, tolerance = 1e-5)
+})
+
 test_that("DCM init sensitivity: mismatched init vector lengths error", {
   param <- param.dcm(inf.prob = 0.2, act.rate = 0.25)
   init <- init.dcm(s.num = c(500, 400), i.num = c(1, 5, 10))
