@@ -97,6 +97,18 @@
   now returns the same results as one run per value; it previously added
   the derivatives to the wrong compartments in most models
   ([\#1160](https://github.com/EpiModel/EpiModel/issues/1160)).
+- Built-in
+  [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) models
+  no longer give wrong results when the arguments to
+  [`init.dcm()`](https://epimodel.github.io/EpiModel/reference/init.dcm.md)
+  are out of order, and
+  [`init.dcm()`](https://epimodel.github.io/EpiModel/reference/init.dcm.md)
+  no longer drops unnamed arguments
+  ([\#1162](https://github.com/EpiModel/EpiModel/issues/1162)).
+- [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md) now
+  counts initial numbers stored as integers, such as those from
+  [`nrow()`](https://rdrr.io/r/base/nrow.html), in the population size
+  ([\#1163](https://github.com/EpiModel/EpiModel/issues/1163)).
 
 ### OTHER
 
