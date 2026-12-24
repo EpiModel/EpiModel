@@ -491,6 +491,51 @@ test_that("nwupdate.net tables only the attributes the arrivals module left shor
   expect_equal(attr(dat$run$el[[1]], "n"), 53)
 })
 
+test_that("get_attr_prop leaves out the nodes that departed before this step", {
+  dat <- dat_with_arrivals(c("race", "age"))
+  risk_props <- function(active, exitTime) {
+    dat$run$attr$active[26:50] <- active
+    dat$run$attr$exitTime[26:50] <- exitTime
+    c(get_attr_prop(dat, "race", attrs = "risk")$risk)
+  }
+  expect_equal(risk_props(1, NA), c(`10` = 0.5, `20` = 0.5))
+  expect_equal(risk_props(0, 1), c(`10` = 1))
+  # departing at the current step: still counted, as with tergmLite
+  expect_equal(risk_props(0, 2), c(`10` = 0.5, `20` = 0.5))
+  # nobody left: go by the departed nodes
+  dat$run$attr$active[1:25] <- 0
+  dat$run$attr$exitTime[1:25] <- 1
+  expect_equal(risk_props(0, 1), c(`10` = 0.5, `20` = 0.5))
+})
+
+test_that("the current rule gives arrivals no value that only departed nodes have", {
+  # everyone with grp = "b" departs at step 2, and arrivals start at step 3
+  arrivals_after_exit <- function(dat, at) {
+    if (at > 2) {
+      return(arrivals.net(dat, at))
+    }
+    ids <- which(get_attr(dat, "grp") == "b")
+    dat <- set_attr(dat, "active", 0, posit_ids = ids)
+    set_attr(dat, "exitTime", at, posit_ids = ids)
+  }
+  nw <- network_initialize(n = 50)
+  nw <- set_vertex_attribute(nw, "grp", rep(c("a", "b"), 25))
+  est <- netest(nw, ~edges, 10, dissolution_coefs(~offset(edges), 10, 0.01),
+                verbose = FALSE)
+  param <- param.net(inf.prob = 0.1, a.rate = 0.2, ds.rate = 0, di.rate = 0)
+  init <- init.net(i.num = 5)
+  for (tergmLite in c(FALSE, TRUE)) {
+    control <- control.net(type = NULL, nsteps = 8, nsims = 1, tergmLite = tergmLite,
+                           resimulate.network = TRUE, verbose = FALSE, save.run = TRUE,
+                           infection.FUN = infection.net,
+                           arrivals.FUN = arrivals_after_exit)
+    set.seed(1)
+    attrs <- netsim(est, param, init, control)$run[[1]]$attr
+    expect_gt(sum(attrs$entrTime > 2), 5)
+    expect_equal(unique(attrs$grp[attrs$entrTime > 2]), "a")
+  }
+})
+
 test_that("get_attr_prop restricts the tables to attrs", {
   dat <- dat_with_arrivals(c("race", "risk", "age"))
   all_tabs <- get_attr_prop(dat, "race")

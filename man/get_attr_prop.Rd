@@ -25,7 +25,8 @@ named in \code{attrs}), other than \code{active}, \code{entrTime}, \code{exitTim
 }
 \description{
 Calculates the proportional distribution of each vertex
-attribute contained in a network.
+attribute contained in a network, among the nodes that had not
+departed before the current time step.
 }
 \seealso{
 \code{\link[=get_formula_term_attr]{get_formula_term_attr()}},

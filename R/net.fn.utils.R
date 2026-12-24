@@ -781,7 +781,8 @@ edgelist_censor <- function(el) {
 #' @title Proportional Table of Vertex Attributes
 #'
 #' @description Calculates the proportional distribution of each vertex
-#'              attribute contained in a network.
+#'              attribute contained in a network, among the nodes that had not
+#'              departed before the current time step.
 #'
 #' @inheritParams recovery.net
 #' @param nwterms Vector of attributes on the network object, usually as
@@ -813,11 +814,22 @@ get_attr_prop <- function(dat, nwterms, attrs = NULL) {
   }
   nwVal <- setdiff(nwVal, c("na", "vertex.names", "active", "entrTime",
                             "exitTime", "infTime", "group", "status"))
+
+  # With `tergmLite = FALSE`, departed nodes stay in the attributes for good. Only
+  # count those departing now, as with `tergmLite = TRUE`, which removes them later
+  # in the time step.
+  gone <- which(attr_list$active == 0)
+  gone <- gone[!(attr_list$exitTime[gone] %in% get_current_timestep(dat))]
+
   out <- list()
   if (length(nwVal) > 0) {
     for (i in seq_along(nwVal)) {
-      tab <- prop.table(table(attr_list[[nwVal[i]]]))
-      out[[i]] <- tab
+      vals <- attr_list[[nwVal[i]]]
+      # with nobody left to count, go by the departed nodes
+      if (length(gone) > 0 && !all(is.na(vals[-gone]))) {
+        vals <- vals[-gone]
+      }
+      out[[i]] <- prop.table(table(vals, dnn = ""))
     }
     names(out) <- nwVal
   }
