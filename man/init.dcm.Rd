@@ -43,7 +43,8 @@ conditions for both base model types and original models.
 Original models may use the parameter names listed as arguments here, a new
 set of names, or a combination of both. With new models, initial conditions
 must be input in the same order that the solved derivatives from the model
-are output.
+are output. With base models, named initial conditions may be input in any
+order.
 }
 \section{Sensitivity Analyses}{
 

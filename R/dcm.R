@@ -113,6 +113,11 @@ dcm <- function(param, init, control) {
   # Model selection ---------------------------------------------------------
   if (is.null(control$new.mod)) {
 
+    ## Order of the derivatives in the base models: deSolve matches them to the
+    ## states by position
+    states <- c("s.num", "i.num", "r.num", "s.num.g2", "i.num.g2", "r.num.g2")
+    init <- init[order(match(names(init), states))]
+
     if (control$type == "SI") {
       if (param$groups == 1) {
         if (param$vital == FALSE) {
