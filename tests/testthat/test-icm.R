@@ -148,6 +148,35 @@ test_that("Act rate balance works when specified to g2", {
   expect_is(x, "icm")
 })
 
+test_that("ICM starts with the initial numbers requested when one person is eligible", {
+  start <- function(param, init, type) {
+    x <- icm(param, init, control.icm(type = type, nsteps = 2, nsims = 10, verbose = FALSE))
+    lapply(x$epi[names(init)], function(epi) unique(as.numeric(epi[1, ])))
+  }
+  set.seed(1)
+
+  # One person left to be recovered
+  param <- param.icm(inf.prob = 0.2, act.rate = 0.5, rec.rate = 1 / 20)
+  init <- init.icm(s.num = 0, i.num = 10, r.num = 1)
+  expect_equal(start(param, init, "SIR"), unclass(init))
+
+  # One person in group 2
+  param <- param.icm(inf.prob = 0.2, inf.prob.g2 = 0.1, act.rate = 0.5, balance = "g1",
+                     rec.rate = 1 / 20, rec.rate.g2 = 1 / 20)
+  init <- init.icm(s.num = 50, i.num = 0, s.num.g2 = 0, i.num.g2 = 1)
+  expect_equal(start(param, init, "SI"), unclass(init))
+  init <- init.icm(s.num = 50, i.num = 0, r.num = 0, s.num.g2 = 0, i.num.g2 = 5, r.num.g2 = 1)
+  expect_equal(start(param, init, "SIR"), unclass(init))
+})
+
+test_that("Two-group ICM accepts a NULL initial number", {
+  param <- param.icm(inf.prob = 0.2, inf.prob.g2 = 0.1, act.rate = 0.5, balance = "g1")
+  init <- init.icm(s.num = 200, i.num = 5, r.num = NULL, s.num.g2 = 100, i.num.g2 = 3)
+  x <- icm(param, init, control.icm(type = "SI", nsteps = 2, nsims = 1, verbose = FALSE))
+  expect_equal(x$epi$num[1, 1], 205)
+  expect_equal(x$epi$num.g2[1, 1], 103)
+})
+
 test_that("Two-group ICM balances acts using the controlling group size", {
   set.seed(123)
   init_i <- init.icm(s.num = 400, i.num = 100, s.num.g2 = 2000, i.num.g2 = 500)

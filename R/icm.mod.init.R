@@ -33,8 +33,8 @@ initialize.icm <- function(param, init, control) {
   } else {
     g2inits <- grep(".g2", names(numeric.init))
     g1inits <- setdiff(seq_along(numeric.init), g2inits)
-    nG1 <- sum(sapply(g1inits, function(x) init[[x]]))
-    nG2 <- sum(sapply(g2inits, function(x) init[[x]]))
+    nG1 <- sum(unlist(numeric.init[g1inits]))
+    nG2 <- sum(unlist(numeric.init[g2inits]))
     dat$attr$group <- c(rep(1, nG1), rep(2, max(0, nG2)))
   }
 
@@ -81,14 +81,14 @@ init_status.icm <- function(dat) {
 
   # Status ------------------------------------------------------------------
   status <- rep("s", nG1 + nG2)
-  status[sample(which(group == 1), size = i.num)] <- "i"
+  status[sample_ids(which(group == 1), size = i.num)] <- "i"
   if (nGroups == 2) {
-    status[sample(which(group == 2), size = i.num.g2)] <- "i"
+    status[sample_ids(which(group == 2), size = i.num.g2)] <- "i"
   }
   if (type == "SIR") {
-    status[sample(which(group == 1 & status == "s"), size = r.num)] <- "r"
+    status[sample_ids(which(group == 1 & status == "s"), size = r.num)] <- "r"
     if (nGroups == 2) {
-      status[sample(which(group == 2 & status == "s"), size = r.num.g2)] <- "r"
+      status[sample_ids(which(group == 2 & status == "s"), size = r.num.g2)] <- "r"
     }
   }
   dat$attr$status <- status

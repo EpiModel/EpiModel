@@ -14,6 +14,9 @@
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
 -   `get_attr()`, `set_attr()`, and `remove_node_attr()` now stop with an error when `posit_ids` holds `NA` or values below 1 (#1143).
+-   `icm()` and `netsim()` now start with the right people infected and recovered when only one person is eligible, such as in a group of one; they could previously pick someone else (#1165).
+-   Two-group `icm()` models no longer stop with an error when an initial number they do not use, such as `r.num` in an SI model, is `NULL` (#1165).
+-   `dcm()` no longer stops with an error for a new model with an empty `param.dcm()` (#1165).
 -   Two-group ICMs with unequal group sizes now balance acts on the size of the group named in `balance`, as documented and as `dcm()` does; they previously used the mean of the two group sizes for either setting (#1152).
 -   `dcm()` with a vector in `init.dcm()` now returns the same results as one run per value; it previously added the derivatives to the wrong compartments in most models (#1160).
 
