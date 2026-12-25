@@ -126,6 +126,10 @@ simulate_dat <- function(dat, at, network = 1L, nsteps = 1L) {
     return(simulate_model_free_dat(dat, at, network, nsteps))
   }
 
+  if (isTRUE(dat$control[["ergmkit"]])) {
+    return(simulate_dat_ergmkit(dat, at, network, nsteps))
+  }
+
   ## determine formula and coefficients; set discordance_fraction in ergm case
   simulation_control <- get_network_control(dat, network, "set.control.tergm")
   simulation_control <- set_term_version(simulation_control)

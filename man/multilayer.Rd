@@ -20,7 +20,7 @@ This utility function allows specification of certain
 \code{\link[=netsim]{netsim()}} controls and parameters to vary by network.  The
 \code{\link[=netsim]{netsim()}} control arguments currently supporting
 \code{multilayer} specifications are \code{nwstats.formula},
-\code{set.control.ergm}, \code{set.control.tergm}, and
+\code{set.control.ergm}, \code{set.control.tergm}, \code{ergmkit.control}, and
 \code{tergmLite.track.duration}. The \code{\link[=param.net]{param.net()}} parameters
 supporting them are \code{inf.prob}, \code{inf.prob.g2}, and
 \code{act.rate}, which the built-in infection modules then apply

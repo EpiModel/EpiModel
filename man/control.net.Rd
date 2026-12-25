@@ -48,6 +48,8 @@ control.net(
     .Machine$integer.max),
   save.diss.stats = TRUE,
   dat.updates = NULL,
+  ergmkit = FALSE,
+  ergmkit.control = NULL,
   ...
 )
 }
@@ -279,6 +281,20 @@ simulations in \code{\link{sim_nets_t1}}.) The function(s) should return the
 network states for calls to \code{simulate} and/or \code{summary}. This can be
 useful if nodal attributes appearing in one network model depend on
 nodal degrees in a different network.}
+
+\item{ergmkit}{If \code{TRUE}, use ergmkit for network timesteps. Requires
+\code{tergmLite = TRUE} and the optional \code{ergmkit} package (version 0.1.0
+or later). Only models supported by \code{ergmkit::ergm_spec()} can use
+this engine. Defaults to \code{FALSE}. When enabled, \code{\link[=netsim]{netsim()}} sets the
+extension control \code{inst.resim} to \code{"tergm"} so extensions can route
+duration-one layers through the selected EpiModel engine.}
+
+\item{ergmkit.control}{Optional control from \code{ergmkit::stergm_control()} or
+\code{ergmkit::as_stergm_control()}, used when \code{ergmkit = TRUE}.
+For example, \code{ergmkit::stergm_control(separable = TRUE)} selects the
+separable sampler for a model with dyad-independent persistence.
+\code{NULL} (the default) translates the layer's \code{set.control.tergm}
+settings. Use \code{\link[=multilayer]{multilayer()}} to set controls by network.}
 
 \item{...}{Additional control settings passed to model.}
 }

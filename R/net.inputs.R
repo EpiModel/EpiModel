@@ -591,6 +591,18 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #' @param verbose.int Time step interval for printing progress to console, where `0` prints
 #'        completion status of entire simulation and positive integer `x` prints progress after
 #'        every `x` time steps. The default is to print progress after each time step.
+#' @param ergmkit If `TRUE`, use ergmkit for network timesteps. Requires
+#'        `tergmLite = TRUE` and the optional `ergmkit` package (version 0.1.0
+#'        or later). Only models supported by `ergmkit::ergm_spec()` can use
+#'        this engine. Defaults to `FALSE`. When enabled, [netsim()] sets the
+#'        extension control `inst.resim` to `"tergm"` so extensions can route
+#'        duration-one layers through the selected EpiModel engine.
+#' @param ergmkit.control Optional control from `ergmkit::stergm_control()` or
+#'        `ergmkit::as_stergm_control()`, used when `ergmkit = TRUE`.
+#'        For example, `ergmkit::stergm_control(separable = TRUE)` selects the
+#'        separable sampler for a model with dyad-independent persistence.
+#'        `NULL` (the default) translates the layer's `set.control.tergm`
+#'        settings. Use [multilayer()] to set controls by network.
 #' @param skip.check If `TRUE`, skips the default error checking for the structure and consistency
 #'        of the parameter values, initial conditions, and control settings before running base
 #'        epidemic models. Setting this to `FALSE` is recommended when running models with new
@@ -779,7 +791,11 @@ control.net <- function(type,
                         set.control.tergm = control.simulate.formula.tergm(MCMC.maxchanges = .Machine$integer.max),
                         save.diss.stats = TRUE,
                         dat.updates = NULL,
+                        ergmkit = FALSE,
+                        ergmkit.control = NULL,
                         ...) {
+
+  check_ergmkit_control(ergmkit, tergmLite)
 
   # Get arguments
   p <- list()
@@ -982,6 +998,14 @@ control.net <- function(type,
 #'
 crosscheck.net <- function(x, param, init, control) {
   check.control.class("net", "EpiModel crosscheck.net")
+
+  if (!is.null(control[["ergmkit"]])) {
+    check_ergmkit_control(control[["ergmkit"]], control[["tergmLite"]])
+  }
+  if (isTRUE(control[["ergmkit"]]) &&
+      (!requireNamespace("ergmkit", quietly = TRUE) || utils::packageVersion("ergmkit") < "0.1.0")) {
+    stop("`ergmkit = TRUE` requires the ergmkit package (version 0.1.0 or later).")
+  }
 
   # The random parameter interface was removed in v2.7.0. param.net() refuses
   # the argument, but a param.net object saved under 2.6.x, or one given
@@ -1302,7 +1326,8 @@ crosscheck.net <- function(x, param, init, control) {
 
   # convert relevant control arguments to multilayer if they are not already, and check length
   for (control_arg_name in c("nwstats.formula", "set.control.ergm",
-                             "set.control.tergm", "tergmLite.track.duration")) {
+                              "set.control.tergm", "tergmLite.track.duration",
+                              "ergmkit.control")) {
     control_arg_value <- control[[control_arg_name]]
     if (!is(control_arg_value, "multilayer")) {
       control[[control_arg_name]] <- do.call(multilayer, rep(list(control_arg_value), length.out = num.nw))
@@ -1348,7 +1373,7 @@ crosscheck.net <- function(x, param, init, control) {
 #'              [netsim()] controls and parameters to vary by network.  The
 #'              [netsim()] control arguments currently supporting
 #'              `multilayer` specifications are `nwstats.formula`,
-#'              `set.control.ergm`, `set.control.tergm`, and
+#'              `set.control.ergm`, `set.control.tergm`, `ergmkit.control`, and
 #'              `tergmLite.track.duration`. The [param.net()] parameters
 #'              supporting them are `inf.prob`, `inf.prob.g2`, and
 #'              `act.rate`, which the built-in infection modules then apply
