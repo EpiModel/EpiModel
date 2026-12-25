@@ -10,6 +10,7 @@
 
 -   `netsim()` no longer deletes the whole `.checkpoint.dir` after a successful run, only the checkpoint files it wrote and then the directory if it is empty (#1105).
 -   Fix `dedup_cumulative_edgelist()`, which invented spells across gaps, left overlaps, and closed ongoing spells, so `get_forward_reachable()` and `get_backward_reachable()` could report false paths on its output (#1106).
+-   The `"current"` rule of `attr.rules` in `control.net()`, which is the default, no longer counts nodes that have already departed when `tergmLite = FALSE`, so results change for models with both arrivals and departures that use it (#1166).
 -   `trim_netest()` no longer modifies the `netest` object passed to it when the model was fit with `nested.edapprox = FALSE` or `edapprox = FALSE` (#1107).
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
