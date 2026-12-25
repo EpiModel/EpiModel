@@ -262,9 +262,12 @@ simulate_model_free_dat <- function(dat, at, network, nsteps) {
 # for networkDynamic objects derives edge toggles from the spells, which fails
 # for an observed census whose dyads have several spells or censored onsets,
 # and network.collapse() drops the edges of vertices whose own activity spells
-# do not cover `at`, which the simulation does not do. Under tergmLite the
-# networkLite basis carries the time and lasttoggle attributes, so the
-# dynamic summary applies as usual.
+# do not cover `at`, which the simulation does not do. Nodes that departed
+# from a clique layer stay in its networkDynamic object as inactive vertices,
+# so they are left out here, as they are for a TERGM layer and under tergmLite;
+# a census layer has a fixed node set. Under tergmLite the networkLite basis
+# carries the time and lasttoggle attributes, so the dynamic summary applies
+# as usual.
 model_free_nwstats <- function(dat, network, at) {
   formula <- get_network_control(dat, network, "nwstats.formula")
   term.options <- get_network_control(dat, network, "set.control.tergm")$term.options
@@ -272,8 +275,13 @@ model_free_nwstats <- function(dat, network, at) {
   if (networkDynamic::is.networkDynamic(nw)) {
     attr_list <- raw_get_attr_list(dat)
     el <- census_edgelist_at(nw, at = at, n = length(attr_list$active))
-    nw <- networkLite(el, attr_list)
-    nwstats <- summary(formula, basis = nw, term.options = term.options)
+    basis <- networkLite(el, attr_list)
+    if (is_clique_layer(get_nwparam(dat, network = network))) {
+      active <- networkDynamic::is.active(nw, at = at,
+                                          v = seq_len(network.size(nw)))
+      basis <- delete.vertices(basis, which(!active))
+    }
+    nwstats <- summary(formula, basis = basis, term.options = term.options)
   } else {
     nwstats <- summary(formula, basis = nw, at = at, dynamic = TRUE,
                        term.options = term.options)
