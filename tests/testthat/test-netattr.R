@@ -545,3 +545,65 @@ test_that("get_attr_prop restricts the tables to attrs", {
   expect_equal(tabs$risk, all_tabs$risk)
   expect_null(get_attr_prop(dat, NULL, attrs = "risk"))
 })
+
+test_that("arrivals get the value of a numeric attribute that is the same for everyone", {
+  param <- param.net(inf.prob = 0.3, a.rate = 0.1, ds.rate = 0.01, di.rate = 0.01)
+  init <- init.net(i.num = 5)
+  for (risk in c(2, 1.5)) {
+    nw <- network_initialize(n = 50)
+    nw <- set_vertex_attribute(nw, "risk", rep(risk, 50))
+    est <- netest(nw, ~edges, 20, dissolution_coefs(~offset(edges), 10, 0.01),
+                  verbose = FALSE)
+    for (rule in c("current", "t1")) {
+      control <- control.net(type = "SI", nsteps = 5, nsims = 1, tergmLite = TRUE,
+                             resimulate.network = TRUE, verbose = FALSE,
+                             save.run = TRUE, attr.rules = list(risk = rule))
+      set.seed(1)
+      sim <- netsim(est, param, init, control)
+      expect_gt(sum(sim$epi$a.flow, na.rm = TRUE), 0)
+      expect_equal(unique(sim$run[[1]]$attr$risk), risk)
+    }
+  }
+})
+
+test_that("arrivals get TRUE or FALSE for a logical attribute", {
+  param <- param.net(inf.prob = 0.3, a.rate = 0.1, ds.rate = 0.01, di.rate = 0.01)
+  init <- init.net(i.num = 5)
+  nw <- network_initialize(n = 50)
+  nw <- set_vertex_attribute(nw, "flag", rep(c(TRUE, FALSE), 25))
+  est <- netest(nw, ~edges + nodematch("flag"), c(20, 12),
+                dissolution_coefs(~offset(edges), 10, 0.01), verbose = FALSE)
+  for (rule in c("current", "t1")) {
+    control <- control.net(type = "SI", nsteps = 5, nsims = 1, tergmLite = TRUE,
+                           resimulate.network = TRUE, verbose = FALSE,
+                           save.run = TRUE, attr.rules = list(flag = rule))
+    set.seed(1)
+    sim <- netsim(est, param, init, control)
+    flag <- sim$run[[1]]$attr$flag
+    expect_gt(sum(sim$epi$a.flow, na.rm = TRUE), 0)
+    expect_type(flag, "logical")
+    expect_false(anyNA(flag))
+  }
+})
+
+test_that("auto_update_attr draws from the distribution named in the rule", {
+  dat <- dat_with_arrivals(c("race", "age"))
+  arrivals <- 51:53
+  risk_tab <- function(x) list(risk = prop.table(table(x)))
+  new_risk <- function(dat, now) {
+    get_attr(auto_update_attr(dat, arrivals, risk_tab(now)), "risk")[arrivals]
+  }
+  dat$run$t1.tab <- risk_tab(10)
+  expect_equal(new_risk(dat, now = 30), rep(10, 3))
+  dat <- set_control(dat, "attr.rules", list(risk = "current"))
+  expect_equal(new_risk(dat, now = 30), rep(30, 3))
+
+  # a module changed risk from 0/1 to logical after time 1, and the reverse
+  dat <- set_control(dat, "attr.rules", list(risk = "t1"))
+  dat$run$t1.tab <- risk_tab(c(0, 1))
+  dat$run$attr$risk <- rep(c(TRUE, FALSE), 25)
+  expect_true(all(new_risk(dat, now = TRUE) %in% 0:1))
+  dat$run$t1.tab <- risk_tab(c(TRUE, FALSE))
+  dat$run$attr$risk <- rep(0:1, 25)
+  expect_true(all(new_risk(dat, now = 1) %in% 0:1))
+})

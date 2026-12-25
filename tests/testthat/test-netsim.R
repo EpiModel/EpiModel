@@ -159,6 +159,34 @@ test_that("netsim duration 1", {
   expect_identical(as.data.frame(sim), as.data.frame(mod$network$sim1[[1]]))
 })
 
+test_that("netsim starts with the initial numbers requested when one node is eligible", {
+  set.seed(1)
+  start <- function(nw, param, init, type) {
+    est <- netest(nw, formation = ~edges, target.stats = 10, verbose = FALSE,
+                  coef.diss = dissolution_coefs(~offset(edges), duration = 10))
+    control <- control.net(type = type, nsteps = 2, nsims = 5, verbose = FALSE)
+    x <- netsim(est, param, init, control)
+    lapply(x$epi[names(init)], function(epi) unique(as.numeric(epi[1, ])))
+  }
+
+  # One node left to be recovered
+  init <- init.net(i.num = 24, r.num = 1)
+  param <- param.net(inf.prob = 0.2, rec.rate = 0.1)
+  expect_equal(start(network_initialize(n = 25), param, init, "SIR"), unclass(init))
+
+  # One node in group 2
+  nw <- set_vertex_attribute(network_initialize(n = 26), "group", rep(1:2, c(25, 1)))
+  param <- param.net(inf.prob = 0.2, inf.prob.g2 = 0.1)
+  init <- init.net(i.num = 0, i.num.g2 = 1)
+  expect_equal(start(nw, param, init, "SI"), unclass(init))
+
+  # One node left to be recovered in group 2
+  nw <- set_vertex_attribute(network_initialize(n = 28), "group", rep(1:2, c(25, 3)))
+  param <- param.net(inf.prob = 0.2, inf.prob.g2 = 0.1, rec.rate = 0.1, rec.rate.g2 = 0.1)
+  init <- init.net(i.num = 0, r.num = 0, i.num.g2 = 2, r.num.g2 = 1)
+  expect_equal(start(nw, param, init, "SIR"), unclass(init))
+})
+
 test_that("non-nested EDA works in netsim", {
   skip_on_cran()
   nw <- network.initialize(10, directed = FALSE)

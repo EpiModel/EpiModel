@@ -81,6 +81,10 @@ test_that("apportion_lr happy path returns a vector of the requested length", {
 
   out3 <- apportion_lr(10, 1:4, c(0.25, 0.25, 0.25, 0.25), shuffled = TRUE)
   expect_length(out3, 10)
+
+  # A single number is a value to return, not a range to draw from.
+  out4 <- replicate(20, apportion_lr(1, 5, 1, shuffled = TRUE))
+  expect_equal(out4, rep(5, 20))
 })
 
 test_that("apportion_lr validates its arguments", {
@@ -406,4 +410,16 @@ test_that("delete_vertices one-pass path matches the sort-based path (#1141)", {
   expect_identical(delete_vertices(el, c(1, 10)), delete_vertices_ref(el, c(1, 10)))
   el_plain <- matrix(c(1, 2, 3, 8, 2, 5, 6, 10), ncol = 2)
   expect_identical(delete_vertices(el_plain, c(4, 7)), delete_vertices_ref(el_plain, c(4, 7)))
+})
+
+test_that("sample_ids() treats a single ID as one ID", {
+  expect_identical(sample_ids(51L, 1), 51L)
+  expect_length(sample_ids(51L, 0), 0)
+  expect_error(sample_ids(51L, 3))
+
+  # Same draws as sample() for more than one ID
+  set.seed(1)
+  x <- sample(11:20, 4)
+  set.seed(1)
+  expect_identical(sample_ids(11:20, 4), x)
 })
