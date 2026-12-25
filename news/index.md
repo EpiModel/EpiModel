@@ -108,6 +108,14 @@
   previously gave them `NA`, which stopped the run when the attribute
   was in the formation model
   ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
+- With `tergmLite = FALSE`, the saved networks of
+  [`netclique()`](https://epimodel.github.io/EpiModel/reference/netclique.md)
+  layers and static
+  [`netcensus()`](https://epimodel.github.io/EpiModel/reference/netcensus.md)
+  layers now cover the whole run;
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
+  previously gave their ties the wrong duration and left out the ties of
+  arrivals ([\#1168](https://github.com/EpiModel/EpiModel/issues/1168)).
 - `apportion_lr(shuffled = TRUE)` now returns the right value when asked
   for a single number; it previously returned a random number up to that
   value ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
