@@ -641,6 +641,39 @@ test_that("join: arrivals join a group, networkDynamic", {
   expect_clique_layer(el, hh, active)
 })
 
+test_that("network statistics leave out departed nodes in both storage modes", {
+  skip_on_cran()
+  ## one member of each of the first 10 pairs departs at step 3, and at step 5
+  ## both members of the next 5 pairs do
+  depart_pairs <- function(dat, at) {
+    leaving <- list("3" = 1:10, "5" = c(11:15, 41:45))[[as.character(at)]]
+    if (!is.null(leaving)) {
+      ids <- get_posit_ids(dat, leaving)
+      dat <- set_attr(dat, "active", 0, posit_ids = ids)
+      dat <- set_attr(dat, "exitTime", at, posit_ids = ids)
+    }
+    dat
+  }
+  pairs <- network_initialize(n = 60)
+  pairs <- set_vertex_attribute(pairs, "pair", rep(1:30, times = 2))
+  est_pairs <- netclique(pairs, group.attr = "pair")
+
+  for (tergmLite in c(TRUE, FALSE)) {
+    control <- control.net(type = NULL, nsteps = 7, nsims = 1,
+                           tergmLite = tergmLite, resimulate.network = TRUE,
+                           departures.FUN = depart_pairs,
+                           nwupdate.FUN = nwupdate.net,
+                           nwstats.formula = ~edges + isolates + meandeg,
+                           verbose = FALSE)
+    sim <- netsim(est_pairs, param.net(inf.prob = 0), init, control)
+    ## the statistics of a step are recorded before its departures
+    ns <- get_nwstats(sim)
+    expect_equal(ns$edges, c(30, 30, 30, 20, 20, 15, 15))
+    expect_equal(ns$isolates, c(0, 0, 0, 10, 10, 10, 10))
+    expect_equal(ns$meandeg, 2 * ns$edges / c(60, 60, 60, 50, 50, 40, 40))
+  }
+})
+
 test_that("new: each arrival starts a group of its own", {
   skip_on_cran()
   set.seed(23)

@@ -25,6 +25,7 @@
 -   `dcm()` with a vector in `init.dcm()` now returns the same results as one run per value; it previously added the derivatives to the wrong compartments in most models (#1160).
 -   Built-in `dcm()` models no longer give wrong results when the arguments to `init.dcm()` are out of order, and `init.dcm()` no longer drops unnamed arguments (#1162).
 -   `icm()` now counts initial numbers stored as integers, such as those from `nrow()`, in the population size (#1163).
+-   `netsim()` no longer counts departed nodes in the network statistics of a clique layer when `tergmLite = FALSE`, which raised statistics such as `isolates` and lowered `meandeg` (#1167).
 
 ### OTHER
 
