@@ -89,6 +89,17 @@
 <code><a href="../reference/get_attr.html">remove_node_attr()</a></code> and <code><a href="../reference/delete_attr.html">delete_attr()</a></code> called with an empty ID vector now leave <code>dat</code> unchanged instead of dropping every node from every attribute (<a href="https://github.com/EpiModel/EpiModel/issues/1142" class="external-link">#1142</a>).</li>
 <li>
 <code><a href="../reference/get_attr.html">get_attr()</a></code>, <code><a href="../reference/get_attr.html">set_attr()</a></code>, and <code><a href="../reference/get_attr.html">remove_node_attr()</a></code> now stop with an error when <code>posit_ids</code> holds <code>NA</code> or values below 1 (<a href="https://github.com/EpiModel/EpiModel/issues/1143" class="external-link">#1143</a>).</li>
+<li>
+<code><a href="../reference/icm.html">icm()</a></code> and <code><a href="../reference/netsim.html">netsim()</a></code> now start with the right people infected and recovered when only one person is eligible, such as in a group of one; they could previously pick someone else (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
+<li>
+<code><a href="../reference/netsim.html">netsim()</a></code> now gives arrivals the right value of a numeric nodal attribute that is the same for everyone; it previously stopped with an error or gave them a different value (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
+<li>
+<code><a href="../reference/netsim.html">netsim()</a></code> now gives arrivals <code>TRUE</code> or <code>FALSE</code> for a logical nodal attribute; it previously gave them <code>NA</code>, which stopped the run when the attribute was in the formation model (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
+<li>
+<code>apportion_lr(shuffled = TRUE)</code> now returns the right value when asked for a single number; it previously returned a random number up to that value (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
+<li>Two-group <code><a href="../reference/icm.html">icm()</a></code> models no longer stop with an error when an initial number they do not use, such as <code>r.num</code> in an SI model, is <code>NULL</code> (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
+<li>
+<code><a href="../reference/dcm.html">dcm()</a></code> no longer stops with an error for a new model with an empty <code><a href="../reference/param.dcm.html">param.dcm()</a></code> (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
 <li>Two-group ICMs with unequal group sizes now balance acts on the size of the group named in <code>balance</code>, as documented and as <code><a href="../reference/dcm.html">dcm()</a></code> does; they previously used the mean of the two group sizes for either setting (<a href="https://github.com/EpiModel/EpiModel/issues/1152" class="external-link">#1152</a>).</li>
 <li>
 <code><a href="../reference/dcm.html">dcm()</a></code> with a vector in <code><a href="../reference/init.dcm.html">init.dcm()</a></code> now returns the same results as one run per value; it previously added the derivatives to the wrong compartments in most models (<a href="https://github.com/EpiModel/EpiModel/issues/1160" class="external-link">#1160</a>).</li>

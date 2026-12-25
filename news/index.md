@@ -86,6 +86,34 @@
   [`remove_node_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md)
   now stop with an error when `posit_ids` holds `NA` or values below 1
   ([\#1143](https://github.com/EpiModel/EpiModel/issues/1143)).
+- [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md) and
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now start with the right people infected and recovered when only one
+  person is eligible, such as in a group of one; they could previously
+  pick someone else
+  ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now gives arrivals the right value of a numeric nodal attribute that
+  is the same for everyone; it previously stopped with an error or gave
+  them a different value
+  ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now gives arrivals `TRUE` or `FALSE` for a logical nodal attribute; it
+  previously gave them `NA`, which stopped the run when the attribute
+  was in the formation model
+  ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
+- `apportion_lr(shuffled = TRUE)` now returns the right value when asked
+  for a single number; it previously returned a random number up to that
+  value ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
+- Two-group
+  [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md) models
+  no longer stop with an error when an initial number they do not use,
+  such as `r.num` in an SI model, is `NULL`
+  ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
+- [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) no
+  longer stops with an error for a new model with an empty
+  [`param.dcm()`](https://epimodel.github.io/EpiModel/reference/param.dcm.md)
+  ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
 - Two-group ICMs with unequal group sizes now balance acts on the size
   of the group named in `balance`, as documented and as
   [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) does;
