@@ -65,6 +65,12 @@
   [`get_backward_reachable()`](https://epimodel.github.io/EpiModel/reference/reachable-nodes.md)
   could report false paths on its output
   ([\#1106](https://github.com/EpiModel/EpiModel/issues/1106)).
+- The `"current"` rule of `attr.rules` in
+  [`control.net()`](https://epimodel.github.io/EpiModel/reference/control.net.md),
+  which is the default, no longer counts nodes that have already
+  departed when `tergmLite = FALSE`, so results change for models with
+  both arrivals and departures that use it
+  ([\#1166](https://github.com/EpiModel/EpiModel/issues/1166)).
 - [`trim_netest()`](https://epimodel.github.io/EpiModel/reference/trim_netest.md)
   no longer modifies the `netest` object passed to it when the model was
   fit with `nested.edapprox = FALSE` or `edapprox = FALSE`

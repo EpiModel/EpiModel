@@ -1,7 +1,8 @@
 # Proportional Table of Vertex Attributes
 
 Calculates the proportional distribution of each vertex attribute
-contained in a network.
+contained in a network, among the nodes that had not departed before the
+current time step.
 
 ## Usage
 
