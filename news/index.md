@@ -143,6 +143,11 @@
   counts initial numbers stored as integers, such as those from
   [`nrow()`](https://rdrr.io/r/base/nrow.html), in the population size
   ([\#1163](https://github.com/EpiModel/EpiModel/issues/1163)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  no longer counts departed nodes in the network statistics of a clique
+  layer when `tergmLite = FALSE`, which raised statistics such as
+  `isolates` and lowered `meandeg`
+  ([\#1167](https://github.com/EpiModel/EpiModel/issues/1167)).
 
 ### OTHER
 

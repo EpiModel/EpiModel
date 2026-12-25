@@ -107,6 +107,8 @@
 <li>Built-in <code><a href="../reference/dcm.html">dcm()</a></code> models no longer give wrong results when the arguments to <code><a href="../reference/init.dcm.html">init.dcm()</a></code> are out of order, and <code><a href="../reference/init.dcm.html">init.dcm()</a></code> no longer drops unnamed arguments (<a href="https://github.com/EpiModel/EpiModel/issues/1162" class="external-link">#1162</a>).</li>
 <li>
 <code><a href="../reference/icm.html">icm()</a></code> now counts initial numbers stored as integers, such as those from <code><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow()</a></code>, in the population size (<a href="https://github.com/EpiModel/EpiModel/issues/1163" class="external-link">#1163</a>).</li>
+<li>
+<code><a href="../reference/netsim.html">netsim()</a></code> no longer counts departed nodes in the network statistics of a clique layer when <code>tergmLite = FALSE</code>, which raised statistics such as <code>isolates</code> and lowered <code>meandeg</code> (<a href="https://github.com/EpiModel/EpiModel/issues/1167" class="external-link">#1167</a>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-2-7-1">OTHER<a class="anchor" aria-label="anchor" href="#other-2-7-1"></a></h3>
