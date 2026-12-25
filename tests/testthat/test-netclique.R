@@ -420,6 +420,102 @@ test_that("a clique layer works without network resimulation", {
   }
 })
 
+test_that("the saved networks of fixed layers cover the whole run", {
+  skip_on_cran()
+  # a static census made from a dynamic network keeps the period of that network
+  nd <- networkDynamic::networkDynamic(
+    base.net = network_initialize(n = N),
+    edge.spells = cbind(5, 24, 1:20, 21:40), verbose = FALSE,
+    net.obs.period = list(observations = list(c(5, 24)), mode = "discrete",
+                          time.increment = 1, time.unit = "step")
+  )
+  layers <- list(est_hh, est_com, netcensus(as.network(nd)))
+  param <- param.net(inf.prob = 0.1, act.rate = 1)
+  for (resim in c(TRUE, FALSE)) {
+    control <- control.net(type = "SI", nsteps = 10, nsims = 1,
+                           tergmLite = FALSE, resimulate.network = resim,
+                           verbose = FALSE)
+    set.seed(32)
+    sim <- netsim(layers, param, init, control)
+    for (network in 1:3) {
+      nd <- get_network(sim, network = network)
+      obs <- get.network.attribute(nd, "net.obs.period")$observations
+      expect_equal(range(unlist(obs)), c(0, 11))
+    }
+    for (network in c(1, 3)) {
+      nd <- get_network(sim, network = network)
+      ties <- as.data.frame(nd)
+      expect_equal(nrow(ties), network.edgecount(nd))
+      expect_true(all(ties$duration == 11))
+    }
+  }
+})
+
+test_that("fixed layers stay observed when nothing is resimulated", {
+  skip_on_cran()
+  param <- param.net(inf.prob = 0.1, act.rate = 1)
+  end <- function(sim, network) {
+    max(as.data.frame(get_network(sim, network = network))$terminus)
+  }
+
+  # an extension model run and restarted without resimulation
+  control <- control.net(type = NULL, nsteps = 4, nsims = 1,
+                         infection.FUN = infection.net, tergmLite = FALSE,
+                         resimulate.network = FALSE, verbose = FALSE,
+                         save.run = TRUE)
+  set.seed(34)
+  sim <- netsim(list(est_hh, est_com), param, init, control)
+  control$start <- 5
+  control$nsteps <- 9
+  sim <- netsim(sim, param, init, control)
+  expect_equal(end(sim, 1), 10)
+
+  # resimulation turned off during the run: only the TERGM layer stops
+  control <- control.net(type = "SI", nsteps = 9, nsims = 1, tergmLite = FALSE,
+                         resimulate.network = TRUE, verbose = FALSE,
+                         .control.updater.list = list(
+                           list(at = 5, control = list(resimulate.network = FALSE))
+                         ))
+  sim <- netsim(list(est_hh, est_com), param, init, control)
+  expect_equal(end(sim, 1), 10)
+  expect_equal(end(sim, 2), 5)
+
+  # the resimulation module removed during the run
+  control <- control.net(type = "SI", nsteps = 9, nsims = 1, tergmLite = FALSE,
+                         resimulate.network = TRUE, verbose = FALSE,
+                         end.horizon = list(at = 5, modules = "resim_nets.FUN"))
+  sim <- suppressMessages(netsim(list(est_hh, est_com), param, init, control))
+  expect_equal(end(sim, 1), 10)
+  expect_equal(end(sim, 2), 5)
+})
+
+test_that("saved household ties follow arrivals and departures, with a restart", {
+  skip_on_cran()
+  param <- param.net(inf.prob = 0.1, act.rate = 1,
+                     a.rate = 0.03, ds.rate = 0.03, di.rate = 0.03)
+  control <- control.net(type = "SI", nsteps = 10, nsims = 1,
+                         tergmLite = FALSE, resimulate.network = TRUE,
+                         verbose = FALSE, save.run = TRUE)
+  set.seed(33)
+  sim <- netsim(list(est_hh, est_com), param, init, control)
+  control$start <- 11
+  control$nsteps <- 15
+  sim <- netsim(sim, param, init, control)
+
+  # nodes present from the start have ties from time 0; a tie lasts from the
+  # arrival of its later member to the first departure, or to the last step
+  attr <- sim$run[[1]]$attr
+  first <- ifelse(attr$entrTime == 1, 0, attr$entrTime)
+  last <- ifelse(is.na(attr$exitTime), 16, attr$exitTime)
+  nd <- get_network(sim, network = 1)
+  ties <- as.data.frame(nd)
+  expect_equal(nrow(ties), network.edgecount(nd))
+  expect_equal(ties$onset, pmax(first[ties$tail], first[ties$head]))
+  expect_equal(ties$terminus, pmin(last[ties$tail], last[ties$head]))
+  expect_gt(max(ties$onset), 10)
+  expect_gt(length(unique(ties$terminus)), 5)
+})
+
 test_that("a model may consist of clique layers only", {
   skip_on_cran()
   param <- param.net(inf.prob = 0.2, act.rate = 1)

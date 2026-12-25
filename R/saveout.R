@@ -166,6 +166,8 @@ saveout.icm <- function(dat, s, out = NULL) {
 #'
 saveout.net <- function(dat, s, out = NULL) {
 
+  dat <- set_obs_periods(dat)
+
   ## Shared elements: only set up once on first simulation
   if (s == 1) {
     out <- list()
@@ -333,6 +335,29 @@ saveout.net <- function(dat, s, out = NULL) {
   }
 
   return(out)
+}
+
+# Set the observation period of the clique and static census layers to the whole
+# run: networkDynamic functions such as as.data.frame() censor the spells by it.
+# tergm extends it for the layers it simulates, and a dynamic census keeps the
+# period of the observed network.
+set_obs_periods <- function(dat) {
+  if (dat$control$tergmLite == TRUE) {
+    return(dat)
+  }
+  for (network in seq_along(dat$nwparam)) {
+    nwparam <- dat$nwparam[[network]]
+    if (is_model_free_layer(nwparam) && !isTRUE(nwparam$dynamic)) {
+      nw <- get_network(dat, network = network)
+      end <- get_current_timestep(dat) + 1
+      nw %n% "net.obs.period" <- list(observations = list(c(0, end)),
+                                      mode = "discrete",
+                                      time.increment = 1,
+                                      time.unit = "step")
+      dat <- set_network(dat, network = network, nw = nw)
+    }
+  }
+  dat
 }
 
 
