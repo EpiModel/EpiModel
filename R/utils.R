@@ -129,6 +129,13 @@ ssample <- function(x, size, replace = FALSE, prob = NULL) {
 }
 
 
+## Sample `size` of `ids` without replacement. `sample()` reads a single ID as
+## the range 1:ID, and `ssample()` returns one ID even when `size` is larger.
+sample_ids <- function(ids, size) {
+  ids[sample.int(length(ids), size)]
+}
+
+
 #' @title Add New Epidemiology Variables
 #'
 #' @description Inspired by `dplyr::mutate`, `mutate_epi` adds new
@@ -264,7 +271,8 @@ apportion_lr <- function(vector.length, values,
   }
   result <- rep(values, counts)
   if (shuffled == TRUE) {
-    result <- sample(result, length(result))
+    # by position, since sample() reads a single number as a range
+    result <- result[sample.int(length(result))]
   }
 
   return(result)

@@ -239,15 +239,15 @@ init_status.net <- function(dat) {
       status <- status.vector
     } else {
       status <- rep("s", num)
-      status[sample(which(group == 1), size = i.num)] <- "i"
+      status[sample_ids(which(group == 1), size = i.num)] <- "i"
       if (groups == 2) {
-        status[sample(which(group == 2), size = i.num.g2)] <- "i"
+        status[sample_ids(which(group == 2), size = i.num.g2)] <- "i"
       }
       if (type == "SIR") {
-        status[sample(which(group == 1 & status == "s"), size = r.num)] <- "r"
+        status[sample_ids(which(group == 1 & status == "s"), size = r.num)] <- "r"
         if (groups == 2) {
-          status[sample(which(group == 2 & status == "s"),
-                        size = r.num.g2)] <- "r"
+          status[sample_ids(which(group == 2 & status == "s"),
+                            size = r.num.g2)] <- "r"
         }
       }
     }

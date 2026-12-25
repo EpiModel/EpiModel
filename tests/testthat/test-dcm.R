@@ -703,6 +703,20 @@ test_that("DCM init sensitivity: custom model with varying init", {
   expect_equal(x$control$nruns, 3)
 })
 
+test_that("New DCMs run with an empty param.dcm()", {
+  decay <- function(t, t0, parms) list(-0.1 * t0)
+  control <- control.dcm(nsteps = 5, new.mod = decay)
+
+  x <- dcm(param.dcm(), init.dcm(x = 1), control)
+  expect_equal(x$control$nruns, 1)
+  expect_equal(x$epi$x[5, 1], exp(-0.4), tolerance = 1e-5)
+  expect_output(print(x), "No. runs: 1")
+
+  x <- dcm(param.dcm(), init.dcm(x = c(1, 2)), control)
+  expect_equal(x$control$nruns, 2)
+  expect_equal(as.numeric(x$epi$x[5, ]), c(1, 2) * exp(-0.4), tolerance = 1e-5)
+})
+
 test_that("DCM init sensitivity: print method shows init", {
   param <- param.dcm(inf.prob = 0.2, act.rate = 0.25)
   init <- init.dcm(s.num = 500, i.num = c(1, 5, 10))

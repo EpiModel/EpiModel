@@ -205,23 +205,23 @@ dcm <- function(param, init, control) {
   if (control$sens.param == FALSE) {
     control$nruns <- 1
   } else {
-    control$nruns <- max(sapply(param, length), sapply(init, length))
+    control$nruns <- max(lengths(param), lengths(init))
   }
 
   # Validate that all varying vectors have the same length
   if (control$nruns > 1) {
-    all.lengths <- c(sapply(param, length), sapply(init, length))
+    all.lengths <- c(lengths(param), lengths(init))
     long.lengths <- all.lengths[all.lengths > 1]
     if (length(unique(long.lengths)) > 1) {
       stop("All varying parameters and initial conditions must have the ",
            "same length")
     }
 
-    longv <- which(sapply(param, length) == control$nruns)
+    longv <- which(lengths(param) == control$nruns)
     longvn <- names(longv)
     lim.p <- param[!(names(param) %in% longvn)]
 
-    longi <- which(sapply(init, length) == control$nruns)
+    longi <- which(lengths(init) == control$nruns)
     longin <- names(longi)
   }
 
