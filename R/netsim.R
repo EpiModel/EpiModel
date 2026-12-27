@@ -333,6 +333,8 @@ netsim <- function(x, param, init, control) {
 # Ensure default values for control.net
 #
 netsim_validate_control <- function(control) {
+  check_control_updater_modules(control)
+
   # Controls to be set to TRUE or FALSE if missing
   control_default_bool <- list(
     "TRUE" = c(

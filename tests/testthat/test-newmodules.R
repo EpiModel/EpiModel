@@ -295,6 +295,71 @@ test_that("netsim with param updater", {
   expect_lt(n_obs, 31)
 })
 
+test_that("a control updater cannot replace a module or the module order", {
+  skip_on_cran()
+
+  nw <- network_initialize(n = 50)
+  est <- netest(
+    nw,
+    formation = ~edges,
+    target.stats = 25,
+    coef.diss = dissolution_coefs(~offset(edges), 10, 0),
+    verbose = FALSE
+  )
+  param <- param.net(inf.prob = 0.5, rec.rate = 0.1, act.rate = 1)
+  init <- init.net(i.num = 10)
+
+  boom <- function(dat, at) stop("new infection module was called")
+  control <- control.net(
+    type = "SIS", nsteps = 10, nsims = 1, tergmLite = TRUE, verbose = FALSE,
+    .control.updater.list = list(
+      list(at = 5, verbose = FALSE, control = list(infection.FUN = boom))
+    )
+  )
+  expect_error(
+    netsim(est, param, init, control),
+    "The control updater at step 5 sets `infection.FUN`.*fixed when `netsim\\(\\)` starts"
+  )
+
+  # the same holds for `module.order` and for a module that is not built in
+  control <- control.net(
+    type = NULL, nsteps = 10, nsims = 1, tergmLite = TRUE, verbose = FALSE,
+    infection.FUN = infection.net, recovery.FUN = recovery.net,
+    my.FUN = function(dat, at) dat,
+    .control.updater.list = list(
+      list(at = 3, control = list(module.order = c("my.FUN", "infection.FUN"))),
+      list(at = 4, control = list(my.FUN = function(dat, at) dat))
+    )
+  )
+  expect_error(
+    netsim(est, param, init, control),
+    "`module.order`",
+    fixed = TRUE
+  )
+  control$.control.updater.list <- control$.control.updater.list[2]
+  expect_error(netsim(est, param, init, control), "`my.FUN`", fixed = TRUE)
+
+  # also when the module was not given to `control.net()`, so it is not in the
+  # module list at all
+  control <- control.net(
+    type = NULL, nsteps = 10, nsims = 1, tergmLite = TRUE, verbose = FALSE,
+    infection.FUN = infection.net,
+    .control.updater.list = list(
+      list(at = 4, control = list(recovery.FUN = recovery.net))
+    )
+  )
+  expect_error(netsim(est, param, init, control), "`recovery.FUN`", fixed = TRUE)
+
+  # controls that are not modules can still be set by an updater
+  control <- control.net(
+    type = "SIS", nsteps = 10, nsims = 1, tergmLite = TRUE, verbose = FALSE,
+    .control.updater.list = list(
+      list(at = 5, verbose = FALSE, control = list(verbose.FUN = function(...) NULL))
+    )
+  )
+  expect_no_error(netsim(est, param, init, control))
+})
+
 test_that("update_list merges named lists and replaces lists without names", {
   old <- list(inf.prob = multilayer(0.3, 0.1), act.rate = 1,
               nested = list(a = 1, b = 2), unnamed = list(1, 2), x = 2)

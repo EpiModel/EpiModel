@@ -27,6 +27,7 @@
 -   Built-in `dcm()` models no longer give wrong results when the arguments to `init.dcm()` are out of order, and `init.dcm()` no longer drops unnamed arguments (#1162).
 -   `icm()` now counts initial numbers stored as integers, such as those from `nrow()`, in the population size (#1163).
 -   `netsim()` no longer counts departed nodes in the network statistics of a clique layer when `tergmLite = FALSE`, which raised statistics such as `isolates` and lowered `meandeg` (#1167).
+-   `netsim()` now stops with an error when a control updater sets a module (a `*.FUN` control other than `verbose.FUN`) or `module.order`; the module list is fixed when the simulation starts, so the updater said it had changed the control and then had no effect (#1131).
 
 ### OTHER
 

@@ -49,6 +49,11 @@ update_list <- function(x, new.x) {
 #' values(s) with which to update, with the names being the same as the
 #' parameter / control names. If the new value is a function but the old one is
 #' not, the function will be applied to the current element (see example).
+#' A control updater cannot set a module (a `*.FUN` control other than
+#' `verbose.FUN`) or `module.order`, because the module list is fixed when
+#' `netsim()` starts: `netsim()` stops with an error if one does. To change
+#' what a module does during the simulation, have the module read a parameter
+#' and change that parameter with a parameter updater.
 #' An updater may also hold a `positions` named list, as made by
 #' [create_scenario_list()] from scenario columns with a position suffix
 #' (`x_2`). For each parameter named in it, only the positions listed are
@@ -138,6 +143,39 @@ input_updater <- function(dat) {
   }
 
   return(dat)
+}
+
+# Stop when a control updater sets a module or the module order
+#
+# The module list is built once, when each simulation starts, and a control
+# updater only changes `dat$control`, so a `*.FUN` or `module.order` set by an
+# updater, whether or not it was given to `control.net()`, would be reported as
+# modified and then never used. `verbose.FUN` is the one `*.FUN` that is read
+# at every step, so it can still be set by an updater, as can every control that
+# is not a module.
+#
+check_control_updater_modules <- function(control) {
+  for (updater in control[[".control.updater.list"]]) {
+    nms <- names(updater[["control"]])
+    is.module <- grepl(".FUN", nms, fixed = TRUE) & nms != "verbose.FUN"
+    bad <- nms[is.module | nms == "module.order"]
+    if (length(bad) > 0) {
+      at <- updater[["at"]]
+      stop(
+        "The control updater",
+        if (length(at) == 1) paste0(" at step ", at),
+        " sets ", paste0("`", bad, "`", collapse = ", "),
+        ", but the modules and their order are fixed when `netsim()` starts, ",
+        "so the change would have no effect. To change what a module does ",
+        "during the simulation, have it read a parameter with `get_param()` ",
+        "and change that parameter with a parameter updater (",
+        "`.param.updater.list` in `param.net()`).",
+        call. = FALSE
+      )
+    }
+  }
+
+  return(invisible(NULL))
 }
 
 #' @title Update Either the "param" or "control" List
