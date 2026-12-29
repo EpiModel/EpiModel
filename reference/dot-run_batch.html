@@ -125,7 +125,9 @@ models may also be passed through <code>param.net</code>.</p></dd>
 <dd><p>Initial conditions, as an object of class <code><a href="init.net.html">init.net</a></code>.
 Specifies the initial number of infected nodes (<code>i.num</code>) and,
 for SIR models, recovered nodes (<code>r.num</code>). For two-group models,
-the corresponding <code>.g2</code> parameters are also required.</p></dd>
+the corresponding <code>.g2</code> parameters are also required. None of them
+are needed when the initial status of each node is given, with
+<code>status.vector</code> or as a <code>status</code> attribute on the network.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>

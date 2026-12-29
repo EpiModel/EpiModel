@@ -113,6 +113,11 @@
   previously gave them `NA`, which stopped the run when the attribute
   was in the formation model
   ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  no longer stops with an error asking for `i.num.g2` or `r.num` when
+  the initial status comes from `init.net(status.vector = )` or from a
+  `status` attribute on the network
+  ([\#1170](https://github.com/EpiModel/EpiModel/issues/1170)).
 - With `tergmLite = FALSE`, the saved networks of
   [`netclique()`](https://epimodel.github.io/EpiModel/reference/netclique.md)
   layers and static
@@ -156,6 +161,12 @@
   counts initial numbers stored as integers, such as those from
   [`nrow()`](https://rdrr.io/r/base/nrow.html), in the population size
   ([\#1163](https://github.com/EpiModel/EpiModel/issues/1163)).
+- [`summary()`](https://rdrr.io/r/base/summary.html) now works for
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  models with `type = NULL`, printing the mean, standard deviation, and
+  quantiles of every epidemic output variable at the time step; it
+  previously stopped with an error
+  ([\#1133](https://github.com/EpiModel/EpiModel/issues/1133)).
 - [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
   no longer counts departed nodes in the network statistics of a clique
   layer when `tergmLite = FALSE`, which raised statistics such as
@@ -199,11 +210,24 @@
   `1 / (2 * d.rate - d.rate^2)`, naming the duration, and its error at
   the ceiling gives the ceiling and points at the duration before
   `d.rate` ([\#1138](https://github.com/EpiModel/EpiModel/issues/1138)).
+- [`?netsim`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  and
+  [`?recovery.net`](https://epimodel.github.io/EpiModel/reference/recovery.net.md)
+  now explain that infection runs before recovery within a time step, so
+  a node can recover in the step it was infected, and show how to
+  prevent it with a custom recovery module
+  ([\#1132](https://github.com/EpiModel/EpiModel/issues/1132)).
 - [`simulate_dat()`](https://epimodel.github.io/EpiModel/reference/simulate_dat.md)
   passes the installed ergm version to the term initializers through
   `term.options`, which otherwise read it from disk every time a term is
   initialized, with identical output
   ([\#1146](https://github.com/EpiModel/EpiModel/issues/1146)).
+- `?net-controls` and
+  [`?control.net`](https://epimodel.github.io/EpiModel/reference/control.net.md)
+  now explain that tergm’s default number of proposals per node falls as
+  the network grows, so time steps on large networks can form too few
+  partnerships, and how to set the per-step burn-in from the number of
+  nodes ([\#1136](https://github.com/EpiModel/EpiModel/issues/1136)).
 - EpiModel no longer imports or links to Rcpp. Its one compiled helper,
   [`shiftVec()`](https://epimodel.github.io/EpiModel/reference/shiftVec.md),
   which

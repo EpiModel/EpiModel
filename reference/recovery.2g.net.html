@@ -107,6 +107,38 @@ object and other initialization information passed from
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The updated <code>netsim_dat</code> main list object.</p>
     </div>
+    <div class="section level2">
+    <h2 id="recovery-in-the-step-of-infection">Recovery in the Step of Infection<a class="anchor" aria-label="anchor" href="#recovery-in-the-step-of-infection"></a></h2>
+
+
+<p>In the default module order, infection runs before recovery within a time
+step, and every active infected node is eligible to recover, including the
+nodes infected earlier in that step. A node can therefore be infected and
+recover in the same step. It never transmits that infection, since the
+infection module has already run. It is counted in both <code>si.flow</code> and the
+recovery flow (<code>ir.flow</code> or <code>is.flow</code>), but not in <code>i.num</code>, since the
+compartment sizes are counted at the end of the step. The <code>.g2</code> outputs of
+two-group models work the same way.</p>
+<p>With a constant <code>rec.rate</code>, this happens to a share <code>rec.rate</code> of new
+infections. Departures aside, a node infected during the simulation can
+then transmit for <code>1 / rec.rate - 1</code> time steps on average, not
+<code>1 / rec.rate</code>. In group 2 of a two-group model, <code>rec.rate.g2</code> takes the
+place of <code>rec.rate</code>. With a <code><a href="by_infection_duration.html">by_infection_duration()</a></code> recovery rate, the
+first value applies both in the step of infection and in the next one, so
+with a first value of 0 no node recovers before the second step after its
+infection.</p>
+<p>Extension models often prevent this with a <code>statusTime</code> attribute, which
+holds the step of a node's last status change, by requiring
+<code>statusTime &lt; at</code> for the next change. To do the same here, replace this
+module with a custom one that requires <code>infTime &lt; at</code>, as in the
+<code>recovery.net</code> example, which is for a one-group SIS model with a constant
+<code>rec.rate</code> and no vital dynamics. A custom recovery module needs
+<code>type = NULL</code> in <code><a href="control.net.html">control.net()</a></code>, where the infection module, and the
+arrival and departure modules of a model with vital dynamics, must then be
+given as well. The built-in modules no longer track recovered nodes with
+<code>type = NULL</code>, so a custom SIR model must also record <code>r.num</code> and, with
+vital dynamics, simulate the departures of recovered nodes.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

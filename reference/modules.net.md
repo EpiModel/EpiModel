@@ -62,6 +62,8 @@ disease incidence.
   (for SIR models) or back to the susceptible state (for SIS models), as
   a function of the recovery rate parameters specified in
   [`param.net()`](https://epimodel.github.io/EpiModel/reference/param.net.md).
+  It runs after infection, and nodes infected earlier in the same time
+  step are eligible to recover.
 
 ## Demographic Modules
 

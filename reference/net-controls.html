@@ -163,22 +163,35 @@ any others (see the examples).</p>
 below. When the fit succeeds but the dynamic diagnostics of <code><a href="netdx.html">netdx()</a></code> miss
 the formation targets, the cause can lie in the simulation, in the edges
 dissolution approximation, or in the cross-sectional fit:</p><ol><li><p><strong>The per-step burn-in of the simulation.</strong> By default, <code>tergm</code> sets
-the number of proposals in each time step adaptively. With short
-partnership durations it can end a time step before the network has
-replaced the partnerships that dissolved, so statistics such as the edge
-count settle below their targets. This applies to fits with and without
-the approximation. Setting <code>MCMC.burnin.min</code> and <code>MCMC.burnin.max</code> in
-<code>set.control.tergm</code> to the same value (such as 1e4) fixes the number of
-proposals per time step and is quick to try.</p></li>
+the number of proposals in each time step adaptively. It can end a time
+step before the network has replaced the partnerships that dissolved, so
+statistics such as the edge count settle below their targets. This can
+happen with short partnership durations, and on large networks with long
+durations as well: at a given mean degree and duration, the default
+number of proposals grows more slowly than the network, so the proposals
+per node fall as the network grows.
+This applies to fits with and without the approximation.</p>
+<p>Setting <code>MCMC.burnin.min</code> and <code>MCMC.burnin.max</code> in <code>set.control.tergm</code>
+to the same value fixes the number of proposals per time step. Start
+from the number of nodes, or from 1e4 for a network of fewer than 10,000
+nodes. At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can
+be fewer than the default makes. Short durations, a high mean degree,
+and strong mixing by attribute can require several proposals per node or
+more, and a fixed value that is too low can miss the targets by more
+than the default does. It can also leave the edge count on target while
+partnerships last too long, since too few of them both form and
+dissolve. Confirm the value by doubling it until the formation, duration,
+and dissolution statistics of <code><a href="netdx.html">netdx()</a></code> all stop moving, at the network
+size and with the control object to be used in <code><a href="netsim.html">netsim()</a></code>.</p></li>
 <li><p><strong>The edges dissolution approximation.</strong> For fits with
 <code>edapprox = TRUE</code>, run static diagnostics with <code>netdx(dynamic = FALSE)</code>.
-If they are on target but the dynamic diagnostics remain off with a
-fixed per-step burn-in, the approximation is the likely cause. It loses
-accuracy when many partnerships form and dissolve at each time step,
-that is, when durations are short or density is high. Fit the full
-STERGM with <code>edapprox = FALSE</code>, or redefine the time step as a shorter
-unit so that durations span more time steps, rescaling every other
-time-based parameter of the model to match.</p></li>
+If they are on target but the dynamic diagnostics remain off once
+raising the per-step burn-in no longer changes them, the approximation
+is the likely cause. It loses accuracy when many partnerships form and
+dissolve at each time step, that is, when durations are short or density
+is high. Fit the full STERGM with <code>edapprox = FALSE</code>, or redefine the
+time step as a shorter unit so that durations span more time steps,
+rescaling every other time-based parameter of the model to match.</p></li>
 <li><p><strong>The cross-sectional fit.</strong> If the static diagnostics are also off, the
 ERGM fit has not reached the targets, or the static simulation has not
 moved far enough from its starting network. On a large network, raise
@@ -216,9 +229,12 @@ into that many runs. Raise <code>SAN.nsteps.times</code> when SAN does not reach
 targets.</p></li>
 <li><p><code>MCMC.prop</code>: hints for the MCMC proposal (see <a href="https://rdrr.io/pkg/ergm/man/ergmHint.html" class="external-link">ergm::ergmHint</a>). When
 most ties fall within a few cells of a mixing matrix, a stratified
-proposal such as <code>~strat(attr = ~age.grp) + sparse</code> stops the sampler
-from spending its proposals on cells that hold few or no ties. Listing
-any hint replaces the default ones, so list <code>sparse</code> as well.</p></li>
+proposal such as <code>~strat(attr = ~age.grp, pmat = weights) + sparse</code> stops
+the sampler from spending its proposals on cells that hold few or no
+ties. Here <code>weights</code> is a matrix with the expected number of ties in each
+cell. Without <code>pmat</code>, every cell gets the same weight, which can be worse
+than no stratification. Listing any hint replaces the default ones, so
+list <code>sparse</code> as well.</p></li>
 <li><p><code>MCMC.maxedges</code>: the maximum number of edges in a sampled network,
 unlimited by default. A finite value makes a fit that wanders into dense,
 degenerate networks stop with an error rather than run for hours.</p></li>
@@ -231,20 +247,21 @@ the maximum step length.</p></li>
 proposals per time step during estimation, set adaptively by default.
 Setting both to the same value fixes it, which can stabilize a fit that
 otherwise fails. In the course examples, 1e4 works for a network of
-1,000 nodes, and larger networks may need a value on the order of the
-network size. Fix the per-step burn-in of the simulation to the same
+1,000 nodes; above 10,000 nodes, start from the number of nodes, as for
+the simulation. Fix the per-step burn-in of the simulation to the same
 value.</p></li>
 <li><p><code>SAN.nsteps.times</code>, <code>SAN.maxit</code>, and <code>MCMC.prop</code> act as in
 <code><a href="https://rdrr.io/pkg/ergm/man/control.ergm.html" class="external-link">ergm::control.ergm()</a></code>.</p></li>
 </ul><p>For the dynamic simulation, in <code><a href="https://rdrr.io/pkg/tergm/man/control.simulate.tergm.html" class="external-link">tergm::control.simulate.formula.tergm()</a></code>:</p><ul><li><p><code>MCMC.burnin.min</code> and <code>MCMC.burnin.max</code>: the number of proposals per
-time step. Setting both to the same value fixes it, as described above.
+time step. Setting both to the same value fixes it; choose that value
+from the number of nodes, as described above.
 <code>tergm</code> has no <code>MCMC.interval</code>; this pair takes its place.</p></li>
 <li><p><code>MCMC.maxchanges</code>: restate <code>.Machine$integer.max</code> when passing any other
 setting.</p></li>
 <li><p><code>MCMC.prop</code>: the default, <code>~discord + sparse</code>, proposes a share of its
 toggles (set by <code>MCMC.prop.args = list(discordance_fraction = )</code>, 0.5 by
 default) on dyads that have already changed within the time step. For
-strongly structured mixing, add a <code>strat()</code> hint as in estimation and
+strongly structured mixing, add a weighted <code>strat()</code> hint as in estimation and
 keep <code>discord</code> and <code>sparse</code> in the formula.</p></li>
 </ul><p>For the cross-sectional simulation, in <code><a href="https://rdrr.io/pkg/ergm/man/control.simulate.ergm.html" class="external-link">ergm::control.simulate.formula()</a></code>:</p><ul><li><p><code>MCMC.burnin</code> and <code>MCMC.interval</code>: the burn-in before the starting
 network (or the first static draw) and the spacing between static draws.</p></li>
@@ -299,7 +316,8 @@ reading the diagnostics.</p></div>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> for degeneracy, use the mcmc.diagnostics() function.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Fix the number of proposals per time step in the dynamic simulation,</span></span></span>
-<span class="r-in"><span><span class="co"># restating the MCMC.maxchanges default that EpiModel sets</span></span></span>
+<span class="r-in"><span><span class="co"># restating the MCMC.maxchanges default that EpiModel sets. 1e4 is ample for</span></span></span>
+<span class="r-in"><span><span class="co"># 100 nodes; above 10,000 nodes, start from the number of nodes instead</span></span></span>
 <span class="r-in"><span><span class="va">sim.control</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/tergm/man/control.simulate.tergm.html" class="external-link">control.simulate.formula.tergm</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  MCMC.burnin.min <span class="op">=</span> <span class="fl">1e4</span>,</span></span>
 <span class="r-in"><span>  MCMC.burnin.max <span class="op">=</span> <span class="fl">1e4</span>,</span></span>

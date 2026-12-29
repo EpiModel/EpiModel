@@ -412,8 +412,11 @@ network with <code>edapprox = TRUE</code>. All other simulations in <code>netsim
 <dd><p>Control arguments passed to <code><a href="https://rdrr.io/pkg/tergm/man/simulate.tergm.html" class="external-link">tergm::simulate_formula.network</a></code>, built with
 <code><a href="https://rdrr.io/pkg/tergm/man/control.simulate.tergm.html" class="external-link">tergm::control.simulate.formula.tergm()</a></code>, for each time step of the network simulation. Use
 the same settings that brought the <code><a href="netdx.html">netdx</a></code> diagnostics on target, and restate the default
-<code>MCMC.maxchanges = .Machine$integer.max</code> when passing other settings. Supports <code><a href="multilayer.html">multilayer</a></code>
-specification. See <code><a href="net-controls.html">net-controls</a></code>.</p></dd>
+<code>MCMC.maxchanges = .Machine$integer.max</code> when passing other settings. On a large network,
+the default can make too few proposals per node, so that each time step forms too few
+partnerships: fix <code>MCMC.burnin.min</code> and <code>MCMC.burnin.max</code> at the same value, starting from
+the number of nodes and checking it with <code><a href="netdx.html">netdx</a></code>, as described in <code><a href="net-controls.html">net-controls</a></code>.
+Supports <code><a href="multilayer.html">multilayer</a></code> specification.</p></dd>
 
 
 <dt id="arg-save-diss-stats">save.diss.stats<a class="anchor" aria-label="anchor" href="#arg-save-diss-stats"></a></dt>

@@ -107,7 +107,134 @@ object and other initialization information passed from
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The updated <code>netsim_dat</code> main list object.</p>
     </div>
+    <div class="section level2">
+    <h2 id="recovery-in-the-step-of-infection">Recovery in the Step of Infection<a class="anchor" aria-label="anchor" href="#recovery-in-the-step-of-infection"></a></h2>
 
+
+<p>In the default module order, infection runs before recovery within a time
+step, and every active infected node is eligible to recover, including the
+nodes infected earlier in that step. A node can therefore be infected and
+recover in the same step. It never transmits that infection, since the
+infection module has already run. It is counted in both <code>si.flow</code> and the
+recovery flow (<code>ir.flow</code> or <code>is.flow</code>), but not in <code>i.num</code>, since the
+compartment sizes are counted at the end of the step. The <code>.g2</code> outputs of
+two-group models work the same way.</p>
+<p>With a constant <code>rec.rate</code>, this happens to a share <code>rec.rate</code> of new
+infections. Departures aside, a node infected during the simulation can
+then transmit for <code>1 / rec.rate - 1</code> time steps on average, not
+<code>1 / rec.rate</code>. In group 2 of a two-group model, <code>rec.rate.g2</code> takes the
+place of <code>rec.rate</code>. With a <code><a href="by_infection_duration.html">by_infection_duration()</a></code> recovery rate, the
+first value applies both in the step of infection and in the next one, so
+with a first value of 0 no node recovers before the second step after its
+infection.</p>
+<p>Extension models often prevent this with a <code>statusTime</code> attribute, which
+holds the step of a node's last status change, by requiring
+<code>statusTime &lt; at</code> for the next change. To do the same here, replace this
+module with a custom one that requires <code>infTime &lt; at</code>, as in the
+<code>recovery.net</code> example, which is for a one-group SIS model with a constant
+<code>rec.rate</code> and no vital dynamics. A custom recovery module needs
+<code>type = NULL</code> in <code><a href="control.net.html">control.net()</a></code>, where the infection module, and the
+arrival and departure modules of a model with vital dynamics, must then be
+given as well. The built-in modules no longer track recovered nodes with
+<code>type = NULL</code>, so a custom SIR model must also record <code>r.num</code> and, with
+vital dynamics, simulate the departures of recovered nodes.</p>
+    </div>
+
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co"># SIS recovery module in which a node cannot recover in the step it was</span></span></span>
+<span class="r-in"><span><span class="co"># infected</span></span></span>
+<span class="r-in"><span><span class="va">recov_next_step</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dat</span>, <span class="va">at</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">active</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_attr.html">get_attr</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"active"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_attr.html">get_attr</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"status"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">infTime</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_attr.html">get_attr</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"infTime"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">rec.rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_param.html">get_param</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"rec.rate"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="va">idsElig</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">active</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">&amp;</span> <span class="va">status</span> <span class="op">==</span> <span class="st">"i"</span> <span class="op">&amp;</span> <span class="va">infTime</span> <span class="op">&lt;</span> <span class="va">at</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">idsRecov</span> <span class="op">&lt;-</span> <span class="va">idsElig</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">idsElig</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">rec.rate</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="va">status</span><span class="op">[</span><span class="va">idsRecov</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"s"</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_attr.html">set_attr</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"status"</span>, <span class="va">status</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="get_epi.html">set_epi</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"is.flow"</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">idsRecov</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">nw</span> <span class="op">&lt;-</span> <span class="fu"><a href="network_initialize.html">network_initialize</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="netest.html">netest</a></span><span class="op">(</span><span class="va">nw</span>, formation <span class="op">=</span> <span class="op">~</span><span class="va">edges</span>, target.stats <span class="op">=</span> <span class="fl">50</span>,</span></span>
+<span class="r-in"><span>              coef.diss <span class="op">=</span> <span class="fu"><a href="dissolution_coefs.html">dissolution_coefs</a></span><span class="op">(</span><span class="op">~</span><span class="fu"><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset</a></span><span class="op">(</span><span class="va">edges</span><span class="op">)</span>, <span class="fl">20</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>              verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Starting simulated annealing (SAN)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Iteration 1 of at most 4</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Finished simulated annealing</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Starting maximum pseudolikelihood estimation (MPLE):</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Obtaining the responsible dyads.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Evaluating the predictor and response matrix.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Maximizing the pseudolikelihood.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Finished MPLE.</span>
+<span class="r-in"><span><span class="va">param</span> <span class="op">&lt;-</span> <span class="fu"><a href="param.net.html">param.net</a></span><span class="op">(</span>inf.prob <span class="op">=</span> <span class="fl">0.4</span>, act.rate <span class="op">=</span> <span class="fl">2</span>, rec.rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">init</span> <span class="op">&lt;-</span> <span class="fu"><a href="init.net.html">init.net</a></span><span class="op">(</span>i.num <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu"><a href="control.net.html">control.net</a></span><span class="op">(</span>type <span class="op">=</span> <span class="cn">NULL</span>, nsteps <span class="op">=</span> <span class="fl">50</span>, nsims <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>                       infection.FUN <span class="op">=</span> <span class="va">infection.net</span>,</span></span>
+<span class="r-in"><span>                       recovery.FUN <span class="op">=</span> <span class="va">recov_next_step</span>,</span></span>
+<span class="r-in"><span>                       verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="netsim.html">netsim</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">param</span>, <span class="va">init</span>, <span class="va">control</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sim</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> EpiModel Simulation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> =======================</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model class: netsim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Simulation Summary</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model type:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> No. simulations: 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> No. time steps: 50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> No. NW groups: 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model Parameters</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> inf.prob = 0.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> act.rate = 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rec.rate = 0.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> groups = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model Functions</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> initialize.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> resim_nets.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> summary_nets.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> infection.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> recovery.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> nwupdate.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> prevalence.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> verbose.FUN </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model Output</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Variables: s.num i.num num si.flow is.flow</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Networks: sim1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Transmissions: sim1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Formation Statistics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Target Sim Mean Pct Diff Sim SE Z Score SD(Sim Means) SD(Statistic)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> edges     50    43.52   -12.96  1.087  -5.962            NA          3.19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Duration Statistics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Target Sim Mean Pct Diff Sim SE Z Score SD(Sim Means) SD(Statistic)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> edges     20   17.696  -11.518  1.122  -2.053            NA         2.137</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Dissolution Statistics</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------- </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       Target Sim Mean Pct Diff Sim SE Z Score SD(Sim Means) SD(Statistic)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> edges   0.05    0.059   17.092  0.005   1.645            NA         0.037</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

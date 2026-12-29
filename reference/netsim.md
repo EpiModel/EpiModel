@@ -43,7 +43,9 @@ netsim(x, param, init, control)
   [`init.net`](https://epimodel.github.io/EpiModel/reference/init.net.md).
   Specifies the initial number of infected nodes (`i.num`) and, for SIR
   models, recovered nodes (`r.num`). For two-group models, the
-  corresponding `.g2` parameters are also required.
+  corresponding `.g2` parameters are also required. None of them are
+  needed when the initial status of each node is given, with
+  `status.vector` or as a `status` attribute on the network.
 
 - control:
 
@@ -148,6 +150,13 @@ For base models, the default pipeline is:
 6.  **Prevalence**
     ([`prevalence.net`](https://epimodel.github.io/EpiModel/reference/prevalence.net.md)):
     calculates summary statistics.
+
+Since infection runs before recovery and compartment sizes are counted
+last, a node in an SIR or SIS model can be infected and recover in the
+same time step. It then adds to `si.flow` and to `ir.flow` or `is.flow`,
+but not to `i.num`. See
+[`recovery.net()`](https://epimodel.github.io/EpiModel/reference/recovery.net.md)
+for details and for how to prevent it.
 
 See
 [`modules.net()`](https://epimodel.github.io/EpiModel/reference/modules.net.md)

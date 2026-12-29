@@ -97,7 +97,7 @@ netsim."><link rel="icon" href="https://epimodel.github.io/sismid/images/movie.g
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
-<dd><p>Number of significant digits to print.</p></dd>
+<dd><p>Number of decimal places to round to.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -106,10 +106,20 @@ netsim."><link rel="icon" href="https://epimodel.github.io/sismid/images/movie.g
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This function provides summary statistics for the main epidemiological
-outcomes (state and transition size and prevalence) from a <code>netsim</code>
-model. Time-specific summary measures are provided, so it is necessary to
-input a time of interest.</p>
+    <p>This function prints summary statistics across simulations from a <code>netsim</code>
+model at one time step, so it is necessary to input a time of interest. The
+table depends on the <code>type</code> of the model in <code><a href="control.net.html">control.net()</a></code>.</p>
+<p>For the built-in types (<code>"SI"</code>, <code>"SIR"</code>, and <code>"SIS"</code>), it shows the main
+epidemiological outcomes: the mean and standard deviation of the size of each
+state and transition, and the prevalence of each state, by group for a
+two-group model.</p>
+<p>For extension models (<code>type = NULL</code>), it shows every epidemic output variable
+of the model, one per row under the name it was recorded with: the mean, the
+standard deviation, and the 2.5%, 50%, and 97.5% quantiles. Simulations in
+which a variable is <code>NA</code> at that time step are left out of its row, and the
+row is <code>NA</code> when no simulation has a value or the variable holds text. The
+standard deviation is <code>NA</code> when only one simulation has a value, as in a
+model with one simulation.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

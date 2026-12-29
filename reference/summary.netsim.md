@@ -21,7 +21,7 @@ summary(object, at, digits = 3, ...)
 
 - digits:
 
-  Number of significant digits to print.
+  Number of decimal places to round to.
 
 - ...:
 
@@ -29,10 +29,23 @@ summary(object, at, digits = 3, ...)
 
 ## Details
 
-This function provides summary statistics for the main epidemiological
-outcomes (state and transition size and prevalence) from a `netsim`
-model. Time-specific summary measures are provided, so it is necessary
-to input a time of interest.
+This function prints summary statistics across simulations from a
+`netsim` model at one time step, so it is necessary to input a time of
+interest. The table depends on the `type` of the model in
+[`control.net()`](https://epimodel.github.io/EpiModel/reference/control.net.md).
+
+For the built-in types (`"SI"`, `"SIR"`, and `"SIS"`), it shows the main
+epidemiological outcomes: the mean and standard deviation of the size of
+each state and transition, and the prevalence of each state, by group
+for a two-group model.
+
+For extension models (`type = NULL`), it shows every epidemic output
+variable of the model, one per row under the name it was recorded with:
+the mean, the standard deviation, and the 2.5%, 50%, and 97.5%
+quantiles. Simulations in which a variable is `NA` at that time step are
+left out of its row, and the row is `NA` when no simulation has a value
+or the variable holds text. The standard deviation is `NA` when only one
+simulation has a value, as in a model with one simulation.
 
 ## See also
 

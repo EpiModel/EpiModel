@@ -98,6 +98,8 @@
 <code><a href="../reference/netsim.html">netsim()</a></code> now gives arrivals the right value of a numeric nodal attribute that is the same for everyone; it previously stopped with an error or gave them a different value (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
 <li>
 <code><a href="../reference/netsim.html">netsim()</a></code> now gives arrivals <code>TRUE</code> or <code>FALSE</code> for a logical nodal attribute; it previously gave them <code>NA</code>, which stopped the run when the attribute was in the formation model (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
+<li>
+<code><a href="../reference/netsim.html">netsim()</a></code> no longer stops with an error asking for <code>i.num.g2</code> or <code>r.num</code> when the initial status comes from <code>init.net(status.vector = )</code> or from a <code>status</code> attribute on the network (<a href="https://github.com/EpiModel/EpiModel/issues/1170" class="external-link">#1170</a>).</li>
 <li>With <code>tergmLite = FALSE</code>, the saved networks of <code><a href="../reference/netclique.html">netclique()</a></code> layers and static <code><a href="../reference/netcensus.html">netcensus()</a></code> layers now cover the whole run; <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> previously gave their ties the wrong duration and left out the ties of arrivals (<a href="https://github.com/EpiModel/EpiModel/issues/1168" class="external-link">#1168</a>).</li>
 <li>
 <code>apportion_lr(shuffled = TRUE)</code> now returns the right value when asked for a single number; it previously returned a random number up to that value (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
@@ -110,6 +112,8 @@
 <li>Built-in <code><a href="../reference/dcm.html">dcm()</a></code> models no longer give wrong results when the arguments to <code><a href="../reference/init.dcm.html">init.dcm()</a></code> are out of order, and <code><a href="../reference/init.dcm.html">init.dcm()</a></code> no longer drops unnamed arguments (<a href="https://github.com/EpiModel/EpiModel/issues/1162" class="external-link">#1162</a>).</li>
 <li>
 <code><a href="../reference/icm.html">icm()</a></code> now counts initial numbers stored as integers, such as those from <code><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow()</a></code>, in the population size (<a href="https://github.com/EpiModel/EpiModel/issues/1163" class="external-link">#1163</a>).</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> now works for <code><a href="../reference/netsim.html">netsim()</a></code> models with <code>type = NULL</code>, printing the mean, standard deviation, and quantiles of every epidemic output variable at the time step; it previously stopped with an error (<a href="https://github.com/EpiModel/EpiModel/issues/1133" class="external-link">#1133</a>).</li>
 <li>
 <code><a href="../reference/netsim.html">netsim()</a></code> no longer counts departed nodes in the network statistics of a clique layer when <code>tergmLite = FALSE</code>, which raised statistics such as <code>isolates</code> and lowered <code>meandeg</code> (<a href="https://github.com/EpiModel/EpiModel/issues/1167" class="external-link">#1167</a>).</li>
 </ul></div>
@@ -127,7 +131,11 @@
 <li>
 <code><a href="../reference/dissolution_coefs.html">dissolution_coefs()</a></code> now warns when a duration is at or above 90% of the departure ceiling, <code>1 / (2 * d.rate - d.rate^2)</code>, naming the duration, and its error at the ceiling gives the ceiling and points at the duration before <code>d.rate</code> (<a href="https://github.com/EpiModel/EpiModel/issues/1138" class="external-link">#1138</a>).</li>
 <li>
+<code><a href="../reference/netsim.html">?netsim</a></code> and <code><a href="../reference/recovery.net.html">?recovery.net</a></code> now explain that infection runs before recovery within a time step, so a node can recover in the step it was infected, and show how to prevent it with a custom recovery module (<a href="https://github.com/EpiModel/EpiModel/issues/1132" class="external-link">#1132</a>).</li>
+<li>
 <code><a href="../reference/simulate_dat.html">simulate_dat()</a></code> passes the installed ergm version to the term initializers through <code>term.options</code>, which otherwise read it from disk every time a term is initialized, with identical output (<a href="https://github.com/EpiModel/EpiModel/issues/1146" class="external-link">#1146</a>).</li>
+<li>
+<code>?net-controls</code> and <code><a href="../reference/control.net.html">?control.net</a></code> now explain that tergm’s default number of proposals per node falls as the network grows, so time steps on large networks can form too few partnerships, and how to set the per-step burn-in from the number of nodes (<a href="https://github.com/EpiModel/EpiModel/issues/1136" class="external-link">#1136</a>).</li>
 <li>EpiModel no longer imports or links to Rcpp. Its one compiled helper, <code><a href="../reference/shiftVec.html">shiftVec()</a></code>, which <code><a href="../reference/delete_vertices.html">delete_vertices()</a></code> uses to renumber vertex IDs after departures, is now plain C registered through R’s native routine interface (<a href="https://github.com/EpiModel/EpiModel/issues/1140" class="external-link">#1140</a>).</li>
 <li>
 <code><a href="../reference/simulate_dat.html">simulate_dat()</a></code> reads the edgelist of a tergmLite layer from the state the sampler returns, instead of having tergm build a network that is converted straight back to an edgelist, with identical output (<a href="https://github.com/EpiModel/EpiModel/issues/1145" class="external-link">#1145</a>).</li>

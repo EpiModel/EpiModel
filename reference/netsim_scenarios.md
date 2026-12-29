@@ -49,7 +49,9 @@ netsim_scenarios(
   [`init.net`](https://epimodel.github.io/EpiModel/reference/init.net.md).
   Specifies the initial number of infected nodes (`i.num`) and, for SIR
   models, recovered nodes (`r.num`). For two-group models, the
-  corresponding `.g2` parameters are also required.
+  corresponding `.g2` parameters are also required. None of them are
+  needed when the initial status of each node is given, with
+  `status.vector` or as a `status` attribute on the network.
 
 - control:
 

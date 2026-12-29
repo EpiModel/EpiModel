@@ -385,10 +385,16 @@ control.net(
   [`netdx`](https://epimodel.github.io/EpiModel/reference/netdx.md)
   diagnostics on target, and restate the default
   `MCMC.maxchanges = .Machine$integer.max` when passing other settings.
+  On a large network, the default can make too few proposals per node,
+  so that each time step forms too few partnerships: fix
+  `MCMC.burnin.min` and `MCMC.burnin.max` at the same value, starting
+  from the number of nodes and checking it with
+  [`netdx`](https://epimodel.github.io/EpiModel/reference/netdx.md), as
+  described in
+  [`net-controls`](https://epimodel.github.io/EpiModel/reference/net-controls.md).
   Supports
   [`multilayer`](https://epimodel.github.io/EpiModel/reference/multilayer.md)
-  specification. See
-  [`net-controls`](https://epimodel.github.io/EpiModel/reference/net-controls.md).
+  specification.
 
 - save.diss.stats:
 

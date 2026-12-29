@@ -116,7 +116,9 @@ models may also be passed through <code>param.net</code>.</p></dd>
 <dd><p>Initial conditions, as an object of class <code><a href="init.net.html">init.net</a></code>.
 Specifies the initial number of infected nodes (<code>i.num</code>) and,
 for SIR models, recovered nodes (<code>r.num</code>). For two-group models,
-the corresponding <code>.g2</code> parameters are also required.</p></dd>
+the corresponding <code>.g2</code> parameters are also required. None of them
+are needed when the initial status of each node is given, with
+<code>status.vector</code> or as a <code>status</code> attribute on the network.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -193,7 +195,11 @@ network (if vital dynamics are enabled).</p></li>
 <li><p><strong>Arrivals</strong> (<code><a href="arrivals.net.html">arrivals.net</a></code>): simulates new node entries into the
 network (if vital dynamics are enabled).</p></li>
 <li><p><strong>Prevalence</strong> (<code><a href="prevalence.net.html">prevalence.net</a></code>): calculates summary statistics.</p></li>
-</ol><p>See <code><a href="modules.net.html">modules.net()</a></code> for full details on each module.</p>
+</ol><p>Since infection runs before recovery and compartment sizes are counted last,
+a node in an SIR or SIS model can be infected and recover in the same time
+step. It then adds to <code>si.flow</code> and to <code>ir.flow</code> or <code>is.flow</code>, but not to
+<code>i.num</code>. See <code><a href="recovery.net.html">recovery.net()</a></code> for details and for how to prevent it.</p>
+<p>See <code><a href="modules.net.html">modules.net()</a></code> for full details on each module.</p>
     </div>
     <div class="section level2">
     <h2 id="performance-and-tergmlite">Performance and tergmLite<a class="anchor" aria-label="anchor" href="#performance-and-tergmlite"></a></h2>
