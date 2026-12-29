@@ -11,7 +11,7 @@
 
 \item{at}{Time step for model statistics.}
 
-\item{digits}{Number of significant digits to print.}
+\item{digits}{Number of decimal places to print.}
 
 \item{...}{Additional summary function arguments.}
 }
@@ -20,10 +20,22 @@ Extracts and prints model statistics simulated with
 \code{netsim}.
 }
 \details{
-This function provides summary statistics for the main epidemiological
-outcomes (state and transition size and prevalence) from a \code{netsim}
-model. Time-specific summary measures are provided, so it is necessary to
-input a time of interest.
+This function prints summary statistics across simulations from a \code{netsim}
+model at one time step, so it is necessary to input a time of interest. The
+table depends on the \code{type} of the model in \code{\link[=control.net]{control.net()}}.
+
+For the built-in types (\code{"SI"}, \code{"SIR"}, and \code{"SIS"}), it shows the main
+epidemiological outcomes: the mean and standard deviation of the size of each
+state and transition, and the prevalence of each state, by group for a
+two-group model.
+
+For extension models (\code{type = NULL}), it shows every epidemic output variable
+of the model, one per row under the name it was recorded with: the mean, the
+standard deviation, and the 2.5\%, 50\%, and 97.5\% quantiles. These are the
+values of \code{\link[=as.data.frame.netsim]{as.data.frame.netsim()}} with \code{out = "mean"}, \code{"sd"}, and \code{"qnt"}.
+Simulations in which a variable is \code{NA} at that time step are left out of its
+row, and the row is \code{NA} when no simulation has a value. The standard
+deviation is \code{NA} when only one does, as in a model with one simulation.
 }
 \examples{
 \dontrun{

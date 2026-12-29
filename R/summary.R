@@ -456,14 +456,26 @@ summary.icm <- function(object, at, digits = 3, ...) {
 #'
 #' @param object An `EpiModel` object of class `netsim`.
 #' @param at Time step for model statistics.
-#' @param digits Number of significant digits to print.
+#' @param digits Number of decimal places to print.
 #' @param ... Additional summary function arguments.
 #'
 #' @details
-#' This function provides summary statistics for the main epidemiological
-#' outcomes (state and transition size and prevalence) from a `netsim`
-#' model. Time-specific summary measures are provided, so it is necessary to
-#' input a time of interest.
+#' This function prints summary statistics across simulations from a `netsim`
+#' model at one time step, so it is necessary to input a time of interest. The
+#' table depends on the `type` of the model in [control.net()].
+#'
+#' For the built-in types (`"SI"`, `"SIR"`, and `"SIS"`), it shows the main
+#' epidemiological outcomes: the mean and standard deviation of the size of each
+#' state and transition, and the prevalence of each state, by group for a
+#' two-group model.
+#'
+#' For extension models (`type = NULL`), it shows every epidemic output variable
+#' of the model, one per row under the name it was recorded with: the mean, the
+#' standard deviation, and the 2.5%, 50%, and 97.5% quantiles. These are the
+#' values of [as.data.frame.netsim()] with `out = "mean"`, `"sd"`, and `"qnt"`.
+#' Simulations in which a variable is `NA` at that time step are left out of its
+#' row, and the row is `NA` when no simulation has a value. The standard
+#' deviation is `NA` when only one does, as in a model with one simulation.
 #'
 #' @seealso [netsim()]
 #'
@@ -499,7 +511,6 @@ summary.icm <- function(object, at, digits = 3, ...) {
 #'
 summary.netsim <- function(object, at, digits = 3, ...) {
 
-  nsims <- object$control$nsims
   type <- object$control$type
   groups <- object$param$groups
   vital <- object$param$vital
@@ -507,8 +518,13 @@ summary.netsim <- function(object, at, digits = 3, ...) {
   first <- epi_start(object)
   last <- first + nsteps - 1
 
-  if (at > last || at < first) {
+  if (!at %in% first:last) {
     stop("Specify at between ", first, " and ", last)
+  }
+
+  if (is.null(type)) {
+    print_summary_netsim(object, at, summarize_epi(object, at), digits)
+    return(invisible(NULL))
   }
 
   df.mn <- as.data.frame(object, out = "mean")
@@ -673,6 +689,43 @@ summary.netsim <- function(object, at, digits = 3, ...) {
     colnames(mat) <- c("mean:g1", "sd:g1", "pct:g1",
                        "mean:g2", "sd:g2", "pct:g2")
   }
+
+  print_summary_netsim(object, at, mat, digits)
+
+}
+
+# Mean, standard deviation, and quantiles across simulations of every epi
+# variable at the time step `at`, as a matrix with one row per variable
+summarize_epi <- function(object, at) {
+  # Keep the row of `at` only, as quantiles of every time step are slow. A
+  # variable last set before a restart may have no such row, which gives `NA`.
+  row <- at - epi_start(object) + 1
+  object$epi <- lapply(object$epi, function(d) d[row, , drop = FALSE])
+  object$control$nsteps <- 1
+
+  epi_stat <- function(...) as.numeric(unlist(as.data.frame(object, ...)[-1]))
+  mat <- cbind(
+    mean = epi_stat(out = "mean"),
+    sd = epi_stat(out = "sd"),
+    "2.5%" = epi_stat(out = "qnt", qval = 0.025),
+    "50%" = epi_stat(out = "qnt", qval = 0.5),
+    "97.5%" = epi_stat(out = "qnt", qval = 0.975)
+  )
+  # `as.data.frame()` changes the names that are not syntactic
+  rownames(mat) <- names(object$epi)
+  # without any value, the mean is `NaN` but the other statistics are `NA`
+  mat[is.nan(mat)] <- NA
+  return(mat)
+}
+
+# Print the header of `summary.netsim()` and its table of statistics
+print_summary_netsim <- function(object, at, mat, digits) {
+
+  nsims <- object$control$nsims
+  type <- object$control$type
+  groups <- object$param$groups
+  nsteps <- object$control$nsteps
+
   mat <- round(mat, digits)
 
   ## Print it
@@ -682,23 +735,21 @@ summary.netsim <- function(object, at, digits = 3, ...) {
 
   cat("\n\nSimulation Details")
   cat("\n-----------------------")
-  cat("\nModel type:", type)
+  cat("\nModel type:", if (is.null(type)) "NULL" else type)
   cat("\nNo. simulations:", nsims)
   cat("\nNo. time steps:", nsteps)
-  cat("\nNo. NW groups:", groups)
+  if (!is.null(groups)) {
+    cat("\nNo. NW groups:", groups)
+  }
 
-  if (groups == 1) {
-    statsep <- paste(rep("-", 30), collapse = "")
-  }
-  if (groups == 2) {
-    statsep <- paste(rep("-", 60), collapse = "")
-  }
+  statsep <- strrep("-", if (ncol(mat) == 3) 30 else 60)
 
   cat("\n\nModel Statistics\n")
   cat(statsep)
   cat("\nTime:", at, "\n")
   cat(statsep, "\n")
-  print(mat, print.gap = 2)
+  # `max`: print every row, whatever the `max.print` option
+  print(mat, print.gap = 2, max = length(mat))
   cat(statsep, "\n")
 
 }

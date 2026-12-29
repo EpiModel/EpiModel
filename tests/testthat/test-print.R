@@ -150,3 +150,77 @@ test_that("summary.netsim rejects at outside the simulation range", {
   expect_error(summary(mod, at = 0), "Specify at between 1 and 5")
   expect_error(summary(mod, at = 99), "Specify at between 1 and 5")
 })
+
+test_that("summary.netsim prints every epi variable for type = NULL", {
+  skip_on_cran()
+  track <- function(dat, at) {
+    dat <- set_epi(dat, "my-var", at + runif(1))
+    dat <- set_epi(dat, "never", NA)
+    if (at >= 4) dat <- set_epi(dat, "late", rpois(1, 10))
+    dat
+  }
+  set.seed(1)
+  nw <- network_initialize(n = 30)
+  est <- netest(nw, formation = ~edges, target.stats = 15,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0),
+                verbose = FALSE)
+  control <- control.net(type = NULL, nsteps = 8, nsims = 4,
+                         infection.FUN = infection.net, track.FUN = track,
+                         verbose = FALSE)
+  mod <- netsim(est, param.net(inf.prob = 0.3), init.net(i.num = 5), control)
+  # a variable with a value in the first simulation only
+  mod$epi$one.sim <- mod$epi$num
+  mod$epi$one.sim[, 2:4] <- NA
+
+  # read the table back from the printed output
+  read_table <- function(...) {
+    out <- capture.output(summary(...))
+    seps <- grep("^-{60}", out)
+    read.table(text = out[(seps[2] + 1):(seps[3] - 1)], header = TRUE,
+               check.names = FALSE)
+  }
+  # the same table from the values in `epi`, in row `row`
+  expected_table <- function(x, row) {
+    t(vapply(x$epi, function(d) {
+      vals <- as.numeric(unlist(d[row, ]))
+      vals <- vals[!is.na(vals)]
+      if (length(vals) == 0) return(rep(NA_real_, 5))
+      c(mean(vals), sd(vals), quantile(vals, c(0.025, 0.5, 0.975)))
+    }, numeric(5)))
+  }
+
+  for (at in c(1, 5, 8)) {
+    expect_silent(tab <- read_table(mod, at = at))
+    expect_identical(rownames(tab), names(mod$epi))
+    expect_identical(names(tab), c("mean", "sd", "2.5%", "50%", "97.5%"))
+    expect_equal(unname(as.matrix(tab)), unname(round(expected_table(mod, at), 3)))
+  }
+  # no value: every column is `NA`; one value: only the standard deviation is
+  expect_true(all(is.na(tab["never", ])))
+  expect_equal(unlist(tab["one.sim", ], use.names = FALSE), c(30, NA, 30, 30, 30))
+  expect_equal(unname(as.matrix(read_table(mod, at = 8, digits = 1))),
+               unname(round(expected_table(mod, 8), 1)))
+
+  # one simulation
+  one <- get_sims(mod, 2)
+  expect_silent(tab <- read_table(one, at = 5))
+  expect_true(all(is.na(tab$sd)))
+  expect_equal(tab["my-var", "mean"], round(mod$epi[["my-var"]][5, 2], 3))
+
+  # time steps labeled from a later one
+  late <- truncate_sim(mod, at = 4, reset.time = FALSE)
+  expect_equal(read_table(late, at = 5), read_table(mod, at = 5))
+  expect_output(summary(late, at = 5), "Time: 5")
+  expect_error(summary(late, at = 3), "Specify at between 4 and 8")
+  expect_error(summary(mod, at = 2.5), "Specify at between 1 and 8")
+
+  # header, with and without the number of groups
+  expect_output(summary(mod, at = 5), "Model type: NULL\n.*No. NW groups: 1\n")
+  mod$param$groups <- NULL
+  expect_false(any(grepl("groups", capture.output(summary(mod, at = 5)))))
+
+  # the table is printed in full whatever `max.print` is
+  old <- options(max.print = 10)
+  on.exit(options(old))
+  expect_identical(rownames(read_table(mod, at = 5)), names(mod$epi))
+})
