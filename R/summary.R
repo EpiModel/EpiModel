@@ -456,14 +456,26 @@ summary.icm <- function(object, at, digits = 3, ...) {
 #'
 #' @param object An `EpiModel` object of class `netsim`.
 #' @param at Time step for model statistics.
-#' @param digits Number of significant digits to print.
+#' @param digits Number of decimal places to round to.
 #' @param ... Additional summary function arguments.
 #'
 #' @details
-#' This function provides summary statistics for the main epidemiological
-#' outcomes (state and transition size and prevalence) from a `netsim`
-#' model. Time-specific summary measures are provided, so it is necessary to
-#' input a time of interest.
+#' This function prints summary statistics across simulations from a `netsim`
+#' model at one time step, so it is necessary to input a time of interest. The
+#' table depends on the `type` of the model in [control.net()].
+#'
+#' For the built-in types (`"SI"`, `"SIR"`, and `"SIS"`), it shows the main
+#' epidemiological outcomes: the mean and standard deviation of the size of each
+#' state and transition, and the prevalence of each state, by group for a
+#' two-group model.
+#'
+#' For extension models (`type = NULL`), it shows every epidemic output variable
+#' of the model, one per row under the name it was recorded with: the mean, the
+#' standard deviation, and the 2.5%, 50%, and 97.5% quantiles. Simulations in
+#' which a variable is `NA` at that time step are left out of its row, and the
+#' row is `NA` when no simulation has a value or the variable holds text. The
+#' standard deviation is `NA` when only one simulation has a value, as in a
+#' model with one simulation.
 #'
 #' @seealso [netsim()]
 #'
@@ -499,7 +511,6 @@ summary.icm <- function(object, at, digits = 3, ...) {
 #'
 summary.netsim <- function(object, at, digits = 3, ...) {
 
-  nsims <- object$control$nsims
   type <- object$control$type
   groups <- object$param$groups
   vital <- object$param$vital
@@ -507,8 +518,13 @@ summary.netsim <- function(object, at, digits = 3, ...) {
   first <- epi_start(object)
   last <- first + nsteps - 1
 
-  if (at > last || at < first) {
+  if (!is.numeric(at) || !at %in% first:last) {
     stop("Specify at between ", first, " and ", last)
+  }
+
+  if (is.null(type)) {
+    print_summary_netsim(object, at, summarize_epi(object, at), digits)
+    return(invisible(NULL))
   }
 
   df.mn <- as.data.frame(object, out = "mean")
@@ -673,6 +689,39 @@ summary.netsim <- function(object, at, digits = 3, ...) {
     colnames(mat) <- c("mean:g1", "sd:g1", "pct:g1",
                        "mean:g2", "sd:g2", "pct:g2")
   }
+
+  print_summary_netsim(object, at, mat, digits)
+
+}
+
+# Mean, standard deviation, and quantiles across simulations of every epi
+# variable at the time step `at`, as a matrix with one row per variable
+summarize_epi <- function(object, at) {
+  row <- at - epi_start(object) + 1
+  stats <- vapply(object$epi, function(d) {
+    # a variable last set before a restart may have no such row, which gives `NA`
+    x <- unlist(d[row, ], use.names = FALSE)
+    x <- if (is.character(x)) numeric(0) else x[!is.na(x)]
+    if (length(x) == 0) {
+      return(rep(NA_real_, 5))
+    }
+    c(mean(x), sd(x), quantile(x, c(0.025, 0.5, 0.975), names = FALSE))
+  }, numeric(5))
+
+  mat <- t(stats)
+  dimnames(mat) <- list(names(object$epi),
+                        c("mean", "sd", "2.5%", "50%", "97.5%"))
+  return(mat)
+}
+
+# Print the header of `summary.netsim()` and its table of statistics
+print_summary_netsim <- function(object, at, mat, digits) {
+
+  nsims <- object$control$nsims
+  type <- object$control$type
+  groups <- object$param$groups
+  nsteps <- object$control$nsteps
+
   mat <- round(mat, digits)
 
   ## Print it
@@ -682,23 +731,21 @@ summary.netsim <- function(object, at, digits = 3, ...) {
 
   cat("\n\nSimulation Details")
   cat("\n-----------------------")
-  cat("\nModel type:", type)
+  cat("\nModel type:", if (is.null(type)) "NULL" else type)
   cat("\nNo. simulations:", nsims)
   cat("\nNo. time steps:", nsteps)
-  cat("\nNo. NW groups:", groups)
+  if (!is.null(groups)) {
+    cat("\nNo. NW groups:", groups)
+  }
 
-  if (groups == 1) {
-    statsep <- paste(rep("-", 30), collapse = "")
-  }
-  if (groups == 2) {
-    statsep <- paste(rep("-", 60), collapse = "")
-  }
+  statsep <- strrep("-", if (ncol(mat) == 3) 30 else 60)
 
   cat("\n\nModel Statistics\n")
   cat(statsep)
   cat("\nTime:", at, "\n")
   cat(statsep, "\n")
-  print(mat, print.gap = 2)
+  # `max`: print every row, whatever the `max.print` option
+  print(mat, print.gap = 2, max = max(length(mat), getOption("max.print")))
   cat(statsep, "\n")
 
 }
