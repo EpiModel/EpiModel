@@ -54,6 +54,10 @@ update_list <- function(x, new.x) {
 #' (`x_2`). For each parameter named in it, only the positions listed are
 #' changed in the current value, and the others keep their value.
 #'
+#' The modules and their order are fixed when the simulation starts, so an
+#' updater cannot set `module.order` or a module (see
+#' `check_control_updaters()`).
+#'
 #' @examples
 #' \dontrun{
 #'
@@ -220,4 +224,40 @@ common_updater <- function(dat, type) {
   }
 
   return(dat)
+}
+
+# Stop if a control updater sets a module or `module.order`
+#
+# `make_module_list()` builds the module list once, before the first step, so
+# such an updater would have no effect. The other `*.FUN` controls are allowed
+# when they hold a value, because they can be read during the simulation:
+# `verbose.FUN` is, and so is a function left out of `module.order` that a
+# custom module gets with `get_control()`. A `*.FUN` control without a value is
+# a module that was not given to `control.net()` and cannot be added later.
+#
+check_control_updaters <- function(dat) {
+  updaters <- get_control(dat, ".control.updater.list", override.null.error = TRUE)
+  fixed <- c("module.order", "initialize.FUN", names(get_modules(dat)))
+
+  for (updater in updaters) {
+    items <- names(updater[["control"]])
+    not_given <- vapply(items, function(item) {
+      grepl("\\.FUN$", item) && item != "verbose.FUN" &&
+        is.null(get_control(dat, item, override.null.error = TRUE))
+    }, logical(1))
+    bad_items <- items[items %in% fixed | not_given]
+
+    if (length(bad_items) > 0) {
+      stop("The control updater at step ", updater[["at"]], " sets ",
+           paste0("`", bad_items, "`", collapse = ", "), ", but the modules ",
+           "and their order are fixed when the simulation starts. To change ",
+           "what a module does during the simulation, have it choose its ",
+           "behavior from a parameter, and change that parameter with ",
+           "`.param.updater.list` in `param.net()`. To stop running a module ",
+           "from a given step, use `end.horizon` in `control.net()`.",
+           call. = FALSE)
+    }
+  }
+
+  return(invisible(TRUE))
 }

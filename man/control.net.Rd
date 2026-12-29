@@ -388,7 +388,7 @@ the \code{end.horizon} parameter to \code{control.net}.
 
 This parameter must receive a \code{list} with fields \code{at}, the time step at which
 the end horizon occurs, and \code{modules}, a character vector with the names of
-the modules to remove. For example, \code{list(at = 208, modules = c("arrivals.FUN", "infections.FUN"))}.
+the modules to remove. For example, \code{list(at = 208, modules = c("arrivals.FUN", "infection.FUN"))}.
 }
 
 \seealso{
