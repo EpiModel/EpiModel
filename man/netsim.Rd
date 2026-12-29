@@ -25,7 +25,9 @@ models may also be passed through \code{param.net}.}
 \item{init}{Initial conditions, as an object of class \code{\link{init.net}}.
 Specifies the initial number of infected nodes (\code{i.num}) and,
 for SIR models, recovered nodes (\code{r.num}). For two-group models,
-the corresponding \code{.g2} parameters are also required.}
+the corresponding \code{.g2} parameters are also required. None of them
+are needed when the initial status of each node is given, with
+\code{status.vector} or as a \code{status} attribute on the network.}
 
 \item{control}{Control settings, as an object of class \code{\link{control.net}}.
 Key settings include \code{type} (disease model: \code{"SI"}, \code{"SIR"}, or

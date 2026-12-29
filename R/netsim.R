@@ -22,7 +22,9 @@
 #' @param init Initial conditions, as an object of class [`init.net`].
 #'        Specifies the initial number of infected nodes (`i.num`) and,
 #'        for SIR models, recovered nodes (`r.num`). For two-group models,
-#'        the corresponding `.g2` parameters are also required.
+#'        the corresponding `.g2` parameters are also required. None of them
+#'        are needed when the initial status of each node is given, with
+#'        `status.vector` or as a `status` attribute on the network.
 #' @param control Control settings, as an object of class [`control.net`].
 #'        Key settings include `type` (disease model: `"SI"`, `"SIR"`, or
 #'        `"SIS"`), `nsteps` (number of time steps), `nsims` (number of
