@@ -610,8 +610,11 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #' @param set.control.tergm Control arguments passed to `tergm::simulate_formula.network`, built with
 #'        [tergm::control.simulate.formula.tergm()], for each time step of the network simulation. Use
 #'        the same settings that brought the [`netdx`] diagnostics on target, and restate the default
-#'        `MCMC.maxchanges = .Machine$integer.max` when passing other settings. Supports [`multilayer`]
-#'        specification. See [`net-controls`].
+#'        `MCMC.maxchanges = .Machine$integer.max` when passing other settings. On a large network,
+#'        the default can make too few proposals per node, so that each time step forms too few
+#'        partnerships: fix `MCMC.burnin.min` and `MCMC.burnin.max` at the same value, starting from
+#'        the number of nodes and checking it with [`netdx`], as described in [`net-controls`].
+#'        Supports [`multilayer`] specification.
 #' @param save.diss.stats If `TRUE`, `netsim` will compute and save duration and dissolution
 #'        statistics for plotting and printing, provided `save.network` is `TRUE`, `tergmLite` is
 #'        `FALSE`, and the dissolution model is homogeneous.

@@ -83,22 +83,36 @@ the formation targets, the cause can lie in the simulation, in the edges
 dissolution approximation, or in the cross-sectional fit:
 \enumerate{
 \item \strong{The per-step burn-in of the simulation.} By default, \code{tergm} sets
-the number of proposals in each time step adaptively. With short
-partnership durations it can end a time step before the network has
-replaced the partnerships that dissolved, so statistics such as the edge
-count settle below their targets. This applies to fits with and without
-the approximation. Setting \code{MCMC.burnin.min} and \code{MCMC.burnin.max} in
-\code{set.control.tergm} to the same value (such as 1e4) fixes the number of
-proposals per time step and is quick to try.
+the number of proposals in each time step adaptively. It can end a time
+step before the network has replaced the partnerships that dissolved, so
+statistics such as the edge count settle below their targets. This can
+happen with short partnership durations, and on large networks with long
+durations as well: at a given mean degree and duration, the default
+number of proposals grows more slowly than the network, so the proposals
+per node fall as the network grows.
+This applies to fits with and without the approximation.
+
+Setting \code{MCMC.burnin.min} and \code{MCMC.burnin.max} in \code{set.control.tergm}
+to the same value fixes the number of proposals per time step. Start
+from the number of nodes, or from 1e4 for a network of fewer than 10,000
+nodes. At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can
+be fewer than the default makes. Short durations, a high mean degree,
+and strong mixing by attribute can require several proposals per node or
+more, and a fixed value that is too low can miss the targets by more
+than the default does. It can also leave the edge count on target while
+partnerships last too long, since too few of them both form and
+dissolve. Confirm the value by doubling it until the formation, duration,
+and dissolution statistics of \code{\link[=netdx]{netdx()}} all stop moving, at the network
+size and with the control object to be used in \code{\link[=netsim]{netsim()}}.
 \item \strong{The edges dissolution approximation.} For fits with
 \code{edapprox = TRUE}, run static diagnostics with \code{netdx(dynamic = FALSE)}.
-If they are on target but the dynamic diagnostics remain off with a
-fixed per-step burn-in, the approximation is the likely cause. It loses
-accuracy when many partnerships form and dissolve at each time step,
-that is, when durations are short or density is high. Fit the full
-STERGM with \code{edapprox = FALSE}, or redefine the time step as a shorter
-unit so that durations span more time steps, rescaling every other
-time-based parameter of the model to match.
+If they are on target but the dynamic diagnostics remain off once
+raising the per-step burn-in no longer changes them, the approximation
+is the likely cause. It loses accuracy when many partnerships form and
+dissolve at each time step, that is, when durations are short or density
+is high. Fit the full STERGM with \code{edapprox = FALSE}, or redefine the
+time step as a shorter unit so that durations span more time steps,
+rescaling every other time-based parameter of the model to match.
 \item \strong{The cross-sectional fit.} If the static diagnostics are also off, the
 ERGM fit has not reached the targets, or the static simulation has not
 moved far enough from its starting network. On a large network, raise
@@ -141,9 +155,12 @@ into that many runs. Raise \code{SAN.nsteps.times} when SAN does not reach the
 targets.
 \item \code{MCMC.prop}: hints for the MCMC proposal (see \link[ergm:ergmHint]{ergm::ergmHint}). When
 most ties fall within a few cells of a mixing matrix, a stratified
-proposal such as \code{~strat(attr = ~age.grp) + sparse} stops the sampler
-from spending its proposals on cells that hold few or no ties. Listing
-any hint replaces the default ones, so list \code{sparse} as well.
+proposal such as \code{~strat(attr = ~age.grp, pmat = weights) + sparse} stops
+the sampler from spending its proposals on cells that hold few or no
+ties. Here \code{weights} is a matrix with the expected number of ties in each
+cell. Without \code{pmat}, every cell gets the same weight, which can be worse
+than no stratification. Listing any hint replaces the default ones, so
+list \code{sparse} as well.
 \item \code{MCMC.maxedges}: the maximum number of edges in a sampled network,
 unlimited by default. A finite value makes a fit that wanders into dense,
 degenerate networks stop with an error rather than run for hours.
@@ -160,8 +177,8 @@ For the full STERGM fit, in \code{\link[tergm:control.tergm]{tergm::control.terg
 proposals per time step during estimation, set adaptively by default.
 Setting both to the same value fixes it, which can stabilize a fit that
 otherwise fails. In the course examples, 1e4 works for a network of
-1,000 nodes, and larger networks may need a value on the order of the
-network size. Fix the per-step burn-in of the simulation to the same
+1,000 nodes; above 10,000 nodes, start from the number of nodes, as for
+the simulation. Fix the per-step burn-in of the simulation to the same
 value.
 \item \code{SAN.nsteps.times}, \code{SAN.maxit}, and \code{MCMC.prop} act as in
 \code{\link[ergm:control.ergm]{ergm::control.ergm()}}.
@@ -170,14 +187,15 @@ value.
 For the dynamic simulation, in \code{\link[tergm:control.simulate.formula.tergm]{tergm::control.simulate.formula.tergm()}}:
 \itemize{
 \item \code{MCMC.burnin.min} and \code{MCMC.burnin.max}: the number of proposals per
-time step. Setting both to the same value fixes it, as described above.
+time step. Setting both to the same value fixes it; choose that value
+from the number of nodes, as described above.
 \code{tergm} has no \code{MCMC.interval}; this pair takes its place.
 \item \code{MCMC.maxchanges}: restate \code{.Machine$integer.max} when passing any other
 setting.
 \item \code{MCMC.prop}: the default, \code{~discord + sparse}, proposes a share of its
 toggles (set by \code{MCMC.prop.args = list(discordance_fraction = )}, 0.5 by
 default) on dyads that have already changed within the time step. For
-strongly structured mixing, add a \code{strat()} hint as in estimation and
+strongly structured mixing, add a weighted \code{strat()} hint as in estimation and
 keep \code{discord} and \code{sparse} in the formula.
 }
 
@@ -197,7 +215,8 @@ coef.diss <- dissolution_coefs(dissolution = ~offset(edges), duration = 10)
 est <- netest(nw, formation, target.stats, coef.diss)
 
 # Fix the number of proposals per time step in the dynamic simulation,
-# restating the MCMC.maxchanges default that EpiModel sets
+# restating the MCMC.maxchanges default that EpiModel sets. 1e4 is ample for
+# 100 nodes; above 10,000 nodes, start from the number of nodes instead
 sim.control <- control.simulate.formula.tergm(
   MCMC.burnin.min = 1e4,
   MCMC.burnin.max = 1e4,

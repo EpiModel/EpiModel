@@ -180,16 +180,18 @@ diagnostics smaller.
 
 Common problems: If the dynamic formation statistics are off, compare them
 with static diagnostics (\code{dynamic = FALSE}). Static diagnostics on target
-point to the dynamic simulation: either its per-step burn-in, which can be
-fixed with \code{MCMC.burnin.min} and \code{MCMC.burnin.max} in \code{set.control.tergm},
-or the edges dissolution approximation, which loses accuracy at short
-partnership durations. Static diagnostics that are also off point to the
-ERGM fit or to too short a burn-in in \code{set.control.ergm}. The target
-statistics may also be incompatible (e.g., specifying more edges than the
-network can support). See \code{\link{net-controls}} for the settings to adjust at
-each stage. If durations are off but formation is correct, verify that
-\code{d.rate} was correctly specified in \code{\link{dissolution_coefs}} for models
-with vital dynamics.
+point to the dynamic simulation: either its per-step burn-in, whose default
+can be too short on a large network or at short partnership durations and
+can be fixed with \code{MCMC.burnin.min} and \code{MCMC.burnin.max} in
+\code{set.control.tergm}, or the edges dissolution approximation, which loses
+accuracy at short partnership durations. Static diagnostics that are also
+off point to the ERGM fit or to too short a burn-in in \code{set.control.ergm}.
+The target statistics may also be incompatible (e.g., specifying more edges
+than the network can support). See \code{\link{net-controls}} for the settings to
+adjust at each stage. If durations are too long but formation is correct, a
+per-step burn-in fixed in \code{set.control.tergm} may be too low. Otherwise,
+verify that \code{d.rate} was correctly specified in \code{\link{dissolution_coefs}} for
+models with vital dynamics.
 }
 
 \examples{

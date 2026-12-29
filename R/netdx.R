@@ -130,16 +130,18 @@
 #'
 #' Common problems: If the dynamic formation statistics are off, compare them
 #' with static diagnostics (`dynamic = FALSE`). Static diagnostics on target
-#' point to the dynamic simulation: either its per-step burn-in, which can be
-#' fixed with `MCMC.burnin.min` and `MCMC.burnin.max` in `set.control.tergm`,
-#' or the edges dissolution approximation, which loses accuracy at short
-#' partnership durations. Static diagnostics that are also off point to the
-#' ERGM fit or to too short a burn-in in `set.control.ergm`. The target
-#' statistics may also be incompatible (e.g., specifying more edges than the
-#' network can support). See [`net-controls`] for the settings to adjust at
-#' each stage. If durations are off but formation is correct, verify that
-#' `d.rate` was correctly specified in [`dissolution_coefs`] for models
-#' with vital dynamics.
+#' point to the dynamic simulation: either its per-step burn-in, whose default
+#' can be too short on a large network or at short partnership durations and
+#' can be fixed with `MCMC.burnin.min` and `MCMC.burnin.max` in
+#' `set.control.tergm`, or the edges dissolution approximation, which loses
+#' accuracy at short partnership durations. Static diagnostics that are also
+#' off point to the ERGM fit or to too short a burn-in in `set.control.ergm`.
+#' The target statistics may also be incompatible (e.g., specifying more edges
+#' than the network can support). See [`net-controls`] for the settings to
+#' adjust at each stage. If durations are too long but formation is correct, a
+#' per-step burn-in fixed in `set.control.tergm` may be too low. Otherwise,
+#' verify that `d.rate` was correctly specified in [`dissolution_coefs`] for
+#' models with vital dynamics.
 #'
 #' @return
 #' A list of class `netdx`. Use `print()` to view summary tables of
