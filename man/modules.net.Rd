@@ -55,7 +55,8 @@ attributes and summary statistics.
 \item \code{\link[=recovery.net]{recovery.net()}}: simulates recovery from infection either
 to a lifelong immune state (for SIR models) or back to the susceptible
 state (for SIS models), as a function of the recovery rate parameters
-specified in \code{\link[=param.net]{param.net()}}.
+specified in \code{\link[=param.net]{param.net()}}. It runs after infection, and nodes
+infected earlier in the same time step are eligible to recover.
 }
 }
 

@@ -114,6 +114,11 @@ network (if vital dynamics are enabled).
 \item \strong{Prevalence} (\code{\link{prevalence.net}}): calculates summary statistics.
 }
 
+Since infection runs before recovery and compartment sizes are counted last,
+a node in an SIR or SIS model can be infected and recover in the same time
+step. It then adds to \code{si.flow} and to \code{ir.flow} or \code{is.flow}, but not to
+\code{i.num}. See \code{\link[=recovery.net]{recovery.net()}} for details and for how to prevent it.
+
 See \code{\link[=modules.net]{modules.net()}} for full details on each module.
 }
 

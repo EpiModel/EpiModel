@@ -73,6 +73,11 @@
 #'     network (if vital dynamics are enabled).
 #'  6. **Prevalence** ([`prevalence.net`]): calculates summary statistics.
 #'
+#' Since infection runs before recovery and compartment sizes are counted last,
+#' a node in an SIR or SIS model can be infected and recover in the same time
+#' step. It then adds to `si.flow` and to `ir.flow` or `is.flow`, but not to
+#' `i.num`. See [recovery.net()] for details and for how to prevent it.
+#'
 #' See [modules.net()] for full details on each module.
 #'
 #' @section Performance and tergmLite:
