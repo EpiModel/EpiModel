@@ -253,8 +253,11 @@ network with \code{edapprox = TRUE}. All other simulations in \code{netsim} use 
 \item{set.control.tergm}{Control arguments passed to \code{tergm::simulate_formula.network}, built with
 \code{\link[tergm:control.simulate.formula.tergm]{tergm::control.simulate.formula.tergm()}}, for each time step of the network simulation. Use
 the same settings that brought the \code{\link{netdx}} diagnostics on target, and restate the default
-\code{MCMC.maxchanges = .Machine$integer.max} when passing other settings. Supports \code{\link{multilayer}}
-specification. See \code{\link{net-controls}}.}
+\code{MCMC.maxchanges = .Machine$integer.max} when passing other settings. On a large network,
+the default can make too few proposals per node, so that each time step forms too few
+partnerships: fix \code{MCMC.burnin.min} and \code{MCMC.burnin.max} at the same value, starting from
+the number of nodes and checking it with \code{\link{netdx}}, as described in \code{\link{net-controls}}.
+Supports \code{\link{multilayer}} specification.}
 
 \item{save.diss.stats}{If \code{TRUE}, \code{netsim} will compute and save duration and dissolution
 statistics for plotting and printing, provided \code{save.network} is \code{TRUE}, \code{tergmLite} is

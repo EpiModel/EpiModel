@@ -65,22 +65,32 @@
 #' dissolution approximation, or in the cross-sectional fit:
 #'
 #'  1. **The per-step burn-in of the simulation.** By default, `tergm` sets
-#'     the number of proposals in each time step adaptively. With short
-#'     partnership durations it can end a time step before the network has
-#'     replaced the partnerships that dissolved, so statistics such as the edge
-#'     count settle below their targets. This applies to fits with and without
-#'     the approximation. Setting `MCMC.burnin.min` and `MCMC.burnin.max` in
-#'     `set.control.tergm` to the same value (such as 1e4) fixes the number of
-#'     proposals per time step and is quick to try.
+#'     the number of proposals in each time step adaptively. It can end a time
+#'     step before the network has replaced the partnerships that dissolved, so
+#'     statistics such as the edge count settle below their targets. This can
+#'     happen with short partnership durations, and on large networks with long
+#'     durations as well: the default number of proposals grows more slowly
+#'     than the network, so the proposals per node fall as the network grows.
+#'     This applies to fits with and without the approximation.
+#'
+#'     Setting `MCMC.burnin.min` and `MCMC.burnin.max` in `set.control.tergm`
+#'     to the same value fixes the number of proposals per time step. Start
+#'     from the number of nodes, or from 1e4 for a network smaller than that.
+#'     At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can be fewer
+#'     than the default makes. Short durations, a high mean degree, and strong
+#'     mixing by attribute can require several proposals per node or more, so
+#'     confirm the value by doubling it until the formation statistics of
+#'     [netdx()] stop moving, at the network size and with the control object
+#'     to be used in [netsim()].
 #'  2. **The edges dissolution approximation.** For fits with
 #'     `edapprox = TRUE`, run static diagnostics with `netdx(dynamic = FALSE)`.
-#'     If they are on target but the dynamic diagnostics remain off with a
-#'     fixed per-step burn-in, the approximation is the likely cause. It loses
-#'     accuracy when many partnerships form and dissolve at each time step,
-#'     that is, when durations are short or density is high. Fit the full
-#'     STERGM with `edapprox = FALSE`, or redefine the time step as a shorter
-#'     unit so that durations span more time steps, rescaling every other
-#'     time-based parameter of the model to match.
+#'     If they are on target but the dynamic diagnostics remain off once
+#'     raising the per-step burn-in no longer changes them, the approximation
+#'     is the likely cause. It loses accuracy when many partnerships form and
+#'     dissolve at each time step, that is, when durations are short or density
+#'     is high. Fit the full STERGM with `edapprox = FALSE`, or redefine the
+#'     time step as a shorter unit so that durations span more time steps,
+#'     rescaling every other time-based parameter of the model to match.
 #'  3. **The cross-sectional fit.** If the static diagnostics are also off, the
 #'     ERGM fit has not reached the targets, or the static simulation has not
 #'     moved far enough from its starting network. On a large network, raise
@@ -138,8 +148,8 @@
 #'    proposals per time step during estimation, set adaptively by default.
 #'    Setting both to the same value fixes it, which can stabilize a fit that
 #'    otherwise fails. In the course examples, 1e4 works for a network of
-#'    1,000 nodes, and larger networks may need a value on the order of the
-#'    network size. Fix the per-step burn-in of the simulation to the same
+#'    1,000 nodes; above 10,000 nodes, start from the number of nodes, as for
+#'    the simulation. Fix the per-step burn-in of the simulation to the same
 #'    value.
 #'  * `SAN.nsteps.times`, `SAN.maxit`, and `MCMC.prop` act as in
 #'    [ergm::control.ergm()].
@@ -147,7 +157,8 @@
 #' For the dynamic simulation, in [tergm::control.simulate.formula.tergm()]:
 #'
 #'  * `MCMC.burnin.min` and `MCMC.burnin.max`: the number of proposals per
-#'    time step. Setting both to the same value fixes it, as described above.
+#'    time step. Setting both to the same value fixes it; choose that value
+#'    from the number of nodes, as described above.
 #'    `tergm` has no `MCMC.interval`; this pair takes its place.
 #'  * `MCMC.maxchanges`: restate `.Machine$integer.max` when passing any other
 #'    setting.
@@ -183,7 +194,8 @@
 #' est <- netest(nw, formation, target.stats, coef.diss)
 #'
 #' # Fix the number of proposals per time step in the dynamic simulation,
-#' # restating the MCMC.maxchanges default that EpiModel sets
+#' # restating the MCMC.maxchanges default that EpiModel sets. 1e4 is ample for
+#' # 100 nodes; above 10,000 nodes, start from the number of nodes instead
 #' sim.control <- control.simulate.formula.tergm(
 #'   MCMC.burnin.min = 1e4,
 #'   MCMC.burnin.max = 1e4,
