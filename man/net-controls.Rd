@@ -93,13 +93,14 @@ This applies to fits with and without the approximation.
 
 Setting \code{MCMC.burnin.min} and \code{MCMC.burnin.max} in \code{set.control.tergm}
 to the same value fixes the number of proposals per time step. Start
-from the number of nodes, or from 1e4 for a network smaller than that.
-At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can be fewer
-than the default makes. Short durations, a high mean degree, and strong
-mixing by attribute can require several proposals per node or more, so
-confirm the value by doubling it until the formation statistics of
-\code{\link[=netdx]{netdx()}} stop moving, at the network size and with the control object
-to be used in \code{\link[=netsim]{netsim()}}.
+from the number of nodes, or from 1e4 for a network of fewer than 10,000
+nodes. At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can
+be fewer than the default makes. Short durations, a high mean degree,
+and strong mixing by attribute can require several proposals per node or
+more, and a fixed value that is too low can miss the targets by more
+than the default does. Confirm the value by doubling it until the
+formation statistics of \code{\link[=netdx]{netdx()}} stop moving, at the network size and
+with the control object to be used in \code{\link[=netsim]{netsim()}}.
 \item \strong{The edges dissolution approximation.} For fits with
 \code{edapprox = TRUE}, run static diagnostics with \code{netdx(dynamic = FALSE)}.
 If they are on target but the dynamic diagnostics remain off once

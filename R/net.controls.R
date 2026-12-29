@@ -75,13 +75,14 @@
 #'
 #'     Setting `MCMC.burnin.min` and `MCMC.burnin.max` in `set.control.tergm`
 #'     to the same value fixes the number of proposals per time step. Start
-#'     from the number of nodes, or from 1e4 for a network smaller than that.
-#'     At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can be fewer
-#'     than the default makes. Short durations, a high mean degree, and strong
-#'     mixing by attribute can require several proposals per node or more, so
-#'     confirm the value by doubling it until the formation statistics of
-#'     [netdx()] stop moving, at the network size and with the control object
-#'     to be used in [netsim()].
+#'     from the number of nodes, or from 1e4 for a network of fewer than 10,000
+#'     nodes. At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can
+#'     be fewer than the default makes. Short durations, a high mean degree,
+#'     and strong mixing by attribute can require several proposals per node or
+#'     more, and a fixed value that is too low can miss the targets by more
+#'     than the default does. Confirm the value by doubling it until the
+#'     formation statistics of [netdx()] stop moving, at the network size and
+#'     with the control object to be used in [netsim()].
 #'  2. **The edges dissolution approximation.** For fits with
 #'     `edapprox = TRUE`, run static diagnostics with `netdx(dynamic = FALSE)`.
 #'     If they are on target but the dynamic diagnostics remain off once
