@@ -201,6 +201,13 @@ test_that("summary.netsim prints every epi variable for type = NULL", {
   expect_equal(unname(as.matrix(read_table(mod, at = 8, digits = 1))),
                unname(round(expected_table(mod, 8), 1)))
 
+  # a variable that holds text does not stop the others from being summarized
+  txt <- mod
+  txt$epi$phase <- as.data.frame(lapply(mod$epi$num, function(x) rep("a", 8)))
+  tab <- read_table(txt, at = 5)
+  expect_true(all(is.na(tab["phase", ])))
+  expect_equal(tab[names(mod$epi), ], read_table(mod, at = 5))
+
   # one simulation
   one <- get_sims(mod, 2)
   expect_silent(tab <- read_table(one, at = 5))
@@ -213,6 +220,7 @@ test_that("summary.netsim prints every epi variable for type = NULL", {
   expect_output(summary(late, at = 5), "Time: 5")
   expect_error(summary(late, at = 3), "Specify at between 4 and 8")
   expect_error(summary(mod, at = 2.5), "Specify at between 1 and 8")
+  expect_error(summary(mod, at = factor("5")), "Specify at between 1 and 8")
 
   # header, with and without the number of groups
   expect_output(summary(mod, at = 5), "Model type: NULL\n.*No. NW groups: 1\n")

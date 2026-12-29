@@ -456,7 +456,7 @@ summary.icm <- function(object, at, digits = 3, ...) {
 #'
 #' @param object An `EpiModel` object of class `netsim`.
 #' @param at Time step for model statistics.
-#' @param digits Number of decimal places to print.
+#' @param digits Number of decimal places to round to.
 #' @param ... Additional summary function arguments.
 #'
 #' @details
@@ -471,11 +471,11 @@ summary.icm <- function(object, at, digits = 3, ...) {
 #'
 #' For extension models (`type = NULL`), it shows every epidemic output variable
 #' of the model, one per row under the name it was recorded with: the mean, the
-#' standard deviation, and the 2.5%, 50%, and 97.5% quantiles. These are the
-#' values of [as.data.frame.netsim()] with `out = "mean"`, `"sd"`, and `"qnt"`.
-#' Simulations in which a variable is `NA` at that time step are left out of its
-#' row, and the row is `NA` when no simulation has a value. The standard
-#' deviation is `NA` when only one does, as in a model with one simulation.
+#' standard deviation, and the 2.5%, 50%, and 97.5% quantiles. Simulations in
+#' which a variable is `NA` at that time step are left out of its row, and the
+#' row is `NA` when no simulation has a value or the variable holds text. The
+#' standard deviation is `NA` when only one simulation has a value, as in a
+#' model with one simulation.
 #'
 #' @seealso [netsim()]
 #'
@@ -518,7 +518,7 @@ summary.netsim <- function(object, at, digits = 3, ...) {
   first <- epi_start(object)
   last <- first + nsteps - 1
 
-  if (!at %in% first:last) {
+  if (!is.numeric(at) || !at %in% first:last) {
     stop("Specify at between ", first, " and ", last)
   }
 
@@ -697,24 +697,20 @@ summary.netsim <- function(object, at, digits = 3, ...) {
 # Mean, standard deviation, and quantiles across simulations of every epi
 # variable at the time step `at`, as a matrix with one row per variable
 summarize_epi <- function(object, at) {
-  # Keep the row of `at` only, as quantiles of every time step are slow. A
-  # variable last set before a restart may have no such row, which gives `NA`.
   row <- at - epi_start(object) + 1
-  object$epi <- lapply(object$epi, function(d) d[row, , drop = FALSE])
-  object$control$nsteps <- 1
+  stats <- vapply(object$epi, function(d) {
+    # a variable last set before a restart may have no such row, which gives `NA`
+    x <- unlist(d[row, ], use.names = FALSE)
+    x <- if (is.character(x)) numeric(0) else x[!is.na(x)]
+    if (length(x) == 0) {
+      return(rep(NA_real_, 5))
+    }
+    c(mean(x), sd(x), quantile(x, c(0.025, 0.5, 0.975), names = FALSE))
+  }, numeric(5))
 
-  epi_stat <- function(...) as.numeric(unlist(as.data.frame(object, ...)[-1]))
-  mat <- cbind(
-    mean = epi_stat(out = "mean"),
-    sd = epi_stat(out = "sd"),
-    "2.5%" = epi_stat(out = "qnt", qval = 0.025),
-    "50%" = epi_stat(out = "qnt", qval = 0.5),
-    "97.5%" = epi_stat(out = "qnt", qval = 0.975)
-  )
-  # `as.data.frame()` changes the names that are not syntactic
-  rownames(mat) <- names(object$epi)
-  # without any value, the mean is `NaN` but the other statistics are `NA`
-  mat[is.nan(mat)] <- NA
+  mat <- t(stats)
+  dimnames(mat) <- list(names(object$epi),
+                        c("mean", "sd", "2.5%", "50%", "97.5%"))
   return(mat)
 }
 
@@ -749,7 +745,7 @@ print_summary_netsim <- function(object, at, mat, digits) {
   cat("\nTime:", at, "\n")
   cat(statsep, "\n")
   # `max`: print every row, whatever the `max.print` option
-  print(mat, print.gap = 2, max = length(mat))
+  print(mat, print.gap = 2, max = max(length(mat), getOption("max.print")))
   cat(statsep, "\n")
 
 }

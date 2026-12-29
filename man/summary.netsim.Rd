@@ -11,7 +11,7 @@
 
 \item{at}{Time step for model statistics.}
 
-\item{digits}{Number of decimal places to print.}
+\item{digits}{Number of decimal places to round to.}
 
 \item{...}{Additional summary function arguments.}
 }
@@ -31,11 +31,11 @@ two-group model.
 
 For extension models (\code{type = NULL}), it shows every epidemic output variable
 of the model, one per row under the name it was recorded with: the mean, the
-standard deviation, and the 2.5\%, 50\%, and 97.5\% quantiles. These are the
-values of \code{\link[=as.data.frame.netsim]{as.data.frame.netsim()}} with \code{out = "mean"}, \code{"sd"}, and \code{"qnt"}.
-Simulations in which a variable is \code{NA} at that time step are left out of its
-row, and the row is \code{NA} when no simulation has a value. The standard
-deviation is \code{NA} when only one does, as in a model with one simulation.
+standard deviation, and the 2.5\%, 50\%, and 97.5\% quantiles. Simulations in
+which a variable is \code{NA} at that time step are left out of its row, and the
+row is \code{NA} when no simulation has a value or the variable holds text. The
+standard deviation is \code{NA} when only one simulation has a value, as in a
+model with one simulation.
 }
 \examples{
 \dontrun{
