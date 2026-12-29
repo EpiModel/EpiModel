@@ -24,18 +24,23 @@
 #' With a constant `rec.rate`, this happens to a share `rec.rate` of new
 #' infections. Departures aside, a node infected during the simulation can
 #' then transmit for `1 / rec.rate - 1` time steps on average, not
-#' `1 / rec.rate`. With a [by_infection_duration()] recovery rate, the first
-#' value applies both in the step of infection and in the next one, so a first
-#' value of 0 delays recovery to the second step after infection.
+#' `1 / rec.rate`. In group 2 of a two-group model, `rec.rate.g2` takes the
+#' place of `rec.rate`. With a [by_infection_duration()] recovery rate, the
+#' first value applies both in the step of infection and in the next one, so
+#' with a first value of 0 no node recovers before the second step after its
+#' infection.
 #'
 #' Extension models often prevent this with a `statusTime` attribute, which
 #' holds the step of a node's last status change, by requiring
 #' `statusTime < at` for the next change. To do the same here, replace this
 #' module with a custom one that requires `infTime < at`, as in the
-#' `recovery.net` example. Custom modules need `type = NULL` in
-#' [control.net()]. The other built-in modules then no longer track recovered
-#' nodes, so a custom SIR model must also record `r.num` and, with vital
-#' dynamics, simulate the departures of recovered nodes.
+#' `recovery.net` example, which is for a one-group SIS model with a constant
+#' `rec.rate` and no vital dynamics. A custom recovery module needs
+#' `type = NULL` in [control.net()], where the infection module, and the
+#' arrival and departure modules of a model with vital dynamics, must then be
+#' given as well. The built-in modules no longer track recovered nodes with
+#' `type = NULL`, so a custom SIR model must also record `r.num` and, with
+#' vital dynamics, simulate the departures of recovered nodes.
 #'
 #' @return The updated `netsim_dat` main list object.
 #'

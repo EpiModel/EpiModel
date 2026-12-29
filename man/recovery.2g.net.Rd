@@ -36,18 +36,23 @@ two-group models work the same way.
 With a constant \code{rec.rate}, this happens to a share \code{rec.rate} of new
 infections. Departures aside, a node infected during the simulation can
 then transmit for \code{1 / rec.rate - 1} time steps on average, not
-\code{1 / rec.rate}. With a \code{\link[=by_infection_duration]{by_infection_duration()}} recovery rate, the first
-value applies both in the step of infection and in the next one, so a first
-value of 0 delays recovery to the second step after infection.
+\code{1 / rec.rate}. In group 2 of a two-group model, \code{rec.rate.g2} takes the
+place of \code{rec.rate}. With a \code{\link[=by_infection_duration]{by_infection_duration()}} recovery rate, the
+first value applies both in the step of infection and in the next one, so
+with a first value of 0 no node recovers before the second step after its
+infection.
 
 Extension models often prevent this with a \code{statusTime} attribute, which
 holds the step of a node's last status change, by requiring
 \code{statusTime < at} for the next change. To do the same here, replace this
 module with a custom one that requires \code{infTime < at}, as in the
-\code{recovery.net} example. Custom modules need \code{type = NULL} in
-\code{\link[=control.net]{control.net()}}. The other built-in modules then no longer track recovered
-nodes, so a custom SIR model must also record \code{r.num} and, with vital
-dynamics, simulate the departures of recovered nodes.
+\code{recovery.net} example, which is for a one-group SIS model with a constant
+\code{rec.rate} and no vital dynamics. A custom recovery module needs
+\code{type = NULL} in \code{\link[=control.net]{control.net()}}, where the infection module, and the
+arrival and departure modules of a model with vital dynamics, must then be
+given as well. The built-in modules no longer track recovered nodes with
+\code{type = NULL}, so a custom SIR model must also record \code{r.num} and, with
+vital dynamics, simulate the departures of recovered nodes.
 }
 
 \keyword{internal}
