@@ -96,7 +96,7 @@
                         <h4 data-toc-skip class="author">EpiModel
 v2.7.1</h4>
             
-            <h4 data-toc-skip class="date">2026-12-25</h4>
+            <h4 data-toc-skip class="date">2026-12-29</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/EpiModel/EpiModel/blob/main/vignettes/model-parameters.Rmd" class="external-link"><code>vignettes/model-parameters.Rmd</code></a></small>
       <div class="d-none name"><code>model-parameters.Rmd</code></div>
@@ -1106,6 +1106,14 @@ element (instead of <code>param</code>):</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>This example turns off network resimulation at step 100 and disables
 model verbosity at step 125.</p>
+<p>The modules are fixed when the simulation starts, so
+<code>netsim</code> stops with an error if a control updater sets
+<code>module.order</code> or a module such as
+<code>infection.FUN</code>; to change what a module does at a given
+step, have it choose its behavior from a parameter and change that
+parameter with a parameter updater, and to stop running a module from a
+given step, use the <code>end.horizon</code> argument of
+<code>control.net</code>.</p>
 <p>Pass control updaters to <code>control.net</code> via
 <code>.control.updater.list</code>, paralleling how parameter updaters
 are passed to <code>param.net</code> via

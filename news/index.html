@@ -81,6 +81,8 @@
 <h3 id="bug-fixes-2-7-1">BUG FIXES<a class="anchor" aria-label="anchor" href="#bug-fixes-2-7-1"></a></h3>
 <ul><li>
 <code><a href="../reference/netsim.html">netsim()</a></code> no longer deletes the whole <code>.checkpoint.dir</code> after a successful run, only the checkpoint files it wrote and then the directory if it is empty (<a href="https://github.com/EpiModel/EpiModel/issues/1105" class="external-link">#1105</a>).</li>
+<li>
+<code><a href="../reference/netsim.html">netsim()</a></code> now stops with an error at the start when a control updater sets a module (such as <code>infection.FUN</code>) or <code>module.order</code>; it previously reported the change and ignored it (<a href="https://github.com/EpiModel/EpiModel/issues/1131" class="external-link">#1131</a>).</li>
 <li>Fix <code><a href="../reference/dedup_cumulative_edgelist.html">dedup_cumulative_edgelist()</a></code>, which invented spells across gaps, left overlaps, and closed ongoing spells, so <code><a href="../reference/reachable-nodes.html">get_forward_reachable()</a></code> and <code><a href="../reference/reachable-nodes.html">get_backward_reachable()</a></code> could report false paths on its output (<a href="https://github.com/EpiModel/EpiModel/issues/1106" class="external-link">#1106</a>).</li>
 <li>The <code>"current"</code> rule of <code>attr.rules</code> in <code><a href="../reference/control.net.html">control.net()</a></code>, which is the default, no longer counts nodes that have already departed when <code>tergmLite = FALSE</code>, so results change for models with both arrivals and departures that use it (<a href="https://github.com/EpiModel/EpiModel/issues/1166" class="external-link">#1166</a>).</li>
 <li>

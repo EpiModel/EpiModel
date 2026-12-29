@@ -56,6 +56,11 @@
   no longer deletes the whole `.checkpoint.dir` after a successful run,
   only the checkpoint files it wrote and then the directory if it is
   empty ([\#1105](https://github.com/EpiModel/EpiModel/issues/1105)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now stops with an error at the start when a control updater sets a
+  module (such as `infection.FUN`) or `module.order`; it previously
+  reported the change and ignored it
+  ([\#1131](https://github.com/EpiModel/EpiModel/issues/1131)).
 - Fix
   [`dedup_cumulative_edgelist()`](https://epimodel.github.io/EpiModel/reference/dedup_cumulative_edgelist.md),
   which invented spells across gaps, left overlaps, and closed ongoing

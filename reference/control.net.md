@@ -553,7 +553,7 @@ through the `end.horizon` parameter to `control.net`.
 This parameter must receive a `list` with fields `at`, the time step at
 which the end horizon occurs, and `modules`, a character vector with the
 names of the modules to remove. For example,
-`list(at = 208, modules = c("arrivals.FUN", "infections.FUN"))`.
+`list(at = 208, modules = c("arrivals.FUN", "infection.FUN"))`.
 
 ## See also
 
