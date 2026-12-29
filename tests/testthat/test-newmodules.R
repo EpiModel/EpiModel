@@ -308,6 +308,101 @@ test_that("update_list merges named lists and replaces lists without names", {
   expect_equal(out$x, 6)
 })
 
+test_that("a control updater cannot set a module or module.order (#1131)", {
+  skip_on_cran()
+  set.seed(1131)
+  est <- netest(network_initialize(n = 20), formation = ~edges, target.stats = 10,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0),
+                verbose = FALSE)
+  param <- param.net(inf.prob = 0.3, act.rate = 1, rec.rate = 0.1)
+  init <- init.net(i.num = 5)
+  sim_with <- function(control_values, ..., at = 5, x = est) {
+    control <- control.net(..., nsteps = 8, nsims = 1, verbose = FALSE,
+                           .control.updater.list = list(
+                             list(at = 3, control = list(verbose.int = 2)),
+                             list(at = at, control = control_values)
+                           ))
+    netsim(x, param, init, control)
+  }
+  f <- function(dat, at) dat
+
+  # built-in model: the error names the control and the step of the updater
+  expect_error(sim_with(list(infection.FUN = f), type = "SIS"),
+               "updater at step 5 sets `infection.FUN`, but the modules")
+  expect_error(sim_with(list(infection.FUN = NULL), type = "SIS"),
+               "sets `infection.FUN`, but")
+  expect_error(sim_with(list(initialize.FUN = f), type = "SIS"),
+               "sets `initialize.FUN`, but")
+  expect_error(sim_with(list(module.order = "infection.FUN", verbose = FALSE), type = "SIS"),
+               "sets `module.order`, but")
+
+  # extension model: the error comes before the first step runs
+  no_step <- function(dat, at) stop("a step was run")
+  sim_ext <- function(control_values) {
+    sim_with(control_values, type = NULL, skip.check = TRUE,
+             infection.FUN = infection.net, mine.FUN = no_step)
+  }
+  expect_error(sim_ext(list(mine.FUN = f)), "sets `mine.FUN`, but")
+  # modules that were not given to control.net()
+  expect_error(sim_ext(list(recovery.FUN = f, new.FUN = f)),
+               "sets `recovery.FUN`, `new.FUN`, but")
+
+  # restarted simulation
+  control <- control.net(type = "SIS", nsteps = 3, nsims = 1, verbose = FALSE,
+                         save.run = TRUE)
+  sim <- netsim(est, param, init, control)
+  expect_error(sim_with(list(infection.FUN = f), type = "SIS", start = 4, x = sim),
+               "updater at step 5 sets `infection.FUN`, but")
+
+  # a failed simulation leaves no checkpoint for the corrected one to resume
+  ckpt_dir <- tempfile()
+  on.exit(unlink(ckpt_dir, recursive = TRUE))
+  expect_error(sim_with(list(infection.FUN = f), type = "SIS",
+                        .checkpoint.dir = ckpt_dir, .checkpoint.steps = 2),
+               "sets `infection.FUN`, but")
+  expect_length(list.files(ckpt_dir), 0)
+})
+
+test_that("control updaters still set the controls read during the simulation", {
+  skip_on_cran()
+  set.seed(1131)
+  est <- netest(network_initialize(n = 20), formation = ~edges, target.stats = 10,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0),
+                verbose = FALSE)
+  # `helper.FUN` is left out of `module.order` and called by another module
+  record <- function(dat, at) {
+    dat <- set_epi(dat, "helper", get_control(dat, "helper.FUN")())
+    set_epi(dat, "my.setting", get_control(dat, "my.setting"))
+  }
+  progress <- function(x, type, s, at) {
+    if (type == "progress") message("progress at step ", at)
+  }
+  control <- control.net(
+    type = NULL, nsteps = 6, nsims = 1, verbose = FALSE,
+    infection.FUN = infection.net, record.FUN = record,
+    helper.FUN = function() 1, my.setting = 10,
+    module.order = c("resim_nets.FUN", "summary_nets.FUN", "infection.FUN",
+                     "record.FUN", "nwupdate.FUN", "prevalence.FUN"),
+    .control.updater.list = list(
+      list(at = 4, verbose = FALSE,
+           control = list(helper.FUN = function() 2,
+                          my.setting = function(x) x * 2,
+                          verbose.FUN = progress)),
+      # updaters without controls
+      list(at = 5, verbose = FALSE),
+      list(at = 5, verbose = FALSE, control = list()),
+      list(at = 5, verbose = FALSE, control = NULL)
+    )
+  )
+  msgs <- capture_messages(
+    sim <- netsim(est, param.net(inf.prob = 0.3), init.net(i.num = 5), control)
+  )
+  expect_equal(sim$epi$helper[[1]], c(NA, 1, 1, 2, 2, 2))
+  expect_equal(sim$epi$my.setting[[1]], c(NA, 10, 10, 20, 20, 20))
+  expect_equal(grep("progress at step", msgs, value = TRUE),
+               paste0("progress at step ", 4:6, "\n"))
+})
+
 context("Network Model with Scenarios")
 
 test_that("SIS with scenarios", {

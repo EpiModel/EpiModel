@@ -466,6 +466,8 @@ list.of.updaters <- list(
 
 This example turns off network resimulation at step 100 and disables model verbosity at step 125.
 
+The modules are fixed when the simulation starts, so `netsim` stops with an error if a control updater sets `module.order` or a module such as `infection.FUN`; to change what a module does at a given step, have it choose its behavior from a parameter and change that parameter with a parameter updater.
+
 Pass control updaters to `control.net` via `.control.updater.list`, paralleling how parameter updaters are passed to `param.net` via `.param.updater.list`:
 
 ```{r}
