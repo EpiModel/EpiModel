@@ -187,6 +187,67 @@ test_that("netsim starts with the initial numbers requested when one node is eli
   expect_equal(start(nw, param, init, "SIR"), unclass(init))
 })
 
+test_that("netsim starts from status.vector or the network status without the initial numbers", {
+  group <- rep(1:2, c(30, 20))
+  status <- rep(c("i", "r", "s", "i", "r", "s"), c(5, 3, 22, 2, 4, 14))
+  diss <- dissolution_coefs(~offset(edges), duration = 10)
+
+  for (groups in 1:2) {
+    for (type in c("SI", "SIR")) {
+      st <- if (type == "SIR") status else ifelse(status == "r", "s", status)
+      states <- if (type == "SIR") c("s", "i", "r") else c("s", "i")
+      nw <- network_initialize(n = 50)
+      if (groups == 1) {
+        param <- param.net(inf.prob = 0.2, rec.rate = 0.1)
+        expected <- vapply(states, function(x) sum(st == x), 0)
+        names(expected) <- paste0(states, ".num")
+      } else {
+        nw <- set_vertex_attribute(nw, "group", group)
+        param <- param.net(inf.prob = 0.2, inf.prob.g2 = 0.1, rec.rate = 0.1, rec.rate.g2 = 0.1)
+        expected <- c(vapply(states, function(x) sum(st == x & group == 1), 0),
+                      vapply(states, function(x) sum(st == x & group == 2), 0))
+        names(expected) <- c(paste0(states, ".num"), paste0(states, ".num.g2"))
+      }
+      nw_status <- set_vertex_attribute(nw, "status", st)
+
+      set.seed(1)
+      ests <- list(
+        vector = netest(nw, ~edges, 15, diss, verbose = FALSE),
+        network = netest(nw_status, ~edges, 15, diss, verbose = FALSE),
+        formation = netest(nw_status, ~edges + nodematch("status"), c(15, 9), diss, verbose = FALSE)
+      )
+      for (from in names(ests)) {
+        init <- if (from == "vector") init.net(status.vector = st) else init.net()
+        for (tergmLite in c(FALSE, TRUE)) {
+          control <- control.net(type = type, nsteps = 2, nsims = 1, tergmLite = tergmLite,
+                                 resimulate.network = TRUE, verbose = FALSE)
+          x <- netsim(ests[[from]], param, init, control)
+          expect_equal(vapply(x$epi[names(expected)], function(epi) epi[1, 1], 0), expected,
+                       info = paste(groups, "group", type, from, "tergmLite", tergmLite))
+        }
+      }
+    }
+  }
+})
+
+test_that("netsim names the initial number that is missing when the checks do not run", {
+  nw <- set_vertex_attribute(network_initialize(n = 20), "group", rep(1:2, each = 10))
+  est <- netest(nw, formation = ~edges, target.stats = 5, verbose = FALSE,
+                coef.diss = dissolution_coefs(~offset(edges), duration = 10))
+  param <- param.net(inf.prob = 0.2, inf.prob.g2 = 0.1, rec.rate = 0.1, rec.rate.g2 = 0.1)
+  init <- list(i.num = 1, i.num.g2 = 1, r.num = 1, r.num.g2 = 1)
+  sir <- control.net(type = "SIR", nsteps = 2, nsims = 1, skip.check = TRUE, verbose = FALSE)
+  custom <- control.net(type = NULL, nsteps = 2, nsims = 1, verbose = FALSE)
+
+  for (num in names(init)) {
+    init_missing <- do.call(init.net, init[names(init) != num])
+    expect_error(netsim(est, param, init_missing, sir), paste0("`", num, "`"))
+    if (num %in% c("i.num", "i.num.g2")) {
+      expect_error(netsim(est, param, init_missing, custom), paste0("`", num, "`"))
+    }
+  }
+})
+
 test_that("non-nested EDA works in netsim", {
   skip_on_cran()
   nw <- network.initialize(10, directed = FALSE)

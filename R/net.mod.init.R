@@ -204,11 +204,6 @@ init_status.net <- function(dat) {
   }
 
   # Variables ---------------------------------------------------------------
-  i.num <- get_init(dat, "i.num", override.null.error = TRUE)
-  if (type  == "SIR" && is.null(status.vector)) {
-    r.num <- get_init(dat, "r.num")
-  }
-
   num <- sum(get_attr(dat, "active") == 1)
 
   if (groups == 2) {
@@ -219,11 +214,6 @@ init_status.net <- function(dat) {
         " are 1 and 2.\n",
         "The values found were: ", paste0(unique(group), collapse = ", ")
       )
-    }
-
-    i.num.g2 <- get_init(dat, "i.num.g2")
-    if (type  == "SIR" && is.null(status.vector)) {
-      r.num.g2 <- get_init(dat, "r.num.g2", override.null.error = TRUE)
     }
   } else {
     group <- rep(1, num)
@@ -238,16 +228,20 @@ init_status.net <- function(dat) {
     if (!is.null(status.vector)) {
       status <- status.vector
     } else {
+      # the initial numbers are read only here, where they are needed, so that
+      # a missing one stops with an error naming it
       status <- rep("s", num)
-      status[sample_ids(which(group == 1), size = i.num)] <- "i"
+      status[sample_ids(which(group == 1), size = get_init(dat, "i.num"))] <- "i"
       if (groups == 2) {
-        status[sample_ids(which(group == 2), size = i.num.g2)] <- "i"
+        status[sample_ids(which(group == 2),
+                          size = get_init(dat, "i.num.g2"))] <- "i"
       }
       if (type == "SIR") {
-        status[sample_ids(which(group == 1 & status == "s"), size = r.num)] <- "r"
+        status[sample_ids(which(group == 1 & status == "s"),
+                          size = get_init(dat, "r.num"))] <- "r"
         if (groups == 2) {
           status[sample_ids(which(group == 2 & status == "s"),
-                            size = r.num.g2)] <- "r"
+                            size = get_init(dat, "r.num.g2"))] <- "r"
         }
       }
     }
