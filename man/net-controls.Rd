@@ -87,8 +87,9 @@ the number of proposals in each time step adaptively. It can end a time
 step before the network has replaced the partnerships that dissolved, so
 statistics such as the edge count settle below their targets. This can
 happen with short partnership durations, and on large networks with long
-durations as well: the default number of proposals grows more slowly
-than the network, so the proposals per node fall as the network grows.
+durations as well: at a given mean degree and duration, the default
+number of proposals grows more slowly than the network, so the proposals
+per node fall as the network grows.
 This applies to fits with and without the approximation.
 
 Setting \code{MCMC.burnin.min} and \code{MCMC.burnin.max} in \code{set.control.tergm}
@@ -98,9 +99,11 @@ nodes. At 100,000 nodes, 1e4 is only 0.1 proposals per node, which can
 be fewer than the default makes. Short durations, a high mean degree,
 and strong mixing by attribute can require several proposals per node or
 more, and a fixed value that is too low can miss the targets by more
-than the default does. Confirm the value by doubling it until the
-formation statistics of \code{\link[=netdx]{netdx()}} stop moving, at the network size and
-with the control object to be used in \code{\link[=netsim]{netsim()}}.
+than the default does. It can also leave the edge count on target while
+partnerships last too long, since too few of them both form and
+dissolve. Confirm the value by doubling it until the formation, duration,
+and dissolution statistics of \code{\link[=netdx]{netdx()}} all stop moving, at the network
+size and with the control object to be used in \code{\link[=netsim]{netsim()}}.
 \item \strong{The edges dissolution approximation.} For fits with
 \code{edapprox = TRUE}, run static diagnostics with \code{netdx(dynamic = FALSE)}.
 If they are on target but the dynamic diagnostics remain off once
@@ -152,9 +155,12 @@ into that many runs. Raise \code{SAN.nsteps.times} when SAN does not reach the
 targets.
 \item \code{MCMC.prop}: hints for the MCMC proposal (see \link[ergm:ergmHint]{ergm::ergmHint}). When
 most ties fall within a few cells of a mixing matrix, a stratified
-proposal such as \code{~strat(attr = ~age.grp) + sparse} stops the sampler
-from spending its proposals on cells that hold few or no ties. Listing
-any hint replaces the default ones, so list \code{sparse} as well.
+proposal such as \code{~strat(attr = ~age.grp, pmat = weights) + sparse} stops
+the sampler from spending its proposals on cells that hold few or no
+ties. Here \code{weights} is a matrix with the expected number of ties in each
+cell. Without \code{pmat}, every cell gets the same weight, which can be worse
+than no stratification. Listing any hint replaces the default ones, so
+list \code{sparse} as well.
 \item \code{MCMC.maxedges}: the maximum number of edges in a sampled network,
 unlimited by default. A finite value makes a fit that wanders into dense,
 degenerate networks stop with an error rather than run for hours.
@@ -189,7 +195,7 @@ setting.
 \item \code{MCMC.prop}: the default, \code{~discord + sparse}, proposes a share of its
 toggles (set by \code{MCMC.prop.args = list(discordance_fraction = )}, 0.5 by
 default) on dyads that have already changed within the time step. For
-strongly structured mixing, add a \code{strat()} hint as in estimation and
+strongly structured mixing, add a weighted \code{strat()} hint as in estimation and
 keep \code{discord} and \code{sparse} in the formula.
 }
 
