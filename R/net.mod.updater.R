@@ -253,7 +253,8 @@ check_control_updaters <- function(dat) {
            "and their order are fixed when the simulation starts. To change ",
            "what a module does during the simulation, have it choose its ",
            "behavior from a parameter, and change that parameter with ",
-           "`.param.updater.list` in `param.net()`.",
+           "`.param.updater.list` in `param.net()`. To stop running a module ",
+           "from a given step, use `end.horizon` in `control.net()`.",
            call. = FALSE)
     }
   }
