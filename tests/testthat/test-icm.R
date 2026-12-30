@@ -239,6 +239,32 @@ test_that("ICM starts with infection times of 1 or earlier (#1178)", {
   expect_equal(max(dat$attr$infTime), 1)
 })
 
+test_that("ICM runs for one time step (#1187)", {
+  param <- param.icm(inf.prob = 0.2, act.rate = 0.25, rec.rate = 0.1)
+  for (type in c("SI", "SIS", "SIR")) {
+    init <- init.icm(s.num = 50, i.num = 10, r.num = if (type == "SIR") 5 else 0)
+    df <- as.data.frame(icm(param, init, control.icm(type = type, nsteps = 1, nsims = 2)))
+    expect_equal(df$time, c(1, 1))
+    expect_equal(df$s.num, c(50, 50))
+    expect_equal(df$i.num, c(10, 10))
+    expect_equal(df$num, rep(if (type == "SIR") 65 else 60, 2))
+  }
+  expect_error(control.icm(type = "SI", nsteps = 0), "nsteps must be a positive integer")
+})
+
+test_that("two-group ICM runs without recovery in group 2 (#1187)", {
+  init <- init.icm(s.num = 50, i.num = 10, r.num = 0, s.num.g2 = 50, i.num.g2 = 10, r.num.g2 = 0)
+  param <- param.icm(inf.prob = 0.2, inf.prob.g2 = 0.1, act.rate = 0.25, balance = "g1",
+                     rec.rate = 0.5, rec.rate.g2 = 0)
+  for (type in c("SIS", "SIR")) {
+    mod <- icm(param, init, control.icm(type = type, nsteps = 10, nsims = 1))
+    flow <- if (type == "SIS") "is.flow" else "ir.flow"
+    expect_gt(sum(mod$epi[[flow]]), 0)
+    expect_equal(sum(mod$epi[[paste0(flow, ".g2")]]), 0)
+    expect_true(all(diff(mod$epi$i.num.g2[, 1]) >= 0))
+  }
+})
+
 test_that("ICM rejects custom module arguments", {
   expect_error(
     control.icm(type = "SI", nsteps = 10,
