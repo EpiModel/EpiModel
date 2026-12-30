@@ -61,6 +61,11 @@
   module (such as `infection.FUN`) or `module.order`; it previously
   reported the change and ignored it
   ([\#1131](https://github.com/EpiModel/EpiModel/issues/1131)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now skips a parameter or control updater that has no values, which
+  could stop the run, and stops with an error when an updater sets a
+  value to `NULL`, which was ignored
+  ([\#1179](https://github.com/EpiModel/EpiModel/issues/1179)).
 - Fix
   [`dedup_cumulative_edgelist()`](https://epimodel.github.io/EpiModel/reference/dedup_cumulative_edgelist.md),
   which invented spells across gaps, left overlaps, and closed ongoing

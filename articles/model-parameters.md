@@ -626,7 +626,8 @@ list(
 ```
 
 This updater sets `inf.prob` to 0.3 and `act.rate` to 0.5 at time step
-10. In a multi-layer model, a new value may also be a
+10. A new value cannot be `NULL`. In a multi-layer model, a new value
+may also be a
 [`multilayer()`](https://epimodel.github.io/EpiModel/reference/multilayer.md)
 object with one entry per network layer, such as
 `inf.prob = multilayer(0.3, 0.05)`, which replaces the current value for
