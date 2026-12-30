@@ -20,6 +20,7 @@
 -   `netsim()` now gives arrivals the right value of a numeric nodal attribute that is the same for everyone; it previously stopped with an error or gave them a different value (#1165).
 -   `netsim()` now gives arrivals `TRUE` or `FALSE` for a logical nodal attribute; it previously gave them `NA`, which stopped the run when the attribute was in the formation model (#1165).
 -   `netsim()` no longer stops with an error asking for `i.num.g2` or `r.num` when the initial status comes from `init.net(status.vector = )` or from a `status` attribute on the network (#1170).
+-   `netsim()` now stops with an error when the network of a built-in model has a `status` attribute with values other than `"s"`, `"i"`, and `"r"`, such as 0/1, which previously started the model with nobody infected (#1176).
 -   With `tergmLite = FALSE`, the saved networks of `netclique()` layers and static `netcensus()` layers now cover the whole run; `as.data.frame()` previously gave their ties the wrong duration and left out the ties of arrivals (#1168).
 -   `apportion_lr(shuffled = TRUE)` now returns the right value when asked for a single number; it previously returned a random number up to that value (#1165).
 -   Two-group `icm()` models no longer stop with an error when an initial number they do not use, such as `r.num` in an SI model, is `NULL` (#1165).
