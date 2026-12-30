@@ -13,6 +13,7 @@
 -   `netsim()` now skips a parameter or control updater that has no values, which could stop the run, and stops with an error when an updater sets a value to `NULL`, which was ignored (#1179).
 -   Fix `dedup_cumulative_edgelist()`, which invented spells across gaps, left overlaps, and closed ongoing spells, so `get_forward_reachable()` and `get_backward_reachable()` could report false paths on its output (#1106).
 -   The `"current"` rule of `attr.rules` in `control.net()`, which is the default, no longer counts nodes that have already departed when `tergmLite = FALSE`, so results change for models with both arrivals and departures that use it (#1166).
+-   When `netsim()` and `icm()` draw the infection times of the people infected at the start from a geometric distribution, these times are now one step earlier, with step 1 as the latest rather than step 2; this changes `infDur` in the transmission matrix, and the results of models that use `by_infection_duration()` (#1178).
 -   `trim_netest()` no longer modifies the `netest` object passed to it when the model was fit with `nested.edapprox = FALSE` or `edapprox = FALSE` (#1107).
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
@@ -21,6 +22,7 @@
 -   `netsim()` now gives arrivals the right value of a numeric nodal attribute that is the same for everyone; it previously stopped with an error or gave them a different value (#1165).
 -   `netsim()` now gives arrivals `TRUE` or `FALSE` for a logical nodal attribute; it previously gave them `NA`, which stopped the run when the attribute was in the formation model (#1165).
 -   `netsim()` no longer stops with an error asking for `i.num.g2` or `r.num` when the initial status comes from `init.net(status.vector = )` or from a `status` attribute on the network (#1170).
+-   `netsim()` now stops with an error when the network of a built-in model has a `status` attribute with values other than `"s"`, `"i"`, and `"r"`, such as 0/1, which previously started the model with nobody infected (#1176).
 -   With `tergmLite = FALSE`, the saved networks of `netclique()` layers and static `netcensus()` layers now cover the whole run; `as.data.frame()` previously gave their ties the wrong duration and left out the ties of arrivals (#1168).
 -   `apportion_lr(shuffled = TRUE)` now returns the right value when asked for a single number; it previously returned a random number up to that value (#1165).
 -   Two-group `icm()` models no longer stop with an error when an initial number they do not use, such as `r.num` in an SI model, is `NULL` (#1165).
@@ -30,6 +32,7 @@
 -   Built-in `dcm()` models no longer give wrong results when the arguments to `init.dcm()` are out of order, and `init.dcm()` no longer drops unnamed arguments (#1162).
 -   `icm()` now counts initial numbers stored as integers, such as those from `nrow()`, in the population size (#1163).
 -   `summary()` now works for `netsim()` models with `type = NULL`, printing the mean, standard deviation, and quantiles of every epidemic output variable at the time step; it previously stopped with an error (#1133).
+-   `netsim()` now fills an epidemic output variable with `NA` in the simulations, or at the steps after a restart, that do not record it; it previously stopped with an error after the last simulation or left the variable out of `as.data.frame()` (#1177).
 -   `netsim()` no longer counts departed nodes in the network statistics of a clique layer when `tergmLite = FALSE`, which raised statistics such as `isolates` and lowered `meandeg` (#1167).
 
 ### OTHER

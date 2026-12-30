@@ -121,6 +121,8 @@ initialize.net <- function(x, param, init, control, s) {
 
     # The prior stats fill the first steps, the new steps are recorded at `at`
     nsteps <- get_control(dat, "nsteps")
+    # A tracker that is not recorded again still needs one value per step
+    dat$epi <- lapply(dat$epi, padded_vector, size = nsteps)
     dat$stats <- list()
     if (get_control(dat, "save.nwstats")) {
       dat$stats$nwstats <- vector("list", dat$num.nw)
@@ -166,16 +168,14 @@ initialize.net <- function(x, param, init, control, s) {
 #' network. In contrast, a set of specific nodes may be infected by passing a
 #' vector containing the status of each node to [netsim()].
 #'
-#' For the initially infected nodes, this module sets the time of infection as
-#' \eqn{t_1}, the starting time of network simulations. For models with vital
-#' dynamics, the infection time for those initially infected nodes is a random
-#' draw from an exponential distribution with the rate parameter defined by the
-#' `di.rate` argument. For models without vital dynamics, the infection
-#' time is a random draw from a uniform distribution of integers with a minimum
-#' of 1 and a maximum of the number of time steps in the model. In both cases,
-#' to set the infection times to be in the past, these times are multiplied by
-#' -1, and 2 is added to allow for possible infection times up until step 2,
-#' when the disease simulation time loop starts.
+#' In built-in models, the initially infected nodes were infected at step 1 or
+#' earlier. Unless [init.net()] holds an `infTime.vector`, their infection time
+#' is 1 minus a random number of steps since infection. This number is drawn
+#' from a geometric distribution with the probability of leaving infection per
+#' step, from recovery (`rec.rate`) and, with vital dynamics, departure
+#' (`di.rate`). If this probability is 0, the infection time is instead a uniform
+#' draw over as many steps as the simulation has, the last of them step 1. In
+#' models with `type = NULL`, the infection time is step 1.
 #'
 #' @inherit recovery.net return
 #'
@@ -292,14 +292,14 @@ init_status.net <- function(dat) {
       infTime <- infTime.vector
     } else {
       # If vital dynamics, infTime is a geometric draw over the duration of
-      # infection
+      # infection. The latest infTime is 1, since `rgeom()` starts at 0
       if (vital == TRUE && di.rate > 0) {
         if (type == "SI") {
-          infTime[idsInf] <- -rgeom(n = length(idsInf), prob = di.rate) + 2
+          infTime[idsInf] <- -rgeom(n = length(idsInf), prob = di.rate) + 1
         } else {
           infTime[idsInf] <- -rgeom(n = length(idsInf),
                                     prob = di.rate +
-                                      (1 - di.rate) * mean(rec.rate)) + 2
+                                      (1 - di.rate) * mean(rec.rate)) + 1
         }
       } else {
         if (type == "SI" || mean(rec.rate) == 0) {
@@ -309,7 +309,7 @@ init_status.net <- function(dat) {
                                      length(idsInf), replace = TRUE)
         } else {
           infTime[idsInf] <- -rgeom(n = length(idsInf),
-                                    prob = mean(rec.rate)) + 2
+                                    prob = mean(rec.rate)) + 1
         }
       }
     }

@@ -365,8 +365,9 @@ update_params <- function(param, new.param.list) {
 #' @param r.num.g2 Number of initial recovered persons in group 2. This
 #'        parameter is only used for two-group `SIR` models.
 #' @param status.vector A vector of length equal to the size of the input
-#'        network, containing the status of each node. Setting status here
-#'        overrides any inputs passed in the `.num` arguments.
+#'        network, containing the status of each node. Use this or `i.num`, not
+#'        both. If the network passed to [netest()] has a `status` attribute
+#'        (`"s"`, `"i"`, or `"r"` in built-in models), that is used instead.
 #' @param infTime.vector A vector of length equal to the size of the input
 #'        network, containing the (historical) time of infection for each of
 #'        those nodes with a current status of `"i"`. Can only be used if
@@ -397,7 +398,7 @@ update_params <- function(param, new.param.list) {
 #' n <- 100
 #' status <- sample(c("s", "i"), size = n, replace = TRUE, prob = c(0.8, 0.2))
 #' infTime <- rep(NA, n)
-#' infTime[which(status == "i")] <- -rgeom(sum(status == "i"), prob = 0.01) + 2
+#' infTime[which(status == "i")] <- -rgeom(sum(status == "i"), prob = 0.01) + 1
 #'
 #' init.net(status.vector = status, infTime.vector = infTime)
 #'
@@ -1029,9 +1030,18 @@ crosscheck.net <- function(x, param, init, control) {
 
       # Defaults ------------------------------------------------------------
 
-      # Is status in network formation formula?
-      statOnNw <- get_vertex_attribute(nw, "status") %in% c("s", "i", "r")
-      statOnNw <- ifelse(sum(statOnNw) > 0, TRUE, FALSE)
+      # Is status an attribute of the network? If so it is the initial status,
+      # and a node with any other value would never be counted or infected
+      statOnNw <- "status" %in% list.vertex.attributes(nw)
+      if (statOnNw == TRUE) {
+        bad_status <- setdiff(get_vertex_attribute(nw, "status"), c("s", "i", "r"))
+        if (length(bad_status) > 0) {
+          stop("The `status` attribute on the network must be \"s\", \"i\", or ",
+               "\"r\" for every node in models with a built-in `type`. It also ",
+               "holds: ", paste(utils::head(bad_status, 5), collapse = ", "),
+               call. = FALSE)
+        }
+      }
 
       nGroups <- length(unique(get_vertex_attribute(nw, "group")))
       nGroups <- ifelse(nGroups == 2, 2, 1)
@@ -1077,6 +1087,12 @@ crosscheck.net <- function(x, param, init, control) {
           if (any(svals %in% c("s", "i") == FALSE)) {
             stop("status.vector contains values other than \"s\" and \"i\" ")
           }
+        }
+        if (statOnNw == TRUE &&
+              !identical(as.character(init[["status.vector"]]),
+                         as.character(get_vertex_attribute(nw, "status")))) {
+          warning("Overriding init status.vector with network status attribute",
+                  immediate. = TRUE)
         }
       }
 
