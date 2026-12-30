@@ -173,6 +173,12 @@
   previously stopped with an error
   ([\#1133](https://github.com/EpiModel/EpiModel/issues/1133)).
 - [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now fills an epidemic output variable with `NA` in the simulations, or
+  at the steps after a restart, that do not record it; it previously
+  stopped with an error after the last simulation or left the variable
+  out of [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
+  ([\#1177](https://github.com/EpiModel/EpiModel/issues/1177)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
   no longer counts departed nodes in the network statistics of a clique
   layer when `tergmLite = FALSE`, which raised statistics such as
   `isolates` and lowered `meandeg`
