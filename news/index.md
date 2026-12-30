@@ -212,6 +212,12 @@
   quantiles of every epidemic output variable at the time step; it
   previously stopped with an error
   ([\#1133](https://github.com/EpiModel/EpiModel/issues/1133)).
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  and [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md)
+  models now draws a variable that was recorded at only one time step as
+  a point; it previously stopped with an error or drew nothing
+  ([\#1188](https://github.com/EpiModel/EpiModel/issues/1188)).
 - [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
   now fills an epidemic output variable with `NA` in the simulations, or
   at the steps after a restart, that do not record it; it previously

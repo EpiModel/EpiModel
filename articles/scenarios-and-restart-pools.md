@@ -108,19 +108,19 @@ netsim_scenarios(
 #> Starting simulation for scenario: base
 #> Batch number: 1 / 2
 #> Saving simulation in file: sim__base__1.rds
-#> Done in: 3.453211 secs
+#> Done in: 2.020932 secs
 #> Starting simulation for scenario: base
 #> Batch number: 2 / 2
 #> Saving simulation in file: sim__base__2.rds
-#> Done in: 3.012768 secs
+#> Done in: 1.68777 secs
 #> Starting simulation for scenario: low_inf
 #> Batch number: 1 / 2
 #> Saving simulation in file: sim__low_inf__1.rds
-#> Done in: 3.008497 secs
+#> Done in: 1.676847 secs
 #> Starting simulation for scenario: low_inf
 #> Batch number: 2 / 2
 #> Saving simulation in file: sim__low_inf__2.rds
-#> Done in: 3.05811 secs
+#> Done in: 1.695302 secs
 ```
 
 With a `multisession` plan, each simulation runs in a separate R session
@@ -140,10 +140,10 @@ get_scenarios_batches_infos(sims_dir)
 #> # A tibble: 4 × 3
 #>   file_path                                           scenario_name batch_number
 #>   <chr>                                               <chr>                <int>
-#> 1 /tmp/Rtmpgsl4LU/scenarios-vignette/sims/sim__base_… base                     1
-#> 2 /tmp/Rtmpgsl4LU/scenarios-vignette/sims/sim__base_… base                     2
-#> 3 /tmp/Rtmpgsl4LU/scenarios-vignette/sims/sim__low_i… low_inf                  1
-#> 4 /tmp/Rtmpgsl4LU/scenarios-vignette/sims/sim__low_i… low_inf                  2
+#> 1 /tmp/RtmpEz0nnU/scenarios-vignette/sims/sim__base_… base                     1
+#> 2 /tmp/RtmpEz0nnU/scenarios-vignette/sims/sim__base_… base                     2
+#> 3 /tmp/RtmpEz0nnU/scenarios-vignette/sims/sim__low_i… low_inf                  1
+#> 4 /tmp/RtmpEz0nnU/scenarios-vignette/sims/sim__low_i… low_inf                  2
 ```
 
 [`merge_netsim_scenarios()`](https://epimodel.github.io/EpiModel/reference/merge_netsim_scenarios.md)
@@ -222,8 +222,8 @@ infos
 #> # A tibble: 2 × 2
 #>   file_path                                                  scenario_name
 #>   <chr>                                                      <chr>        
-#> 1 /tmp/Rtmpgsl4LU/scenarios-vignette/tibbles/df__base.rds    base         
-#> 2 /tmp/Rtmpgsl4LU/scenarios-vignette/tibbles/df__low_inf.rds low_inf
+#> 1 /tmp/RtmpEz0nnU/scenarios-vignette/tibbles/df__base.rds    base         
+#> 2 /tmp/RtmpEz0nnU/scenarios-vignette/tibbles/df__low_inf.rds low_inf
 
 d <- dplyr::bind_rows(lapply(infos$file_path, readRDS), .id = "scenario")
 d$scenario <- infos$scenario_name[as.integer(d$scenario)]
@@ -334,10 +334,10 @@ get_scenarios_batches_infos(restart_dir)
 #> # A tibble: 4 × 3
 #>   file_path                                           scenario_name batch_number
 #>   <chr>                                               <chr>                <int>
-#> 1 /tmp/Rtmpgsl4LU/scenarios-vignette/sims_restart/si… base                     1
-#> 2 /tmp/Rtmpgsl4LU/scenarios-vignette/sims_restart/si… base                     2
-#> 3 /tmp/Rtmpgsl4LU/scenarios-vignette/sims_restart/si… low_inf                  1
-#> 4 /tmp/Rtmpgsl4LU/scenarios-vignette/sims_restart/si… low_inf                  2
+#> 1 /tmp/RtmpEz0nnU/scenarios-vignette/sims_restart/si… base                     1
+#> 2 /tmp/RtmpEz0nnU/scenarios-vignette/sims_restart/si… base                     2
+#> 3 /tmp/RtmpEz0nnU/scenarios-vignette/sims_restart/si… low_inf                  1
+#> 4 /tmp/RtmpEz0nnU/scenarios-vignette/sims_restart/si… low_inf                  2
 ```
 
 [`netsim_scenarios()`](https://epimodel.github.io/EpiModel/reference/netsim_scenarios.md)
@@ -358,5 +358,5 @@ sims <- netsim_path_wrapper(
 )
 sims[[2]]$restart_point
 #> $sim1
-#> [1] "/tmp/Rtmpgsl4LU/scenarios-vignette/pool/2.rds"
+#> [1] "/tmp/RtmpEz0nnU/scenarios-vignette/pool/2.rds"
 ```
