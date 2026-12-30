@@ -326,6 +326,31 @@ test_that("crosscheck.net compares network status against i.num correctly", {
                               ctrl_small("SI")),
     msg
   )
+  # the same total, split differently between the groups (#1185)
+  expect_warning(
+    EpiModel:::crosscheck.net(est2g,
+                              param.net(inf.prob = 0.3, inf.prob.g2 = 0.2),
+                              init.net(i.num = 2, i.num.g2 = 3),
+                              ctrl_small("SI")),
+    msg
+  )
+})
+
+test_that("crosscheck.net compares network status against r.num (#1185)", {
+  st <- rep(c("i", "r", "s"), c(5, 4, 11))
+  nw <- set_vertex_attribute(network_initialize(n = 20), "status", st)
+  est <- netest(nw, formation = ~edges, target.stats = 5, verbose = FALSE,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0))
+  check <- function(type, r.num, ...) {
+    EpiModel:::crosscheck.net(est, param.net(inf.prob = 0.3, rec.rate = 0.05),
+                              init.net(i.num = 5, r.num = r.num, ...), ctrl_small(type))
+  }
+  expect_warning(check("SIR", 0), "Overriding init recovered settings")
+  expect_no_warning(check("SIR", 4))
+  expect_warning(check("SIR", NA), "Overriding init recovered settings")
+  # numbers that the model does not use are not compared
+  expect_no_warning(check("SIS", 0))
+  expect_no_warning(check("SIR", 4, i.num.g2 = 5, r.num.g2 = 5))
 })
 
 test_that("crosscheck.net requires i.num.g2 in two-group models", {

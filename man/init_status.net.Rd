@@ -33,7 +33,8 @@ earlier. Unless \code{\link[=init.net]{init.net()}} holds an \code{infTime.vecto
 is 1 minus a random number of steps since infection. This number is drawn
 from a geometric distribution with the probability of leaving infection per
 step, from recovery (\code{rec.rate}) and, with vital dynamics, departure
-(\code{di.rate}). If this probability is 0, the infection time is instead a uniform
+(\code{di.rate}). In two-group models, nodes in group 2 use \code{rec.rate.g2} and
+\code{di.rate.g2}. If this probability is 0, the infection time is instead a uniform
 draw over as many steps as the simulation has, the last of them step 1. In
 models with \code{type = NULL}, the infection time is step 1.
 }

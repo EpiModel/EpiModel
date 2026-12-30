@@ -29,7 +29,9 @@ both. If the network passed to \code{\link[=netest]{netest()}} has a \code{statu
 network, containing the (historical) time of infection for each of
 those nodes with a current status of \code{"i"}. Can only be used if
 \code{status.vector} is used, and must contain \code{NA} values for
-any nodes whose status is not \code{"i"}.}
+any nodes whose status is not \code{"i"}. If the network has a \code{status}
+attribute, these times are used only when \code{status.vector} has the same
+infected nodes.}
 
 \item{...}{Additional initial conditions passed to model.}
 }
