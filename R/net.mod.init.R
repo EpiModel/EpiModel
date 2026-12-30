@@ -173,7 +173,8 @@ initialize.net <- function(x, param, init, control, s) {
 #' is 1 minus a random number of steps since infection. This number is drawn
 #' from a geometric distribution with the probability of leaving infection per
 #' step, from recovery (`rec.rate`) and, with vital dynamics, departure
-#' (`di.rate`). If this probability is 0, the infection time is instead a uniform
+#' (`di.rate`). In two-group models, nodes in group 2 use `rec.rate.g2` and
+#' `di.rate.g2`. If this probability is 0, the infection time is instead a uniform
 #' draw over as many steps as the simulation has, the last of them step 1. In
 #' models with `type = NULL`, the infection time is step 1.
 #'
@@ -194,14 +195,6 @@ init_status.net <- function(dat) {
   vital <- get_param(dat, "vital")
   groups <- get_param(dat, "groups")
   status.vector <- get_init(dat, "status.vector", override.null.error = TRUE)
-  if (type %in% c("SIS", "SIR")) {
-    # a rate by duration of infection enters the backdating below through the
-    # mean of its values per time step
-    rec.rate <- as_duration_vector(get_param(dat, "rec.rate"))
-  }
-  if (vital == TRUE) {
-    di.rate <- get_param(dat, "di.rate")
-  }
 
   # Variables ---------------------------------------------------------------
   num <- sum(get_attr(dat, "active") == 1)
@@ -291,27 +284,32 @@ init_status.net <- function(dat) {
     if (!is.null(infTime.vector)) {
       infTime <- infTime.vector
     } else {
-      # If vital dynamics, infTime is a geometric draw over the duration of
-      # infection. The latest infTime is 1, since `rgeom()` starts at 0
-      if (vital == TRUE && di.rate > 0) {
-        if (type == "SI") {
-          infTime[idsInf] <- -rgeom(n = length(idsInf), prob = di.rate) + 1
-        } else {
-          infTime[idsInf] <- -rgeom(n = length(idsInf),
-                                    prob = di.rate +
-                                      (1 - di.rate) * mean(rec.rate)) + 1
-        }
-      } else {
-        if (type == "SI" || mean(rec.rate) == 0) {
-          # if no recovery, infTime a uniform draw over the number of sim time
-          # steps
-          infTime[idsInf] <- ssample(1:(-nsteps + 2),
-                                     length(idsInf), replace = TRUE)
-        } else {
-          infTime[idsInf] <- -rgeom(n = length(idsInf),
-                                    prob = mean(rec.rate)) + 1
-        }
+      # Probability per time step of leaving infection, by recovery or
+      # departure, at the rates of each group. A rate by duration of infection
+      # enters through the mean of its values per time step
+      group_rate <- function(name, suffix) {
+        rate <- get_param(dat, paste0(name, suffix), override.null.error = TRUE)
+        # one-group parameters, which `skip.check` allows, apply to both groups
+        rate <- if (is.null(rate)) get_param(dat, name) else rate
+        mean(as_duration_vector(rate))
       }
+      suffixes <- if (groups == 2) c("", ".g2") else ""
+      leave.prob <- vapply(suffixes, function(suffix) {
+        rec.rate <- if (type == "SI") 0 else group_rate("rec.rate", suffix)
+        di.rate <- if (vital == TRUE) group_rate("di.rate", suffix) else 0
+        di.rate + (1 - di.rate) * rec.rate
+      }, numeric(1))
+      leave.prob <- leave.prob[1 + (group[idsInf] == 2)]
+
+      # infTime is a geometric draw over the duration of infection. The latest
+      # infTime is 1, since `rgeom()` starts at 0
+      idsGeom <- idsInf[leave.prob > 0]
+      infTime[idsGeom] <- -rgeom(n = length(idsGeom),
+                                 prob = leave.prob[leave.prob > 0]) + 1
+      # if no recovery or departure, infTime is a uniform draw over the number
+      # of sim time steps
+      idsUnif <- idsInf[leave.prob == 0]
+      infTime[idsUnif] <- ssample(1:(-nsteps + 2), length(idsUnif), replace = TRUE)
     }
 
     dat <- set_attr(dat, "infTime", infTime)

@@ -248,6 +248,63 @@ test_that("nodes infected at the start have an infTime of 1 or earlier (#1178)",
   expect_equal(max(do.call(inf_time, c("SIS", vital, rec.rate = 0.1))), 1)
 })
 
+test_that("initial infection times use the rates of each group (#1186)", {
+  set.seed(1186)
+  nw <- set_vertex_attribute(network_initialize(n = 400), "group", rep(1:2, each = 200))
+  est <- netest(nw, formation = ~edges, target.stats = 100, verbose = FALSE,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0))
+  init <- init.net(i.num = 200, i.num.g2 = 200, r.num = 0, r.num.g2 = 0)
+  # infection times of the nodes in each group, all of them infected at step 1
+  inf_time <- function(type, ..., nsteps = 1, group = rep(1:2, each = 200)) {
+    param <- param.net(inf.prob = 0, inf.prob.g2 = 0, ...)
+    control <- control.net(type = type, nsteps = nsteps, nsims = 1, skip.check = FALSE,
+                           verbose = FALSE)
+    dat <- EpiModel:::create_dat_object(param, init, control)
+    dat <- EpiModel:::init_nets(dat, est)
+    dat <- set_attr(dat, "group", group)
+    split(get_attr(init_status.net(dat), "infTime"), rep(1:2, each = 200))
+  }
+
+  # a rate of 1 puts every infection at step 1, a rate of 0.05 spreads them out
+  for (type in c("SIS", "SIR")) {
+    x <- inf_time(type, rec.rate = 1, rec.rate.g2 = 0.05)
+    expect_true(all(x[[1]] == 1))
+    expect_lt(mean(x[[2]]), -10)
+    x <- inf_time(type, rec.rate = 0.05, rec.rate.g2 = 1)
+    expect_lt(mean(x[[1]]), -10)
+    expect_true(all(x[[2]] == 1))
+  }
+  x <- inf_time("SI", a.rate = 0, a.rate.g2 = 0, ds.rate = 0, ds.rate.g2 = 0,
+                di.rate = 1, di.rate.g2 = 0.05)
+  expect_true(all(x[[1]] == 1))
+  expect_lt(mean(x[[2]]), -10)
+
+  # the labels of a factor count, not its codes
+  x <- inf_time("SIS", rec.rate = 1, rec.rate.g2 = 0.05,
+                group = factor(rep(1:2, each = 200), levels = 2:1))
+  expect_true(all(x[[1]] == 1))
+  expect_lt(mean(x[[2]]), -10)
+
+  # a group that never leaves infection has a uniform draw over the steps
+  x <- inf_time("SIS", rec.rate = 1, rec.rate.g2 = 0, nsteps = 10)
+  expect_true(all(x[[1]] == 1))
+  expect_setequal(x[[2]], -8:1)
+})
+
+test_that("one-group parameters still run on networks with a group attribute (#1186)", {
+  status <- rep(c("i", "s"), 15)
+  run <- function(group, skip.check) {
+    nw <- set_vertex_attribute(network_initialize(n = 30), "group", group)
+    est <- netest(nw, formation = ~edges, target.stats = 10, verbose = FALSE,
+                  coef.diss = dissolution_coefs(~offset(edges), 10, 0))
+    control <- control.net(type = "SIS", nsteps = 3, nsims = 1, skip.check = skip.check,
+                           verbose = FALSE)
+    netsim(est, param.net(inf.prob = 0.5, rec.rate = 0.1), init.net(status.vector = status), control)
+  }
+  expect_s3_class(run(rep(1:3, 10), skip.check = FALSE), "netsim")
+  expect_s3_class(run(rep(1:2, each = 15), skip.check = TRUE), "netsim")
+})
+
 test_that("netsim names the initial number that is missing when the checks do not run", {
   nw <- set_vertex_attribute(network_initialize(n = 20), "group", rep(1:2, each = 10))
   est <- netest(nw, formation = ~edges, target.stats = 5, verbose = FALSE,
