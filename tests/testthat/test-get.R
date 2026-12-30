@@ -167,6 +167,34 @@ test_that("get_sims extracts simulations", {
 })
 
 
+test_that("get_sims selects the mean simulation among those with a final value (#1189)", {
+  mod4 <- merge(mod, get_sims(mod, sims = 1))
+  final <- function(x) {
+    mod4$epi$x <- mod4$epi$i.num
+    mod4$epi$x[nrow(mod4$epi$x), ] <- x
+    mod4
+  }
+  # the number of the simulation selected
+  selected <- function(x) {
+    mod <- final(x)
+    sel <- get_sims(mod, sims = "mean", var = "x")
+    expect_equal(sel$control$nsims, 1)
+    which(vapply(mod$epi$x, identical, logical(1), sel$epi$x[[1]]))[[1]]
+  }
+
+  expect_equal(selected(c(1, 2, 5, 9)), 3)
+  # the first simulation left is not the closest
+  expect_equal(selected(c(NA, 1, 5, 7)), 3)
+  expect_equal(selected(c(Inf, 1, 5, 7)), 3)
+  expect_equal(selected(c(1, 5, 7, -Inf)), 2)
+  expect_equal(selected(c(NaN, NA, NA, 1)), 4)
+
+  msg <- "`x` has no finite value at the final step of any simulation"
+  expect_error(get_sims(final(NA), sims = "mean", var = "x"), msg)
+  expect_error(get_sims(final(as.character(1:4)), sims = "mean", var = "x"), msg)
+  expect_error(get_sims(mod, sims = "mean", var = "y"), "`y` is not an epidemic output variable")
+})
+
 test_that("get_sims error flags", {
   skip_on_cran()
   expect_error(get_sims(list(a = 1)), "x must be of class netsim")

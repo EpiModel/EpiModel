@@ -21,6 +21,7 @@
 -   When a `status` attribute on the network infects other nodes than `init.net(status.vector = )`, `netsim()` now ignores the `infTime.vector` too, and it warns when `r.num`, or the split of `i.num` and `i.num.g2` between groups, differs from the network (#1185).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
 -   `get_attr()`, `set_attr()`, and `remove_node_attr()` now stop with an error when `posit_ids` holds `NA` or values below 1 (#1143).
+-   `get_sims(sims = "mean")` now leaves out the simulations with a missing or infinite value at the final step; it previously stopped with an unclear error when any value was missing (#1189).
 -   `icm()` and `netsim()` now start with the right people infected and recovered when only one person is eligible, such as in a group of one; they could previously pick someone else (#1165).
 -   `netsim()` now gives arrivals the right value of a numeric nodal attribute that is the same for everyone; it previously stopped with an error or gave them a different value (#1165).
 -   `netsim()` now gives arrivals `TRUE` or `FALSE` for a logical nodal attribute; it previously gave them `NA`, which stopped the run when the attribute was in the formation model (#1165).
