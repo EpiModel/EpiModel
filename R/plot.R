@@ -19,6 +19,12 @@ subset_epi_sims <- function(x, sims) {
   return(x)
 }
 
+## A line through a single time step draws nothing, so a variable recorded at
+## only one step is drawn as a point
+line_type <- function(y) {
+  if (sum(!is.na(y)) == 1) "p" else "l"
+}
+
 draw_qnts <- function(x, y, qnts, qnts.pal, qnts.smooth,
                       loc = "epi", plot.qnts = 1, qnts.min_max = "max",
                       offset = 0) {
@@ -36,7 +42,7 @@ draw_qnts <- function(x, y, qnts, qnts.pal, qnts.smooth,
     complete_rows <- complete.cases(t(qnt.prev))
     x_cords <- seq_len(ncol(qnt.prev))[complete_rows] + offset
     xx <- c(x_cords, rev(x_cords))
-    qnt.prev <- qnt.prev[, complete_rows]
+    qnt.prev <- qnt.prev[, complete_rows, drop = FALSE]
     if (qnts.smooth == FALSE) {
       yy <- c(qnt.prev[1, ], rev(qnt.prev[2, ]))
     } else {
@@ -48,7 +54,9 @@ draw_qnts <- function(x, y, qnts, qnts.pal, qnts.smooth,
       )
     }
     if (plot.qnts == 1) {
-      polygon(xx, yy, col = qnts.pal[j], border = NA)
+      # a band at a single time step has no area, so its border is drawn
+      polygon(xx, yy, col = qnts.pal[j],
+              border = if (length(x_cords) == 1) qnts.pal[j] else NA)
     } else {
       qnt.max[j] <-  max(yy)
       qnt.min[j] <-  min(yy)
@@ -82,7 +90,8 @@ draw_means <- function(x, y, mean.smooth, mean.lwd,
     }
     if (plot.means == 1) {
       lines(x = xs, y = mean.prev, lwd = mean.lwd[j],
-            col = mean.pal[j], lty = mean.lty[j])
+            col = mean.pal[j], lty = mean.lty[j],
+            type = line_type(mean.prev), pch = 16)
     } else {
       mean.max[j] <-  max(mean.prev, na.rm = TRUE)
       mean.min[j] <-  min(mean.prev, na.rm = TRUE)

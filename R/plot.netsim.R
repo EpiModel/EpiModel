@@ -512,7 +512,8 @@ plot_netsim_epi <- function(x, y = NULL, sims = NULL, legend = NULL,
     for (j in seq_len(lcomp)) {
       for (i in sims) {
         lines(seq_len(nrow(x$epi[[y[j]]])) + offset,
-              x$epi[[y[j]]][, i], lwd = sim.lwd[j], col = sim.pal[j])
+              x$epi[[y[j]]][, i], lwd = sim.lwd[j], col = sim.pal[j],
+              type = line_type(x$epi[[y[j]]][, i]), pch = 16)
       }
     }
   }
