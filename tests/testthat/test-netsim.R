@@ -230,6 +230,31 @@ test_that("netsim starts from status.vector or the network status without the in
   }
 })
 
+test_that("infTime.vector is ignored if the network status infects other nodes (#1185)", {
+  st <- rep(c("i", "s", "r"), c(20, 60, 20))
+  nw <- set_vertex_attribute(network_initialize(n = 100), "status", st)
+  est <- netest(nw, formation = ~edges, target.stats = 40, verbose = FALSE,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0))
+  control <- control.net(type = "SIR", nsteps = 1, nsims = 1, verbose = FALSE, save.run = TRUE)
+  param <- param.net(inf.prob = 0.5, rec.rate = 0.9)
+  inf_time <- function(status) {
+    init <- init.net(status.vector = status, infTime.vector = ifelse(status == "i", -50, NA))
+    netsim(est, param, init, control)$run[[1]]$attr$infTime
+  }
+
+  expect_warning(out <- inf_time(rev(st)), "status.vector .* and ignoring infTime.vector")
+  # the times are drawn as if no vector had been given
+  expect_equal(!is.na(out), st == "i")
+  expect_true(all(out[st == "i"] > -50))
+
+  expect_no_warning(out <- inf_time(st))
+  expect_equal(out, ifelse(st == "i", -50, NA))
+
+  # same infected nodes, but others are susceptible and recovered
+  expect_warning(out <- inf_time(rep(c("i", "r", "s"), c(20, 60, 20))), "network status attribute$")
+  expect_equal(out, ifelse(st == "i", -50, NA))
+})
+
 test_that("nodes infected at the start have an infTime of 1 or earlier (#1178)", {
   set.seed(1178)
   est <- netest(network_initialize(n = 200), formation = ~edges, target.stats = 50,
