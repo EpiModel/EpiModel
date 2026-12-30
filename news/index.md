@@ -75,6 +75,12 @@
   [`get_backward_reachable()`](https://epimodel.github.io/EpiModel/reference/reachable-nodes.md)
   could report false paths on its output
   ([\#1106](https://github.com/EpiModel/EpiModel/issues/1106)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now stops with an error when a built-in model has `NA` in
+  `init.net(status.vector = )`, which could make the numbers susceptible
+  and infected `NA` at every step, or in `infTime.vector` for an
+  infected node
+  ([\#1184](https://github.com/EpiModel/EpiModel/issues/1184)).
 - The `"current"` rule of `attr.rules` in
   [`control.net()`](https://epimodel.github.io/EpiModel/reference/control.net.md),
   which is the default, no longer counts nodes that have already
