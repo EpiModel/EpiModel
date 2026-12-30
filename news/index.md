@@ -182,6 +182,12 @@
   [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) does;
   they previously used the mean of the two group sizes for either
   setting ([\#1152](https://github.com/EpiModel/EpiModel/issues/1152)).
+- [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md) now
+  runs with `nsteps = 1`, and with `rec.rate.g2 = 0` in two-group
+  models, and
+  [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) with
+  `nsteps = 1` stops with a clearer error
+  ([\#1187](https://github.com/EpiModel/EpiModel/issues/1187)).
 - [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) with a
   vector in
   [`init.dcm()`](https://epimodel.github.io/EpiModel/reference/init.dcm.md)
