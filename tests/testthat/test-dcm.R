@@ -814,6 +814,14 @@ test_that("control.dcm passes ode.args to the ODE solver", {
                "ode.args may not include method")
 })
 
+test_that("dcm names nsteps when it gives a single time point (#1187)", {
+  param <- param.dcm(inf.prob = 0.2, act.rate = 0.25)
+  init <- init.dcm(s.num = 500, i.num = 1)
+  expect_error(dcm(param, init, control.dcm(type = "SI", nsteps = 1)),
+               "`nsteps` must give at least two time points")
+  expect_equal(nrow(dcm(param, init, control.dcm(type = "SI", nsteps = 2))$epi$i.num), 2)
+})
+
 test_that("control.dcm accepts a custom solver", {
   param <- param.dcm(inf.prob = 0.2, act.rate = 0.25)
   init <- init.dcm(s.num = 500, i.num = 1)

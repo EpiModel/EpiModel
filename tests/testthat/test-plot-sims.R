@@ -10,12 +10,12 @@ capture_drawing <- function(expr) {
   drawn.polygons <- list()
 
   local_mocked_bindings(
-    lines = function(x, y, ...) {
-      drawn.lines[[length(drawn.lines) + 1]] <<- list(x = x, y = y)
+    lines = function(x, y, ..., type = "l", pch = NULL) {
+      drawn.lines[[length(drawn.lines) + 1]] <<- list(x = x, y = y, type = type, pch = pch)
       invisible(NULL)
     },
-    polygon = function(x, y, ...) {
-      drawn.polygons[[length(drawn.polygons) + 1]] <<- list(x = x, y = y)
+    polygon = function(x, y, ..., border = NULL) {
+      drawn.polygons[[length(drawn.polygons) + 1]] <<- list(x = x, y = y, border = border)
       invisible(NULL)
     },
     .package = "EpiModel"
@@ -134,4 +134,52 @@ test_that("sims behaves the same through plot.epi.data.frame", {
          qnts = FALSE)
   )
   expect_equal(drawn$lines[[1]]$y, two.sims)
+})
+
+test_that("a variable recorded at one time step is drawn as a point (#1188)", {
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+
+  for (mod in list(build_icm(), build_netsim())) {
+    mod$epi$survey <- mod$epi$i.num
+    mod$epi$survey[-7, ] <- NA
+    survey <- unlist(mod$epi$i.num[7, ])
+
+    for (smooth in c(TRUE, FALSE)) {
+      drawn <- capture_drawing(
+        plot(mod, y = "survey", mean.smooth = smooth, qnts.smooth = smooth, qnts = 1)
+      )
+      expect_equal(range(drawn$polygons[[1]]$y), range(survey))
+      expect_equal(unique(drawn$polygons[[1]]$x), 7)
+      # without its border, a band at one step would not show
+      expect_false(is.na(drawn$polygons[[1]]$border))
+      mean.line <- drawn$lines[[1]]
+      expect_equal(mean.line$type, "p")
+      expect_equal(mean.line$pch, 16)
+      expect_equal(mean.line$x[!is.na(mean.line$y)], 7)
+      expect_equal(mean.line$y[!is.na(mean.line$y)], mean(survey))
+    }
+
+    drawn <- capture_drawing(plot(mod, y = "survey", sim.lines = TRUE, mean.line = FALSE))
+    expect_equal(vapply(drawn$lines, `[[`, "", "type"), rep("p", 4))
+    # any other variable is still a line
+    drawn <- capture_drawing(plot(mod, y = "i.num", sim.lines = TRUE))
+    expect_equal(vapply(drawn$lines, `[[`, "", "type"), rep("l", 5))
+    expect_true(is.na(drawn$polygons[[1]]$border))
+  }
+})
+
+test_that("netsim plots with one or two time steps (#1188)", {
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+
+  est <- netest(network_initialize(n = 50), formation = ~edges, target.stats = 25,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0), verbose = FALSE)
+  run <- function(nsteps) {
+    control <- control.net(type = "SI", nsteps = nsteps, nsims = 3, verbose = FALSE)
+    netsim(est, param.net(inf.prob = 0.3), init.net(i.num = 5), control)
+  }
+  expect_no_error(plot(run(1)))
+  # flows are not recorded at step 1
+  expect_no_error(plot(run(2), y = "si.flow"))
 })

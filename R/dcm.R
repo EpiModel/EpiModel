@@ -256,7 +256,10 @@ dcm <- function(param, init, control) {
     } else {
       times <- control$nsteps
     }
-
+    if (length(times) < 2 && is.null(control$solver)) {
+      stop("`nsteps` must give at least two time points to solve the model over",
+           call. = FALSE)
+    }
 
     ## Differential equation solvers
     if (!is.null(control$solver)) {
