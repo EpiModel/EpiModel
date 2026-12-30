@@ -107,6 +107,12 @@
   models of every class now reject `b.rate` and `trans.rate` rather than
   storing them silently
   ([\#1108](https://github.com/EpiModel/EpiModel/issues/1108)).
+- When a `status` attribute on the network infects other nodes than
+  `init.net(status.vector = )`,
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now ignores the `infTime.vector` too, and it warns when `r.num`, or
+  the split of `i.num` and `i.num.g2` between groups, differs from the
+  network ([\#1185](https://github.com/EpiModel/EpiModel/issues/1185)).
 - [`remove_node_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md)
   and
   [`delete_attr()`](https://epimodel.github.io/EpiModel/reference/delete_attr.md)

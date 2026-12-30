@@ -47,6 +47,8 @@ init.net(i.num, r.num, i.num.g2, r.num.g2, status.vector, infTime.vector, ...)
   the (historical) time of infection for each of those nodes with a
   current status of `"i"`. Can only be used if `status.vector` is used,
   and must contain `NA` values for any nodes whose status is not `"i"`.
+  If the network has a `status` attribute, these times are used only
+  when `status.vector` has the same infected nodes.
 
 - ...:
 

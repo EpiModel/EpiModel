@@ -120,7 +120,9 @@ both. If the network passed to <code><a href="netest.html">netest()</a></code> h
 network, containing the (historical) time of infection for each of
 those nodes with a current status of <code>"i"</code>. Can only be used if
 <code>status.vector</code> is used, and must contain <code>NA</code> values for
-any nodes whose status is not <code>"i"</code>.</p></dd>
+any nodes whose status is not <code>"i"</code>. If the network has a <code>status</code>
+attribute, these times are used only when <code>status.vector</code> has the same
+infected nodes.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
