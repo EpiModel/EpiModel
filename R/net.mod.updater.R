@@ -180,10 +180,17 @@ common_updater <- function(dat, type) {
 
   for (i in seq_along(updaters)) {
     if (updaters[[i]][["at"]] == at) {
+      used.updaters <- c(used.updaters, i)
+
+      # An updater without values changes nothing. `type.get_list()` would
+      # return the whole list for it
+      new.list <- updaters[[i]][[type]]
+      if (length(new.list) == 0) {
+        next
+      }
+
       verbose <- updaters[[i]][["verbose"]]
       verbose <- if (is.null(verbose)) TRUE else verbose
-
-      new.list <- updaters[[i]][[type]]
 
       if (verbose) {
         message(
@@ -199,6 +206,10 @@ common_updater <- function(dat, type) {
       new.list <- merge_param_positions(old.list, new.list,
                                         updaters[[i]][["positions"]])
       updated.list <- update_list(old.list, new.list)
+      # `check_updater_values()` finds the `NULL` values at the start, but not
+      # the functions that return `NULL`
+      may_be_null <- vapply(new.list, function(x) is.null(x) || is.function(x), logical(1))
+      stop_if_null_update(type, at, setdiff(names(new.list)[may_be_null], names(updated.list)))
 
       for (nm in names(updated.list)) {
         value <- updated.list[[nm]]
@@ -210,8 +221,6 @@ common_updater <- function(dat, type) {
         }
         dat <- type.set(dat, nm, value)
       }
-
-      used.updaters <- c(used.updaters, i)
     }
   }
 
@@ -260,4 +269,34 @@ check_control_updaters <- function(dat) {
   }
 
   return(invisible(TRUE))
+}
+
+# Stop if a parameter or control updater holds a value that cannot be set
+#
+# `update_list()` drops a `NULL`, so the old value would stay in place, and a
+# value without a name has nothing to update.
+#
+check_updater_values <- function(dat) {
+  for (type in c("param", "control")) {
+    for (updater in dat[[type]][[paste0(".", type, ".updater.list")]]) {
+      values <- updater[[type]]
+      if (length(values) > 0 && (is.null(names(values)) || any(names(values) == ""))) {
+        stop("The ", type, " updater at step ", updater[["at"]], " holds a ",
+             "value without a name.", call. = FALSE)
+      }
+      stop_if_null_update(type, updater[["at"]],
+                          names(values)[vapply(values, is.null, logical(1))])
+    }
+  }
+
+  return(invisible(TRUE))
+}
+
+stop_if_null_update <- function(type, at, items) {
+  if (length(items) > 0) {
+    stop("The ", type, " updater at step ", at, " sets ",
+         paste0("`", items, "`", collapse = ", "), " to `NULL`, which an ",
+         "updater cannot do. Use another value that your modules can check ",
+         "for, such as `NA` or `FALSE`.", call. = FALSE)
+  }
 }

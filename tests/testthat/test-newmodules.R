@@ -403,6 +403,48 @@ test_that("control updaters still set the controls read during the simulation", 
                paste0("progress at step ", 4:6, "\n"))
 })
 
+test_that("updaters without values are skipped and NULL values stop the run (#1179)", {
+  set.seed(1179)
+  est <- netest(network_initialize(n = 20), formation = ~edges, target.stats = 10,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0),
+                verbose = FALSE)
+  # the network is resimulated, which reads a control that is `NULL` by default
+  sim_with <- function(param_updater = list(at = 0), control_updater = list(at = 0)) {
+    param <- param.net(inf.prob = 0.3, x = 1, .param.updater.list = list(param_updater))
+    control <- control.net(type = "SI", nsteps = 5, nsims = 1, verbose = FALSE,
+                           resimulate.network = TRUE, my.setting = 10,
+                           .control.updater.list = list(control_updater))
+    set.seed(1179)
+    netsim(est, param, init.net(i.num = 5), control)
+  }
+  expected <- as.data.frame(sim_with())
+
+  for (values in list(NULL, list())) {
+    expect_silent(sim <- sim_with(control_updater = list(at = 3, control = values)))
+    expect_equal(as.data.frame(sim), expected)
+    expect_silent(sim <- sim_with(param_updater = list(at = 3, param = values)))
+    expect_equal(as.data.frame(sim), expected)
+  }
+
+  # the error comes at the start: the updater does not get to print its message
+  expect_no_message(expect_error(
+    sim_with(control_updater = list(at = 3, control = list(my.setting = NULL))),
+    "control updater at step 3 sets `my.setting` to `NULL`"
+  ))
+  expect_no_message(expect_error(
+    sim_with(param_updater = list(at = 3, param = list(inf.prob = 0.1, x = NULL))),
+    "param updater at step 3 sets `x` to `NULL`"
+  ))
+  expect_no_message(expect_error(
+    sim_with(param_updater = list(at = 3, param = list(0.1))),
+    "param updater at step 3 holds a value without a name"
+  ))
+  # a function is only applied at its step
+  expect_error(sim_with(param_updater = list(at = 3, verbose = FALSE,
+                                             param = list(x = function(x) NULL))),
+               "param updater at step 3 sets `x` to `NULL`")
+})
+
 context("Network Model with Scenarios")
 
 test_that("SIS with scenarios", {
