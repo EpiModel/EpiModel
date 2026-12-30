@@ -372,7 +372,9 @@ update_params <- function(param, new.param.list) {
 #'        network, containing the (historical) time of infection for each of
 #'        those nodes with a current status of `"i"`. Can only be used if
 #'        `status.vector` is used, and must contain `NA` values for
-#'        any nodes whose status is not `"i"`.
+#'        any nodes whose status is not `"i"`. If the network has a `status`
+#'        attribute, these times are used only when `status.vector` has the same
+#'        infected nodes.
 #' @param ... Additional initial conditions passed to model.
 #'
 #' @details
@@ -1064,10 +1066,21 @@ crosscheck.net <- function(x, param, init, control) {
         # counted 0 infected nodes regardless of the network and warned on every
         # model that set both a status attribute and i.num, including ones where
         # the two agreed.
-        nw1 <- sum(get_vertex_attribute(nw, "status") == "i")
-        init1 <- sum(unlist(init[grep("i.num", names(init), value = TRUE)]))
-        if ("i.num" %in% names(init) && nw1 != init1) {
+        nw_status <- get_vertex_attribute(nw, "status")
+        nw_group <- if (nGroups == 2) get_vertex_attribute(nw, "group") else 1
+        # is an initial number given that differs from the number on the network?
+        differs <- function(num, status, group) {
+          nw_num <- sum(nw_status == status & nw_group == group)
+          group <= nGroups && !is.null(init[[num]]) &&
+            !identical(as.numeric(init[[num]]), as.numeric(nw_num))
+        }
+        if (differs("i.num", "i", 1) || differs("i.num.g2", "i", 2)) {
           warning("Overriding init infected settings with network status ",
+                  "attribute", immediate. = TRUE)
+        }
+        if (control[["type"]] == "SIR" &&
+              (differs("r.num", "r", 1) || differs("r.num.g2", "r", 2))) {
+          warning("Overriding init recovered settings with network status ",
                   "attribute", immediate. = TRUE)
         }
       }
@@ -1091,7 +1104,12 @@ crosscheck.net <- function(x, param, init, control) {
         if (statOnNw == TRUE &&
               !identical(as.character(init[["status.vector"]]),
                          as.character(get_vertex_attribute(nw, "status")))) {
+          same_inf <- identical(init[["status.vector"]] %in% "i",
+                                get_vertex_attribute(nw, "status") %in% "i")
           warning("Overriding init status.vector with network status attribute",
+                  if (!is.null(init[["infTime.vector"]]) && !same_inf) {
+                    ", and ignoring infTime.vector"
+                  },
                   immediate. = TRUE)
         }
       }

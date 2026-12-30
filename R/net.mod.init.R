@@ -280,6 +280,12 @@ init_status.net <- function(dat) {
     infTime <- rep(NA, length(status))
     infTime.vector <- get_init(dat, "infTime.vector",
                                override.null.error = TRUE)
+    # When the network status overrides `status.vector` and infects other nodes,
+    # these times are not theirs
+    if (statOnNw == TRUE && !is.null(status.vector) &&
+          !identical(status.vector %in% "i", status %in% "i")) {
+      infTime.vector <- NULL
+    }
 
     if (!is.null(infTime.vector)) {
       infTime <- infTime.vector
