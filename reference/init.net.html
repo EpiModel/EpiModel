@@ -110,8 +110,9 @@ parameter is only used for two-group <code>SIR</code> models.</p></dd>
 
 <dt id="arg-status-vector">status.vector<a class="anchor" aria-label="anchor" href="#arg-status-vector"></a></dt>
 <dd><p>A vector of length equal to the size of the input
-network, containing the status of each node. Setting status here
-overrides any inputs passed in the <code>.num</code> arguments.</p></dd>
+network, containing the status of each node. Use this or <code>i.num</code>, not
+both. If the network passed to <code><a href="netest.html">netest()</a></code> has a <code>status</code> attribute
+(<code>"s"</code>, <code>"i"</code>, or <code>"r"</code> in built-in models), that is used instead.</p></dd>
 
 
 <dt id="arg-inftime-vector">infTime.vector<a class="anchor" aria-label="anchor" href="#arg-inftime-vector"></a></dt>

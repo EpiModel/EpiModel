@@ -35,8 +35,11 @@ init.net(i.num, r.num, i.num.g2, r.num.g2, status.vector, infTime.vector, ...)
 - status.vector:
 
   A vector of length equal to the size of the input network, containing
-  the status of each node. Setting status here overrides any inputs
-  passed in the `.num` arguments.
+  the status of each node. Use this or `i.num`, not both. If the network
+  passed to
+  [`netest()`](https://epimodel.github.io/EpiModel/reference/netest.md)
+  has a `status` attribute (`"s"`, `"i"`, or `"r"` in built-in models),
+  that is used instead.
 
 - infTime.vector:
 

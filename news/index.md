@@ -118,6 +118,11 @@
   the initial status comes from `init.net(status.vector = )` or from a
   `status` attribute on the network
   ([\#1170](https://github.com/EpiModel/EpiModel/issues/1170)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now stops with an error when the network of a built-in model has a
+  `status` attribute with values other than `"s"`, `"i"`, and `"r"`,
+  such as 0/1, which previously started the model with nobody infected
+  ([\#1176](https://github.com/EpiModel/EpiModel/issues/1176)).
 - With `tergmLite = FALSE`, the saved networks of
   [`netclique()`](https://epimodel.github.io/EpiModel/reference/netclique.md)
   layers and static
