@@ -12,6 +12,7 @@
 -   `netsim()` now stops with an error at the start when a control updater sets a module (such as `infection.FUN`) or `module.order`; it previously reported the change and ignored it (#1131).
 -   Fix `dedup_cumulative_edgelist()`, which invented spells across gaps, left overlaps, and closed ongoing spells, so `get_forward_reachable()` and `get_backward_reachable()` could report false paths on its output (#1106).
 -   The `"current"` rule of `attr.rules` in `control.net()`, which is the default, no longer counts nodes that have already departed when `tergmLite = FALSE`, so results change for models with both arrivals and departures that use it (#1166).
+-   When `netsim()` and `icm()` draw the infection times of the people infected at the start from a geometric distribution, these times are now one step earlier, with step 1 as the latest rather than step 2; this changes `infDur` in the transmission matrix, and the results of models that use `by_infection_duration()` (#1178).
 -   `trim_netest()` no longer modifies the `netest` object passed to it when the model was fit with `nested.edapprox = FALSE` or `edapprox = FALSE` (#1107).
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).

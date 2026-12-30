@@ -98,9 +98,10 @@ init_status.icm <- function(dat) {
   idsInf <- which(status == "i")
   infTime <- rep(NA, length(status))
 
-  # If vital=TRUE, infTime is a uniform draw over the duration of infection
+  # If vital=TRUE, infTime is a geometric draw over the duration of infection.
+  # The latest infTime is 1, since `rgeom()` starts at 0
   if (dat$param$vital == TRUE && dat$param$di.rate > 0) {
-    infTime[idsInf] <- -rgeom(n = length(idsInf), prob = dat$param$di.rate) + 2
+    infTime[idsInf] <- -rgeom(n = length(idsInf), prob = dat$param$di.rate) + 1
   } else {
     if (dat$control$type == "SI" || dat$param$rec.rate == 0) {
       # infTime a uniform draw over the number of sim time steps

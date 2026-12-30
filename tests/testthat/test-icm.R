@@ -229,6 +229,16 @@ test_that("ICM initial numbers may be integers", {
                               s.num.g2 = 100, i.num.g2 = 25, r.num.g2 = 10), "SIR")
 })
 
+test_that("ICM starts with infection times of 1 or earlier (#1178)", {
+  param <- param.icm(inf.prob = 0, act.rate = 1, a.rate = 0, ds.rate = 0, di.rate = 0.5)
+  init <- init.icm(s.num = 0, i.num = 200)
+  control <- control.icm(type = "SI", nsteps = 5, nsims = 1, verbose = FALSE)
+  set.seed(1178)
+  dat <- init_status.icm(list(param = param, init = init, control = control,
+                              attr = list(active = rep(1, 200), group = rep(1, 200))))
+  expect_equal(max(dat$attr$infTime), 1)
+})
+
 test_that("ICM rejects custom module arguments", {
   expect_error(
     control.icm(type = "SI", nsteps = 10,

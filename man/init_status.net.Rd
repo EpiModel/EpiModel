@@ -28,16 +28,14 @@ either case, the specific nodes infected are a random sample from the
 network. In contrast, a set of specific nodes may be infected by passing a
 vector containing the status of each node to \code{\link[=netsim]{netsim()}}.
 
-For the initially infected nodes, this module sets the time of infection as
-\eqn{t_1}, the starting time of network simulations. For models with vital
-dynamics, the infection time for those initially infected nodes is a random
-draw from an exponential distribution with the rate parameter defined by the
-\code{di.rate} argument. For models without vital dynamics, the infection
-time is a random draw from a uniform distribution of integers with a minimum
-of 1 and a maximum of the number of time steps in the model. In both cases,
-to set the infection times to be in the past, these times are multiplied by
--1, and 2 is added to allow for possible infection times up until step 2,
-when the disease simulation time loop starts.
+In built-in models, the initially infected nodes were infected at step 1 or
+earlier. Unless \code{\link[=init.net]{init.net()}} holds an \code{infTime.vector}, their infection time
+is 1 minus a random number of steps since infection. This number is drawn
+from a geometric distribution with the probability of leaving infection per
+step, from recovery (\code{rec.rate}) and, with vital dynamics, departure
+(\code{di.rate}). If this probability is 0, the infection time is instead a uniform
+draw over as many steps as the simulation has, the last of them step 1. In
+models with \code{type = NULL}, the infection time is step 1.
 }
 \seealso{
 This is an initialization module for \code{\link[=netsim]{netsim()}}.

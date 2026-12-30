@@ -230,6 +230,24 @@ test_that("netsim starts from status.vector or the network status without the in
   }
 })
 
+test_that("nodes infected at the start have an infTime of 1 or earlier (#1178)", {
+  set.seed(1178)
+  est <- netest(network_initialize(n = 200), formation = ~edges, target.stats = 50,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0), verbose = FALSE)
+  inf_time <- function(type, ...) {
+    control <- control.net(type = type, nsteps = 1, nsims = 1, verbose = FALSE, save.run = TRUE)
+    sim <- netsim(est, param.net(inf.prob = 0, ...), init.net(i.num = 200, r.num = 0), control)
+    sim$run[[1]]$attr$infTime
+  }
+
+  # at a rate of 0.5 about half of the nodes are infected at step 1
+  expect_equal(max(inf_time("SIS", rec.rate = 0.5)), 1)
+  expect_equal(max(inf_time("SIR", rec.rate = 0.5)), 1)
+  vital <- list(a.rate = 0, ds.rate = 0, di.rate = 0.5)
+  expect_equal(max(do.call(inf_time, c("SI", vital))), 1)
+  expect_equal(max(do.call(inf_time, c("SIS", vital, rec.rate = 0.1))), 1)
+})
+
 test_that("netsim names the initial number that is missing when the checks do not run", {
   nw <- set_vertex_attribute(network_initialize(n = 20), "group", rep(1:2, each = 10))
   est <- netest(nw, formation = ~edges, target.stats = 5, verbose = FALSE,
