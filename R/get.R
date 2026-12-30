@@ -474,7 +474,8 @@ get_nwparam <- function(x, network = 1) {
 #' @param sims Either a numeric vector of simulation numbers to retain in the
 #'        output object, or `"mean"`, which selects the one simulation with
 #'        the value of the variable specified in `var` closest to the mean
-#'        of `var` across all simulations at the final step. Each simulation
+#'        of `var` across all simulations at the final step, leaving out the
+#'        simulations with a missing or infinite value there. Each simulation
 #'        is returned once, in ascending order, whatever the order of `sims`.
 #' @param var A character vector of variables to retain from `x` if
 #'        `sims` is a numeric vector, or a single variable name for
@@ -526,9 +527,16 @@ get_sims <- function(x, sims, var = NULL) {
   }
 
   if (length(sims) == 1 && sims == "mean") {
-    d <- tail(x$epi[[var]], 1)
-    md <- mean(as.numeric(d))
-    sims <- which.min(abs(d - md))
+    if (!var %in% names(x$epi)) {
+      stop("`", var, "` is not an epidemic output variable of x")
+    }
+    d <- unlist(tail(x$epi[[var]], 1))
+    d[!is.finite(d)] <- NA
+    if (all(is.na(d))) {
+      stop("`", var, "` has no finite value at the final step of any ",
+           "simulation, so sims = 'mean' cannot select one")
+    }
+    sims <- which.min(abs(d - mean(d, na.rm = TRUE)))
   }
 
   if (!is.numeric(sims) || length(sims) == 0 || anyNA(sims) ||

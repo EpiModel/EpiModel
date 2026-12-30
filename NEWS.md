@@ -18,6 +18,7 @@
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
 -   `get_attr()`, `set_attr()`, and `remove_node_attr()` now stop with an error when `posit_ids` holds `NA` or values below 1 (#1143).
+-   `get_sims(sims = "mean")` now leaves out the simulations with a missing or infinite value at the final step; it previously stopped with an unclear error when any value was missing (#1189).
 -   `icm()` and `netsim()` now start with the right people infected and recovered when only one person is eligible, such as in a group of one; they could previously pick someone else (#1165).
 -   `netsim()` now gives arrivals the right value of a numeric nodal attribute that is the same for everyone; it previously stopped with an error or gave them a different value (#1165).
 -   `netsim()` now gives arrivals `TRUE` or `FALSE` for a logical nodal attribute; it previously gave them `NA`, which stopped the run when the attribute was in the formation model (#1165).
