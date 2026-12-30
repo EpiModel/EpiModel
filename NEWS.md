@@ -28,6 +28,7 @@
 -   Two-group `icm()` models no longer stop with an error when an initial number they do not use, such as `r.num` in an SI model, is `NULL` (#1165).
 -   `dcm()` no longer stops with an error for a new model with an empty `param.dcm()` (#1165).
 -   Two-group ICMs with unequal group sizes now balance acts on the size of the group named in `balance`, as documented and as `dcm()` does; they previously used the mean of the two group sizes for either setting (#1152).
+-   `icm()` now runs with `nsteps = 1`, and with `rec.rate.g2 = 0` in two-group models, and `dcm()` with `nsteps = 1` stops with a clearer error (#1187).
 -   `dcm()` with a vector in `init.dcm()` now returns the same results as one run per value; it previously added the derivatives to the wrong compartments in most models (#1160).
 -   Built-in `dcm()` models no longer give wrong results when the arguments to `init.dcm()` are out of order, and `init.dcm()` no longer drops unnamed arguments (#1162).
 -   `icm()` now counts initial numbers stored as integers, such as those from `nrow()`, in the population size (#1163).

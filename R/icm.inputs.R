@@ -206,6 +206,9 @@ control.icm <- function(type, nsteps, nsims = 1,
   if (is.null(p$nsteps)) {
     stop("Specify nsteps")
   }
+  if (p$nsteps < 1) {
+    stop("nsteps must be a positive integer")
+  }
 
 
   ## Output

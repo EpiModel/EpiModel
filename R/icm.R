@@ -99,7 +99,7 @@ icm <- function(param, init, control) {
 
 
     # Timestep loop
-    for (at in 2:control$nsteps) {
+    for (at in seq_len(control$nsteps)[-1]) {
 
       ## Infection
       if (!is.null(control[["infection.FUN"]])) {
