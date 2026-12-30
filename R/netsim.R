@@ -420,6 +420,7 @@ netsim_initialize <- function(x, param, init, control, s = 1) {
     # Before the first checkpoint is saved: a resumed simulation uses the
     # controls saved in it, not the ones the user has since corrected
     check_control_updaters(dat)
+    check_updater_values(dat)
     if (get_control(dat, "start") != 1) {
       dat <- set_current_timestep(dat, get_control(dat, "start") - 1L)
     }
