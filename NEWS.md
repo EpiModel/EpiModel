@@ -30,6 +30,7 @@
 -   Built-in `dcm()` models no longer give wrong results when the arguments to `init.dcm()` are out of order, and `init.dcm()` no longer drops unnamed arguments (#1162).
 -   `icm()` now counts initial numbers stored as integers, such as those from `nrow()`, in the population size (#1163).
 -   `summary()` now works for `netsim()` models with `type = NULL`, printing the mean, standard deviation, and quantiles of every epidemic output variable at the time step; it previously stopped with an error (#1133).
+-   `netsim()` now fills an epidemic output variable with `NA` in the simulations, or at the steps after a restart, that do not record it; it previously stopped with an error after the last simulation or left the variable out of `as.data.frame()` (#1177).
 -   `netsim()` no longer counts departed nodes in the network statistics of a clique layer when `tergmLite = FALSE`, which raised statistics such as `isolates` and lowered `meandeg` (#1167).
 
 ### OTHER

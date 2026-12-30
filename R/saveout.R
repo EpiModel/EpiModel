@@ -184,6 +184,13 @@ saveout.net <- function(dat, s, out = NULL) {
 
   ## Shared elements: append epi columns for s > 1
   if (s > 1) {
+    # A tracker recorded in only some simulations is `NA` in the others
+    for (nm in setdiff(names(dat$epi), names(out$epi))) {
+      out$epi[[nm]] <- as.data.frame(matrix(NA, length(dat$epi[[nm]]), s - 1))
+    }
+    for (nm in setdiff(names(out$epi), names(dat$epi))) {
+      dat$epi[[nm]] <- rep(NA, nrow(out$epi[[nm]]))
+    }
     for (j in seq_along(dat$epi)) {
       out$epi[[names(dat$epi)[j]]][, s] <- data.frame(dat$epi[j])
     }
