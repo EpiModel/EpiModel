@@ -131,6 +131,10 @@
   [`remove_node_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md)
   now stop with an error when `posit_ids` holds `NA` or values below 1
   ([\#1143](https://github.com/EpiModel/EpiModel/issues/1143)).
+- `get_sims(sims = "mean")` now leaves out the simulations with a
+  missing or infinite value at the final step; it previously stopped
+  with an unclear error when any value was missing
+  ([\#1189](https://github.com/EpiModel/EpiModel/issues/1189)).
 - [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md) and
   [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
   now start with the right people infected and recovered when only one

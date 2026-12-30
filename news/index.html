@@ -100,6 +100,8 @@
 <li>
 <code><a href="../reference/get_attr.html">get_attr()</a></code>, <code><a href="../reference/get_attr.html">set_attr()</a></code>, and <code><a href="../reference/get_attr.html">remove_node_attr()</a></code> now stop with an error when <code>posit_ids</code> holds <code>NA</code> or values below 1 (<a href="https://github.com/EpiModel/EpiModel/issues/1143" class="external-link">#1143</a>).</li>
 <li>
+<code>get_sims(sims = "mean")</code> now leaves out the simulations with a missing or infinite value at the final step; it previously stopped with an unclear error when any value was missing (<a href="https://github.com/EpiModel/EpiModel/issues/1189" class="external-link">#1189</a>).</li>
+<li>
 <code><a href="../reference/icm.html">icm()</a></code> and <code><a href="../reference/netsim.html">netsim()</a></code> now start with the right people infected and recovered when only one person is eligible, such as in a group of one; they could previously pick someone else (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
 <li>
 <code><a href="../reference/netsim.html">netsim()</a></code> now gives arrivals the right value of a numeric nodal attribute that is the same for everyone; it previously stopped with an error or gave them a different value (<a href="https://github.com/EpiModel/EpiModel/issues/1165" class="external-link">#1165</a>).</li>
