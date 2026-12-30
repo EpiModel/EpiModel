@@ -240,6 +240,26 @@ test_that("crosscheck.net validates status.vector length and values", {
                "values other than")
 })
 
+test_that("crosscheck.net stops on missing values in status.vector and infTime.vector (#1184)", {
+  est <- build_small_est()
+  st <- rep(c("i", "s"), c(5, 15))
+  run <- function(type, ...) {
+    netsim(est, param.net(inf.prob = 0.3, rec.rate = 0.05), init.net(...), ctrl_small(type))
+  }
+
+  for (type in c("SI", "SIS", "SIR")) {
+    expect_error(run(type, status.vector = replace(st, 20, NA)),
+                 "status.vector contains missing values")
+  }
+  expect_error(run("SI", status.vector = rep(NA, 20)), "status.vector contains missing values")
+
+  # a time is needed for each infected node, and only for those
+  inf_time <- ifelse(st == "i", -2, NA)
+  expect_error(run("SI", status.vector = st, infTime.vector = replace(inf_time, 1, NA)),
+               "infTime.vector contains missing values for infected nodes")
+  expect_s3_class(run("SI", status.vector = st, infTime.vector = inf_time), "netsim")
+})
+
 test_that("crosscheck.net compares network status against i.num correctly", {
   skip_on_cran()
 
@@ -407,7 +427,6 @@ test_that("a status.vector that differs from the network status gives a warning 
                               init.net(status.vector = status), ctrl_small("SI"))
   }
   expect_warning(check(rev(st)), "Overriding init status.vector")
-  expect_warning(check(replace(st, 1, NA)), "Overriding init status.vector")
   expect_no_warning(check(st))
   expect_no_warning(check(factor(st, levels = c("s", "i", "r"))))
 })

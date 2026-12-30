@@ -12,6 +12,7 @@
 -   `netsim()` now stops with an error at the start when a control updater sets a module (such as `infection.FUN`) or `module.order`; it previously reported the change and ignored it (#1131).
 -   `netsim()` now skips a parameter or control updater that has no values, which could stop the run, and stops with an error when an updater sets a value to `NULL`, which was ignored (#1179).
 -   Fix `dedup_cumulative_edgelist()`, which invented spells across gaps, left overlaps, and closed ongoing spells, so `get_forward_reachable()` and `get_backward_reachable()` could report false paths on its output (#1106).
+-   `netsim()` now stops with an error when a built-in model has `NA` in `init.net(status.vector = )`, which could make the numbers susceptible and infected `NA` at every step, or in `infTime.vector` for an infected node (#1184).
 -   The `"current"` rule of `attr.rules` in `control.net()`, which is the default, no longer counts nodes that have already departed when `tergmLite = FALSE`, so results change for models with both arrivals and departures that use it (#1166).
 -   When `netsim()` and `icm()` draw the infection times of the people infected at the start from a geometric distribution, these times are now one step earlier, with step 1 as the latest rather than step 2; this changes `infDur` in the transmission matrix, and the results of models that use `by_infection_duration()` (#1178).
 -   `trim_netest()` no longer modifies the `netest` object passed to it when the model was fit with `nested.edapprox = FALSE` or `edapprox = FALSE` (#1107).

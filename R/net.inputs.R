@@ -1077,6 +1077,14 @@ crosscheck.net <- function(x, param, init, control) {
         if (length(init[["status.vector"]]) != network.size(nw)) {
           stop("Length of status.vector is unequal to size of initial network")
         }
+        if (anyNA(init[["status.vector"]])) {
+          stop("status.vector contains missing values")
+        }
+        idsInf <- which(init[["status.vector"]] %in% "i")
+        if (!is.null(init[["infTime.vector"]]) &&
+              anyNA(init[["infTime.vector"]][idsInf])) {
+          stop("infTime.vector contains missing values for infected nodes")
+        }
         svals <- sort(unique(init[["status.vector"]]))
         if (control[["type"]] == "SIR") {
           if (any(svals %in% c("s", "i", "r") == FALSE)) {
