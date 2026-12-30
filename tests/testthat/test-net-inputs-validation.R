@@ -372,3 +372,42 @@ test_that("netsim refuses random.params set outside param.net()", {
   expect_error(netsim(est, p2, init, control2),
                "random.params parameter has been removed")
 })
+
+test_that("the network status of a built-in model must be coded s, i, or r (#1176)", {
+  status_est <- function(status) {
+    nw <- set_vertex_attribute(network_initialize(n = 20), "status", status)
+    netest(nw, formation = ~edges, target.stats = 5, verbose = FALSE,
+           coef.diss = dissolution_coefs(~offset(edges), 10, 0))
+  }
+  param <- param.net(inf.prob = 0.3)
+  init <- init.net(i.num = 5)
+  st <- rep(c("i", "s"), c(5, 15))
+
+  msg <- "`status` attribute on the network must be"
+  expect_error(netsim(status_est(as.numeric(st == "i")), param, init, ctrl_small("SI")),
+               paste0(msg, ".*holds: 1, 0"))
+  # some nodes coded, some not
+  expect_error(netsim(status_est(replace(st, 20, "e")), param, init, ctrl_small("SI")),
+               paste0(msg, ".*holds: e"))
+  expect_error(netsim(status_est(replace(st, 20, NA)), param, init, ctrl_small("SI")),
+               paste0(msg, ".*holds: NA"))
+
+  # extension models have their own codes
+  control <- control.net(type = NULL, nsteps = 2, nsims = 1, verbose = FALSE)
+  expect_s3_class(netsim(status_est(replace(st, 20, "e")), param, init, control), "netsim")
+})
+
+test_that("a status.vector that differs from the network status gives a warning (#1176)", {
+  st <- rep(c("i", "s"), c(5, 15))
+  nw <- set_vertex_attribute(network_initialize(n = 20), "status", st)
+  est <- netest(nw, formation = ~edges, target.stats = 5, verbose = FALSE,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0))
+  check <- function(status) {
+    EpiModel:::crosscheck.net(est, param.net(inf.prob = 0.3),
+                              init.net(status.vector = status), ctrl_small("SI"))
+  }
+  expect_warning(check(rev(st)), "Overriding init status.vector")
+  expect_warning(check(replace(st, 1, NA)), "Overriding init status.vector")
+  expect_no_warning(check(st))
+  expect_no_warning(check(factor(st, levels = c("s", "i", "r"))))
+})

@@ -21,8 +21,9 @@ is only used for two-group models.}
 parameter is only used for two-group \code{SIR} models.}
 
 \item{status.vector}{A vector of length equal to the size of the input
-network, containing the status of each node. Setting status here
-overrides any inputs passed in the \code{.num} arguments.}
+network, containing the status of each node. Use this or \code{i.num}, not
+both. If the network passed to \code{\link[=netest]{netest()}} has a \code{status} attribute
+(\code{"s"}, \code{"i"}, or \code{"r"} in built-in models), that is used instead.}
 
 \item{infTime.vector}{A vector of length equal to the size of the input
 network, containing the (historical) time of infection for each of

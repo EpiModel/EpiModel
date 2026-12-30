@@ -121,6 +121,8 @@ initialize.net <- function(x, param, init, control, s) {
 
     # The prior stats fill the first steps, the new steps are recorded at `at`
     nsteps <- get_control(dat, "nsteps")
+    # A tracker that is not recorded again still needs one value per step
+    dat$epi <- lapply(dat$epi, padded_vector, size = nsteps)
     dat$stats <- list()
     if (get_control(dat, "save.nwstats")) {
       dat$stats$nwstats <- vector("list", dat$num.nw)

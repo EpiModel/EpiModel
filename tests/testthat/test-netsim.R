@@ -367,6 +367,76 @@ test_that("saveout.net preserves NULL list elements across sims", {
   }
 })
 
+test_that("an epi tracker recorded in only some simulations is NA in the others (#1177)", {
+  set.seed(1177)
+  est <- netest(network_initialize(n = 20), formation = ~edges, target.stats = 10,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0), verbose = FALSE)
+  # `x` is recorded from step 3 in the simulations of `sims`
+  sim_with <- function(sims, nsims = 4) {
+    s <- 0
+    record <- function(dat, at) {
+      if (at == 2) s <<- s + 1
+      if (at >= 3 && s %in% sims) dat <- set_epi(dat, "x", s * at)
+      set_epi(dat, "y", s)
+    }
+    control <- control.net(type = NULL, nsteps = 4, nsims = nsims, verbose = FALSE,
+                           infection.FUN = infection.net, record.FUN = record)
+    netsim(est, param.net(inf.prob = 0.3), init.net(i.num = 5), control)
+  }
+
+  # recorded in the first simulation, not the first, only the last, with a gap
+  for (sims in list(1, 2:3, 4, c(1, 3))) {
+    sim <- sim_with(sims)
+    expect_named(sim$epi$x, paste0("sim", 1:4))
+    expected <- vapply(1:4, function(s) {
+      if (s %in% sims) c(NA, NA, 3 * s, 4 * s) else rep(NA_real_, 4)
+    }, numeric(4))
+    expect_equal(unname(as.matrix(sim$epi$x)), expected, info = toString(sims))
+    expect_equal(unlist(sim$epi$y[4, ], use.names = FALSE), 1:4)
+  }
+
+  # the output works with the usual methods
+  df <- as.data.frame(sim)
+  expect_equal(df$x[df$time == 4], c(4, NA, 12, NA))
+  expect_equal(as.data.frame(sim, out = "mean")$x[4], 8)
+  expect_true(all(is.na(as.data.frame(get_sims(sim, 2))$x)))
+  expect_output(print(summary(sim, at = 4)), "x")
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_silent(plot(sim, y = "x"))
+})
+
+test_that("an epi tracker not recorded again after a restart keeps one row per step (#1177)", {
+  set.seed(1177)
+  est <- netest(network_initialize(n = 20), formation = ~edges, target.stats = 10,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0), verbose = FALSE)
+  param <- param.net(inf.prob = 0.3)
+  init <- init.net(i.num = 5)
+  # `x` is recorded at every step in the simulations of `sims`
+  run <- function(x, sims, nsteps, start = 1, nsims = 3) {
+    s <- 0
+    record <- function(dat, at) {
+      if (at == max(start, 2)) s <<- s + 1
+      if (s %in% sims) dat <- set_epi(dat, "x", at)
+      dat
+    }
+    control <- control.net(type = NULL, start = start, nsteps = nsteps, nsims = nsims,
+                           verbose = FALSE, save.run = TRUE,
+                           infection.FUN = infection.net, record.FUN = record)
+    netsim(x, param, init, control)
+  }
+
+  first <- run(est, 1, nsteps = 4, nsims = 1)
+  for (sims in list(1, 2:3, integer(0))) {
+    sim <- run(first, sims, nsteps = 7, start = 5)
+    expected <- vapply(1:3, function(s) {
+      c(NA, 2:4, if (s %in% sims) 5:7 else rep(NA, 3))
+    }, numeric(7))
+    expect_equal(unname(as.matrix(sim$epi$x)), expected, info = toString(sims))
+    expect_equal(as.data.frame(sim)$x, as.vector(expected))
+  }
+})
+
 test_that("name_saveout_elts unit", {
   skip_on_cran()
   simnames <- paste0("sim", 1:4)
