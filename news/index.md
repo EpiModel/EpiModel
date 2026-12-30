@@ -76,6 +76,15 @@
   departed when `tergmLite = FALSE`, so results change for models with
   both arrivals and departures that use it
   ([\#1166](https://github.com/EpiModel/EpiModel/issues/1166)).
+- When
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  and [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md)
+  draw the infection times of the people infected at the start from a
+  geometric distribution, these times are now one step earlier, with
+  step 1 as the latest rather than step 2; this changes `infDur` in the
+  transmission matrix, and the results of models that use
+  [`by_infection_duration()`](https://epimodel.github.io/EpiModel/reference/by_infection_duration.md)
+  ([\#1178](https://github.com/EpiModel/EpiModel/issues/1178)).
 - [`trim_netest()`](https://epimodel.github.io/EpiModel/reference/trim_netest.md)
   no longer modifies the `netest` object passed to it when the model was
   fit with `nested.edapprox = FALSE` or `edapprox = FALSE`

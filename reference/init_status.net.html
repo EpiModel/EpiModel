@@ -107,16 +107,14 @@ draws from a binomial distribution or as the exact number specified. In
 either case, the specific nodes infected are a random sample from the
 network. In contrast, a set of specific nodes may be infected by passing a
 vector containing the status of each node to <code><a href="netsim.html">netsim()</a></code>.</p>
-<p>For the initially infected nodes, this module sets the time of infection as
-\(t_1\), the starting time of network simulations. For models with vital
-dynamics, the infection time for those initially infected nodes is a random
-draw from an exponential distribution with the rate parameter defined by the
-<code>di.rate</code> argument. For models without vital dynamics, the infection
-time is a random draw from a uniform distribution of integers with a minimum
-of 1 and a maximum of the number of time steps in the model. In both cases,
-to set the infection times to be in the past, these times are multiplied by
--1, and 2 is added to allow for possible infection times up until step 2,
-when the disease simulation time loop starts.</p>
+<p>In built-in models, the initially infected nodes were infected at step 1 or
+earlier. Unless <code><a href="init.net.html">init.net()</a></code> holds an <code>infTime.vector</code>, their infection time
+is 1 minus a random number of steps since infection. This number is drawn
+from a geometric distribution with the probability of leaving infection per
+step, from recovery (<code>rec.rate</code>) and, with vital dynamics, departure
+(<code>di.rate</code>). If this probability is 0, the infection time is instead a uniform
+draw over as many steps as the simulation has, the last of them step 1. In
+models with <code>type = NULL</code>, the infection time is step 1.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
