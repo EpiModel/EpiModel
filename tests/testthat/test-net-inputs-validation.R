@@ -240,6 +240,26 @@ test_that("crosscheck.net validates status.vector length and values", {
                "values other than")
 })
 
+test_that("crosscheck.net stops on missing values in status.vector and infTime.vector (#1184)", {
+  est <- build_small_est()
+  st <- rep(c("i", "s"), c(5, 15))
+  run <- function(type, ...) {
+    netsim(est, param.net(inf.prob = 0.3, rec.rate = 0.05), init.net(...), ctrl_small(type))
+  }
+
+  for (type in c("SI", "SIS", "SIR")) {
+    expect_error(run(type, status.vector = replace(st, 20, NA)),
+                 "status.vector contains missing values")
+  }
+  expect_error(run("SI", status.vector = rep(NA, 20)), "status.vector contains missing values")
+
+  # a time is needed for each infected node, and only for those
+  inf_time <- ifelse(st == "i", -2, NA)
+  expect_error(run("SI", status.vector = st, infTime.vector = replace(inf_time, 1, NA)),
+               "infTime.vector contains missing values for infected nodes")
+  expect_s3_class(run("SI", status.vector = st, infTime.vector = inf_time), "netsim")
+})
+
 test_that("crosscheck.net compares network status against i.num correctly", {
   skip_on_cran()
 
@@ -306,6 +326,31 @@ test_that("crosscheck.net compares network status against i.num correctly", {
                               ctrl_small("SI")),
     msg
   )
+  # the same total, split differently between the groups (#1185)
+  expect_warning(
+    EpiModel:::crosscheck.net(est2g,
+                              param.net(inf.prob = 0.3, inf.prob.g2 = 0.2),
+                              init.net(i.num = 2, i.num.g2 = 3),
+                              ctrl_small("SI")),
+    msg
+  )
+})
+
+test_that("crosscheck.net compares network status against r.num (#1185)", {
+  st <- rep(c("i", "r", "s"), c(5, 4, 11))
+  nw <- set_vertex_attribute(network_initialize(n = 20), "status", st)
+  est <- netest(nw, formation = ~edges, target.stats = 5, verbose = FALSE,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0))
+  check <- function(type, r.num, ...) {
+    EpiModel:::crosscheck.net(est, param.net(inf.prob = 0.3, rec.rate = 0.05),
+                              init.net(i.num = 5, r.num = r.num, ...), ctrl_small(type))
+  }
+  expect_warning(check("SIR", 0), "Overriding init recovered settings")
+  expect_no_warning(check("SIR", 4))
+  expect_warning(check("SIR", NA), "Overriding init recovered settings")
+  # numbers that the model does not use are not compared
+  expect_no_warning(check("SIS", 0))
+  expect_no_warning(check("SIR", 4, i.num.g2 = 5, r.num.g2 = 5))
 })
 
 test_that("crosscheck.net requires i.num.g2 in two-group models", {
@@ -407,7 +452,6 @@ test_that("a status.vector that differs from the network status gives a warning 
                               init.net(status.vector = status), ctrl_small("SI"))
   }
   expect_warning(check(rev(st)), "Overriding init status.vector")
-  expect_warning(check(replace(st, 1, NA)), "Overriding init status.vector")
   expect_no_warning(check(st))
   expect_no_warning(check(factor(st, levels = c("s", "i", "r"))))
 })
