@@ -41,9 +41,10 @@ holds an `infTime.vector`, their infection time is 1 minus a random
 number of steps since infection. This number is drawn from a geometric
 distribution with the probability of leaving infection per step, from
 recovery (`rec.rate`) and, with vital dynamics, departure (`di.rate`).
-If this probability is 0, the infection time is instead a uniform draw
-over as many steps as the simulation has, the last of them step 1. In
-models with `type = NULL`, the infection time is step 1.
+In two-group models, nodes in group 2 use `rec.rate.g2` and
+`di.rate.g2`. If this probability is 0, the infection time is instead a
+uniform draw over as many steps as the simulation has, the last of them
+step 1. In models with `type = NULL`, the infection time is step 1.
 
 ## See also
 

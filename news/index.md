@@ -90,6 +90,14 @@
   transmission matrix, and the results of models that use
   [`by_infection_duration()`](https://epimodel.github.io/EpiModel/reference/by_infection_duration.md)
   ([\#1178](https://github.com/EpiModel/EpiModel/issues/1178)).
+- In two-group models,
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now draws the infection times of the people infected at the start from
+  the recovery and departure rates of their own group rather than those
+  of group 1; when the rates differ, this changes the results for a
+  given seed, and the epidemic itself with
+  [`by_infection_duration()`](https://epimodel.github.io/EpiModel/reference/by_infection_duration.md)
+  ([\#1186](https://github.com/EpiModel/EpiModel/issues/1186)).
 - [`trim_netest()`](https://epimodel.github.io/EpiModel/reference/trim_netest.md)
   no longer modifies the `netest` object passed to it when the model was
   fit with `nested.edapprox = FALSE` or `edapprox = FALSE`
