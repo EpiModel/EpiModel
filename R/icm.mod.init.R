@@ -117,8 +117,13 @@ init_status.icm <- function(dat) {
         infTime[infG1] <- ssample(1:(-round(1 / dat$param$rec.rate) + 2),
                                   length(infG1), replace = TRUE)
         infG2 <- which(status == "i" & group == 2)
-        infTime[infG2] <- ssample(1:(-round(1 / dat$param$rec.rate.g2) + 2),
-                                  length(infG2), replace = TRUE)
+        # if no recovery in group 2, a uniform draw over the sim time steps
+        stepsG2 <- if (dat$param$rec.rate.g2 == 0) {
+          dat$control$nsteps
+        } else {
+          round(1 / dat$param$rec.rate.g2)
+        }
+        infTime[infG2] <- ssample(1:(-stepsG2 + 2), length(infG2), replace = TRUE)
       }
     }
   }

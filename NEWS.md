@@ -12,10 +12,13 @@
 -   `netsim()` now stops with an error at the start when a control updater sets a module (such as `infection.FUN`) or `module.order`; it previously reported the change and ignored it (#1131).
 -   `netsim()` now skips a parameter or control updater that has no values, which could stop the run, and stops with an error when an updater sets a value to `NULL`, which was ignored (#1179).
 -   Fix `dedup_cumulative_edgelist()`, which invented spells across gaps, left overlaps, and closed ongoing spells, so `get_forward_reachable()` and `get_backward_reachable()` could report false paths on its output (#1106).
+-   `netsim()` now stops with an error when a built-in model has `NA` in `init.net(status.vector = )`, which could make the numbers susceptible and infected `NA` at every step, or in `infTime.vector` for an infected node (#1184).
 -   The `"current"` rule of `attr.rules` in `control.net()`, which is the default, no longer counts nodes that have already departed when `tergmLite = FALSE`, so results change for models with both arrivals and departures that use it (#1166).
 -   When `netsim()` and `icm()` draw the infection times of the people infected at the start from a geometric distribution, these times are now one step earlier, with step 1 as the latest rather than step 2; this changes `infDur` in the transmission matrix, and the results of models that use `by_infection_duration()` (#1178).
+-   In two-group models, `netsim()` now draws the infection times of the people infected at the start from the recovery and departure rates of their own group rather than those of group 1; when the rates differ, this changes the results for a given seed, and the epidemic itself with `by_infection_duration()` (#1186).
 -   `trim_netest()` no longer modifies the `netest` object passed to it when the model was fit with `nested.edapprox = FALSE` or `edapprox = FALSE` (#1107).
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
+-   When a `status` attribute on the network infects other nodes than `init.net(status.vector = )`, `netsim()` now ignores the `infTime.vector` too, and it warns when `r.num`, or the split of `i.num` and `i.num.g2` between groups, differs from the network (#1185).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
 -   `get_attr()`, `set_attr()`, and `remove_node_attr()` now stop with an error when `posit_ids` holds `NA` or values below 1 (#1143).
 -   `icm()` and `netsim()` now start with the right people infected and recovered when only one person is eligible, such as in a group of one; they could previously pick someone else (#1165).
@@ -28,6 +31,7 @@
 -   Two-group `icm()` models no longer stop with an error when an initial number they do not use, such as `r.num` in an SI model, is `NULL` (#1165).
 -   `dcm()` no longer stops with an error for a new model with an empty `param.dcm()` (#1165).
 -   Two-group ICMs with unequal group sizes now balance acts on the size of the group named in `balance`, as documented and as `dcm()` does; they previously used the mean of the two group sizes for either setting (#1152).
+-   `icm()` now runs with `nsteps = 1`, and with `rec.rate.g2 = 0` in two-group models, and `dcm()` with `nsteps = 1` stops with a clearer error (#1187).
 -   `dcm()` with a vector in `init.dcm()` now returns the same results as one run per value; it previously added the derivatives to the wrong compartments in most models (#1160).
 -   Built-in `dcm()` models no longer give wrong results when the arguments to `init.dcm()` are out of order, and `init.dcm()` no longer drops unnamed arguments (#1162).
 -   `icm()` now counts initial numbers stored as integers, such as those from `nrow()`, in the population size (#1163).
