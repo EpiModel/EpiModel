@@ -156,6 +156,10 @@ denom <- function(x, y, popfrac) {
   if (popfrac) {
     for (i in seq_along(y)) {
       dname <- paste(strsplit(y[i], "[.]")[[1]][-1], collapse = ".")
+      if (inherits(x$control$new.mod, "dcm_transitions") &&
+            y[i] %in% attr(x$control$new.mod, "compartments")) {
+        dname <- if (grepl("\\.g2$", y[i])) "num.g2" else "num"
+      }
       x$epi[[y[i]]] <- x$epi[[y[i]]] / x$epi[[dname]]
     }
   }

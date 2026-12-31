@@ -176,10 +176,10 @@ param.dcm <- function(inf.prob, inter.eff, inter.start, act.rate, rec.rate,
 #' conditions for both base model types and original models.
 #'
 #' Original models may use the parameter names listed as arguments here, a new
-#' set of names, or a combination of both. With new models, initial conditions
-#' must be input in the same order that the solved derivatives from the model
-#' are output. With base models, named initial conditions may be input in any
-#' order.
+#' set of names, or a combination of both. With new models written by hand,
+#' initial conditions must be input in the same order that the solved derivatives
+#' from the model are output. With base models and models built with
+#' [dcm_transitions()], named initial conditions may be input in any order.
 #'
 #' @section Sensitivity Analyses:
 #' Like [param.dcm()], initial conditions may be specified as vectors of length
@@ -304,6 +304,8 @@ init.dcm <- function(s.num, i.num, r.num, s.num.g2, i.num.g2, r.num.g2,
 #'
 #' These new models may be input and solved with [dcm()] using the
 #' `new.mod` argument, which requires as input a model function.
+#' [dcm_transitions()] writes the model function from a list of the flows between
+#' compartments, for models that do not need to be written by hand.
 #'
 #' @section Custom Solvers:
 #' By default, [dcm()] solves the model with one call to [`deSolve::ode`]
@@ -354,7 +356,12 @@ control.dcm <- function(type, nsteps, dt = 1, odemethod = "lsoda",
     }
   }
   if (!is.null(p$new.mod)) {
-    p$new.mod.name <- as.list(match.call())$new.mod
+    new.mod.name <- as.list(match.call())$new.mod
+    if (!is.symbol(new.mod.name)) {
+      # A model written in the call itself, of which print shows the first line
+      new.mod.name <- deparse(new.mod.name)[1]
+    }
+    p$new.mod.name <- new.mod.name
   }
 
   ## Defaults and checks

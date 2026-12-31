@@ -34,11 +34,12 @@
 #'
 #' @details
 #' This function plots epidemiological outcomes from a deterministic
-#' compartmental model solved with [dcm()]. Depending on the number of
-#' model runs (sensitivity analyses) and number of groups, the default plot is
-#' the fractional proportion of each compartment in the model over time. The
+#' compartmental model solved with [dcm()]. The default plot
+#' is the size of each compartment over time, or of the infected compartments
+#' when the model has several runs (sensitivity analyses). The
 #' specific compartments or flows to plot may be set using the `y`
 #' parameter, and in multiple run models the specific run may also be specified.
+#' New models written by hand have no default, so `y` is required.
 #'
 #' @section The `popfrac` Argument:
 #' Compartment prevalence is the size of a compartment over some denominator.
@@ -84,7 +85,7 @@
 #' control <- control.dcm(type = "SIR", nsteps = 100, dt = 0.25)
 #' mod <- dcm(param, init, control)
 #'
-#' # Plot disease prevalence by default
+#' # Plot the number infected by default
 #' plot(mod)
 #'
 #' # Plot prevalence of susceptibles
@@ -107,6 +108,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
 
   ## Set missing flags
   noy <- is.null(y)
+  default.y <- noy
   norun <- is.null(run)
   nocol <- is.null(col)
   nolwd <- is.null(lwd)
@@ -120,7 +122,16 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
   }
 
   if (!is.null(x$control$new.mod) && noy == TRUE) {
-    stop("Specify y when simulating a new model type in dcm")
+    if (inherits(x$control$new.mod, "dcm_transitions")) {
+      y <- attr(x$control$new.mod, "compartments")
+    }
+    if (nruns > 1) {
+      y <- intersect(y, "i.num")
+    }
+    if (length(y) == 0) {
+      stop("Specify y when simulating a new model type in dcm")
+    }
+    noy <- FALSE
   }
 
   groups <- x$param$groups
@@ -182,7 +193,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
   }
   if (nolty == TRUE) {
     lty <- rep(1, lcomp * nruns)
-    if (groups == 2 && noy == TRUE) {
+    if (noy == TRUE && groups == 2) {
       lty <- rep(1:2, each = lcomp / 2)
     }
   }
@@ -260,7 +271,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
           fixpal[2] <- pal[1]
           pal <- fixpal
         }
-        if (groups == 2 && noy == TRUE) {
+        if (noy == TRUE && groups == 2) {
           pal <- adjustcolor(brewer.pal(3, col), alpha)
           fixpal <- pal
           fixpal[1] <- pal[2]
@@ -274,7 +285,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
       }
       if (use.brewer == FALSE) {
         pal <- adjustcolor(rep(col, lcomp), alpha)
-        if (groups == 2 && noy == TRUE) {
+        if (noy == TRUE && groups == 2) {
           pal <- adjustcolor(rep(col, times = 2), alpha)
         }
       }
@@ -354,7 +365,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
     if (lcomp > 1) {
       legend <- "full"
     }
-    if (noy == FALSE) {
+    if (default.y == FALSE) {
       legend <- "n"
     }
   } else {

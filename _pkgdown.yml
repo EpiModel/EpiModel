@@ -106,6 +106,8 @@ reference:
       - control.dcm
       - control.icm
       - control.net
+      - dcm_transitions
+      - transition
 
   - title: "Epidemic Simulation"
     desc: >
