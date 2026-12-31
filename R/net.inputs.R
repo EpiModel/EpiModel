@@ -44,7 +44,8 @@
 #'        models, it is the rate for group 1 infected persons only.
 #' @param dr.rate Departure or exit rate for recovered persons. For two-group
 #'        models, it is the rate for group 1 recovered persons only. This
-#'        parameter is only used for `SIR` models.
+#'        parameter is only used for `SIR` models and for models built with
+#'        [net_transitions()] that have an `"r"` state.
 #' @param inf.prob.g2 Probability of transmission given a transmissible act
 #'        between a susceptible group 2 person and an infected group 1 person.
 #'        It is the probability of transmission to group 2 members. As for
@@ -65,7 +66,7 @@
 #' @param ds.rate.g2 Departure or exit rate for group 2 susceptible persons.
 #' @param di.rate.g2 Departure or exit rate for group 2 infected persons.
 #' @param dr.rate.g2 Departure or exit rate for group 2 recovered persons. This
-#'        parameter is only used for `SIR` model types.
+#'        parameter is only used for two-group models that use `dr.rate`.
 #'
 #' @param ... Additional arguments passed to model.
 #'
@@ -359,11 +360,12 @@ update_params <- function(param, new.param.list) {
 #'        is the number of initial group 1 infected persons.
 #' @param r.num Number of initial recovered persons. For two-group models, this
 #'        is the number of initial group 1 recovered persons. This parameter is
-#'        only used for the `SIR` model type.
+#'        only used for the `SIR` model type and for models built with
+#'        [net_transitions()] that have an `"r"` state.
 #' @param i.num.g2 Number of initial infected persons in group 2. This parameter
 #'        is only used for two-group models.
 #' @param r.num.g2 Number of initial recovered persons in group 2. This
-#'        parameter is only used for two-group `SIR` models.
+#'        parameter is only used for two-group models that use `r.num`.
 #' @param status.vector A vector of length equal to the size of the input
 #'        network, containing the status of each node. Use this or `i.num`, not
 #'        both. If the network passed to [netest()] has a `status` attribute
@@ -374,7 +376,7 @@ update_params <- function(param, new.param.list) {
 #'        `status.vector` is used, and must contain `NA` values for
 #'        any nodes whose status is not `"i"`. If the network has a `status`
 #'        attribute, these times are used only when `status.vector` has the same
-#'        infected nodes.
+#'        infected nodes. Models with `type = NULL` do not use these times.
 #' @param ... Additional initial conditions passed to model.
 #'
 #' @details
@@ -640,6 +642,10 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #'        network states for calls to `simulate` and/or `summary`. This can be
 #'        useful if nodal attributes appearing in one network model depend on
 #'        nodal degrees in a different network.
+#' @param infected.status The disease status that [`infection.net`] and [`infection.2g.net`] give
+#'        to people when they are infected. The default of `"i"` makes them infectious from the next
+#'        time step. Models with a latent period use another status, such as `"e"`, and a module that
+#'        moves people on from there, which [net_transitions()] can build.
 #' @param ... Additional control settings passed to model.
 #'
 #' @details
@@ -720,6 +726,8 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #' via the `...` argument. Consult the
 #' [Extending EpiModel](https://epimodel.github.io/sismid/9_extending/mod9-Intro.html)
 #' section of the Network Modeling for Epidemics course materials.
+#' [net_transitions()] builds a module for the progression between disease states from a list of the
+#' transitions and their probabilities.
 #' One may remove existing modules, such as `arrivals.FUN`, from the workflow by setting
 #' the parameter value for that argument to `NULL`.
 #'
@@ -785,7 +793,8 @@ control.net <- function(type,
                         set.control.tergm = control.simulate.formula.tergm(MCMC.maxchanges = .Machine$integer.max),
                         save.diss.stats = TRUE,
                         dat.updates = NULL,
-                        ...) {
+                        ...,
+                        infected.status = "i") {
 
   # Get arguments
   p <- list()
@@ -922,6 +931,8 @@ control.net <- function(type,
     stop("Control parameter 'type' must be null if any user specified modules
          are present")
   }
+
+  check_infected_status(p)
 
   if (is.null(p[["nsteps"]])) {
     stop("Specify nsteps")

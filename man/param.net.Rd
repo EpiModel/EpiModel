@@ -72,7 +72,8 @@ models, it is the rate for group 1 infected persons only.}
 
 \item{dr.rate}{Departure or exit rate for recovered persons. For two-group
 models, it is the rate for group 1 recovered persons only. This
-parameter is only used for \code{SIR} models.}
+parameter is only used for \code{SIR} models and for models built with
+\code{\link[=net_transitions]{net_transitions()}} that have an \code{"r"} state.}
 
 \item{inf.prob.g2}{Probability of transmission given a transmissible act
 between a susceptible group 2 person and an infected group 1 person.
@@ -99,7 +100,7 @@ allocated between the two groups.}
 \item{di.rate.g2}{Departure or exit rate for group 2 infected persons.}
 
 \item{dr.rate.g2}{Departure or exit rate for group 2 recovered persons. This
-parameter is only used for \code{SIR} model types.}
+parameter is only used for two-group models that use \code{dr.rate}.}
 
 \item{...}{Additional arguments passed to model.}
 }

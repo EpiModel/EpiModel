@@ -1,0 +1,141 @@
+---
+title: "Models With Custom Disease States"
+author: "EpiModel v`r packageVersion('EpiModel')`"
+date: "`r Sys.Date()`"
+vignette: >
+  %\VignetteIndexEntry{Models With Custom Disease States}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+suppressPackageStartupMessages(library(EpiModel))
+```
+
+The built-in models of EpiModel cover SI, SIR, and SIS diseases. Many applied models need other states, such as a latent period between infection and infectiousness. This vignette builds an SEIR model by listing the moves between its states, first as a deterministic compartmental model (DCM) and then as a network model.
+
+Each move is a `transition()`, which holds the state that people leave, the state that they enter, and a formula for how fast they move.
+
+## Deterministic Models
+
+`dcm_transitions()` takes one transition per flow, with a `rate` per person per unit of time. Formulas may use the compartments, the parameters, the time `t`, and `num`, the size of the population.
+
+```{r}
+seir <- dcm_transitions(
+  se.flow = transition("s.num", "e.num", rate = ~ inf.prob * act.rate * i.num / num),
+  ei.flow = transition("e.num", "i.num", rate = ~ 1 / exp.dur),
+  ir.flow = transition("i.num", "r.num", rate = ~ 1 / inf.dur)
+)
+seir
+```
+
+The result is a model function for the `new.mod` argument of `control.dcm()`. The initial conditions are the sizes of the compartments, in any order.
+
+```{r}
+param <- param.dcm(inf.prob = 0.05, act.rate = 10, exp.dur = c(2, 5, 10), inf.dur = 7)
+init <- init.dcm(s.num = 9990, e.num = 0, i.num = 10, r.num = 0)
+control <- control.dcm(nsteps = 200, new.mod = seir)
+mod <- dcm(param, init, control)
+plot(mod, y = "i.num", main = "Number Infectious by Latent Period",
+     legend = "full", leg.name = "Run")
+```
+
+Everything else works as it does for the built-in models, including one run per value of a parameter, as here. `print(seir, code = TRUE)` shows the function that `dcm_transitions()` wrote, which is a starting point for models that go further than a list of flows.
+
+### People Who Enter and Leave
+
+A transition from `NULL` brings people into the population, and its rate is the total number per unit of time. A transition to `NULL` removes them. Quantities that several formulas share go in `derived`, and are saved with the output.
+
+```{r}
+seir_open <- dcm_transitions(
+  se.flow = transition("s.num", "e.num", rate = ~ lambda),
+  ei.flow = transition("e.num", "i.num", rate = ~ 1 / exp.dur),
+  ir.flow = transition("i.num", "r.num", rate = ~ 1 / inf.dur),
+  a.flow = transition(NULL, "s.num", rate = ~ mu * num),
+  ds.flow = transition("s.num", NULL, rate = ~ mu),
+  de.flow = transition("e.num", NULL, rate = ~ mu),
+  di.flow = transition("i.num", NULL, rate = ~ mu),
+  dr.flow = transition("r.num", NULL, rate = ~ mu),
+  derived = list(
+    beta = ~ inf.prob * act.rate * (1 + amp * cos(2 * pi * t / 365)),
+    lambda = ~ beta * i.num / num
+  )
+)
+```
+
+## Network Models
+
+In a network model, infection depends on who has contact with whom, so it stays in the infection module. `net_transitions()` builds the module for the moves that follow, with a probability per time step, `prob`, in place of a rate. The states are values of the `status` attribute, where `"s"` is susceptible and `"i"` is infectious.
+
+```{r}
+progress <- net_transitions(
+  ei.flow = transition("e", "i", prob = ~ ei.rate),
+  ir.flow = transition("i", "r", prob = ~ ir.rate)
+)
+```
+
+The network model is estimated as usual.
+
+```{r, message = FALSE, results = "hide"}
+set.seed(1)
+nw <- network_initialize(n = 300)
+est <- netest(nw, formation = ~edges, target.stats = 150,
+              coef.diss = dissolution_coefs(~offset(edges), 20), verbose = FALSE)
+```
+
+In `control.net()`, `infected.status = "e"` tells the built-in infection module to make people exposed when they are infected, rather than infectious.
+
+```{r}
+param <- param.net(inf.prob = 0.4, act.rate = 2, ei.rate = 1 / 5, ir.rate = 1 / 20)
+init <- init.net(e.num = 5, i.num = 5)
+control <- control.net(type = NULL, nsteps = 100, nsims = 3,
+                       infection.FUN = infection.net, infected.status = "e",
+                       recovery.FUN = progress, verbose = FALSE)
+sim <- netsim(est, param, init, control)
+plot(sim)
+```
+
+The number in each state is saved at the end of each time step, along with the number who made each transition.
+
+```{r}
+tail(as.data.frame(sim, out = "mean"), 3)
+```
+
+The module moves nobody twice in one time step, or in the step in which they were infected. With one way out of a state and a constant probability, a person therefore spends `1 / prob` time steps there on average. The built-in recovery module differs, because someone may recover in the step in which they were infected (see `?recovery.net`).
+
+### Probabilities That Differ Between People
+
+Formulas may use nodal attributes, which hold one value per person, and the time step `at`. Several transitions may leave the same state, in which case each person makes at most one of them. A model has one module of this kind, with all of its transitions.
+
+```{r}
+progress_hosp <- net_transitions(
+  ei.flow = transition("e", "i", prob = ~ ei.rate),
+  ir.flow = transition("i", "r", prob = ~ ifelse(risk == 1, ir.rate.high, ir.rate)),
+  ih.flow = transition("i", "h", prob = ~ hosp.rate),
+  hr.flow = transition("h", "r", prob = ~ hr.rate)
+)
+```
+
+A `by_infection_duration()` parameter makes a probability depend on the time since infection. With `ei.rate = by_infection_duration(c(0, 0, 1))`, everyone becomes infectious three time steps after they are infected.
+
+### Births and Deaths
+
+The built-in arrivals and departures modules work with any set of states. This adds births and deaths to the SEIR model above. In an applied model, the `d.rate` argument of `dissolution_coefs()` should also be set, because deaths end partnerships. Departures need one rate per state, named as in the built-in models. Models with two groups use `infection.2g.net`, `departures.2g.net`, and `arrivals.2g.net`.
+
+```{r}
+param <- param.net(inf.prob = 0.4, act.rate = 2, ei.rate = 1 / 5, ir.rate = 1 / 20,
+                   a.rate = 0.001, ds.rate = 0.001, de.rate = 0.001,
+                   di.rate = 0.002, dr.rate = 0.001)
+control <- control.net(type = NULL, nsteps = 100, nsims = 3,
+                       resimulate.network = TRUE,
+                       infection.FUN = infection.net, infected.status = "e",
+                       recovery.FUN = progress,
+                       departures.FUN = departures.net,
+                       arrivals.FUN = arrivals.net, verbose = FALSE)
+sim <- netsim(est, param, init, control)
+```
+
+## When to Write a Module
+
+A list of transitions covers progression that depends on the current state, the parameters, and the attributes of each person. A model needs its own module when a move also changes something else, such as a second attribute, when a rate depends on the time since a person entered their current state, or when infection works differently from the built-in modules. The [EpiModel Gallery](https://epimodel.github.io/EpiModel-Gallery/) has examples of these.

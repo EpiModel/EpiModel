@@ -20,7 +20,9 @@
 #'     rates and act rates.
 #'  6. Randomly transmit on the discordant edgelist.
 #'  7. Conduct bookkeeping for new infections to update status on the nodes
-#'     and calculate disease incidence.
+#'     and calculate disease incidence. The new status is the `infected.status`
+#'     of [control.net()], `"i"` by default. The incidence is saved as `si.flow`,
+#'     or as `se.flow` when the new status is `"e"`.
 #'
 #' @inherit recovery.net return
 #'
@@ -36,6 +38,7 @@ infection.net <- function(dat, at) {
   active <- get_attr(dat, "active")
   status <- get_attr(dat, "status")
   infTime <- get_attr(dat, "infTime")
+  infected.status <- get_infected_status(dat)
 
   inf.prob <- get_param(dat, "inf.prob")
   act.rate <- get_param(dat, "act.rate")
@@ -95,7 +98,7 @@ infection.net <- function(dat, at) {
       # Set new infections vector
       idsNewInf <- unique(del$sus)
       status <- get_attr(dat, "status")
-      status[idsNewInf] <- "i"
+      status[idsNewInf] <- infected.status
       dat <- set_attr(dat, "status", status)
       infTime[idsNewInf] <- at
       dat <- set_attr(dat, "infTime", infTime)
@@ -114,7 +117,7 @@ infection.net <- function(dat, at) {
   }
 
   ## Save incidence vector
-  dat <- set_epi(dat, "si.flow", nInf)
+  dat <- set_epi(dat, paste0("s", infected.status, ".flow"), nInf)
 
   return(dat)
 }
@@ -140,8 +143,9 @@ infection.net <- function(dat, at) {
 #'     rates and act rates.
 #'  6. Randomly transmit on the discordant edgelist.
 #'  7. Conduct bookkeeping for new infections to update status on the nodes
-#'     and calculate disease incidence.
-#'
+#'     and calculate disease incidence. The new status is the `infected.status`
+#'     of [control.net()], `"i"` by default. The incidence is saved as `si.flow`,
+#'     or as `se.flow` when the new status is `"e"`.
 #'
 #' @inherit recovery.net return
 #'
@@ -159,6 +163,7 @@ infection.2g.net <- function(dat, at) {
   infTime <- get_attr(dat, "infTime")
   status <- get_attr(dat, "status")
   group <- get_attr(dat, "group")
+  infected.status <- get_infected_status(dat)
 
   inf.prob <- get_param(dat, "inf.prob")
   inf.prob.g2 <- get_param(dat, "inf.prob.g2")
@@ -229,7 +234,7 @@ infection.2g.net <- function(dat, at) {
 
       # Set new infections vector
       idsNewInf <- unique(del$sus)
-      status[idsNewInf] <- "i"
+      status[idsNewInf] <- infected.status
       dat <- set_attr(dat, "status", status)
       infTime[idsNewInf] <- at
       dat <- set_attr(dat, "infTime", infTime)
@@ -249,8 +254,8 @@ infection.2g.net <- function(dat, at) {
   }
 
   ## Save incidence vector
-  dat <- set_epi(dat, "si.flow", nInf)
-  dat <- set_epi(dat, "si.flow.g2", nInfG2)
+  dat <- set_epi(dat, paste0("s", infected.status, ".flow"), nInf)
+  dat <- set_epi(dat, paste0("s", infected.status, ".flow.g2"), nInfG2)
 
   return(dat)
 }

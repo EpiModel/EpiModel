@@ -52,7 +52,9 @@ module with a custom one that requires \code{infTime < at}, as in the
 arrival and departure modules of a model with vital dynamics, must then be
 given as well. The built-in modules no longer track recovered nodes with
 \code{type = NULL}, so a custom SIR model must also record \code{r.num} and, with
-vital dynamics, simulate the departures of recovered nodes.
+vital dynamics, simulate the departures of recovered nodes. A module built
+with \code{\link[=net_transitions]{net_transitions()}} applies the same rule without custom code, and the
+built-in modules then track every state in it.
 }
 
 \examples{

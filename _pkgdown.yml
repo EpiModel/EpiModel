@@ -82,6 +82,7 @@ articles:
   - title: "Model Configuration"
     contents:
       - model-parameters
+      - custom-disease-states
       - network-objects
       - attributes-and-summary-statistics
       - scenarios-and-restart-pools
@@ -107,6 +108,7 @@ reference:
       - control.icm
       - control.net
       - dcm_transitions
+      - net_transitions
       - transition
 
   - title: "Epidemic Simulation"

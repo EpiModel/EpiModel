@@ -4,7 +4,7 @@
 \alias{transition}
 \title{Declare a Transition Between Two States}
 \usage{
-transition(from, to, rate)
+transition(from, to, rate = NULL, prob = NULL)
 }
 \arguments{
 \item{from}{Name of the state that people leave, or \code{NULL} for people who
@@ -17,6 +17,12 @@ the population, such as deaths.}
 transition per person in \code{from} per unit of time, such as
 \code{~ 1 / inf.dur}. With \code{from = NULL}, the total number who enter per
 unit of time.}
+
+\item{prob}{For \code{\link[=net_transitions]{net_transitions()}}, a one-sided formula with the probability
+that a person in \code{from} makes the transition in one time step, such as
+\code{~ rec.rate}. To start from a rate, use \code{~ 1 - exp(-rate)} if this is
+the only transition out of \code{from}. For rates \code{a} and \code{b} of two
+transitions, use \code{~ a / (a + b) * (1 - exp(-(a + b)))} for the first.}
 }
 \value{
 An object of class \code{transition}.
@@ -25,7 +31,8 @@ An object of class \code{transition}.
 Describes one flow of an epidemic model: the state that people
 leave, the state that they enter, and how fast they move. Give
 one \code{transition()} per flow to \code{\link[=dcm_transitions]{dcm_transitions()}} to build a
-deterministic compartmental model.
+deterministic compartmental model, or to \code{\link[=net_transitions]{net_transitions()}} to
+build a module for a network model.
 }
 \examples{
 # Recovery at a constant rate
@@ -34,8 +41,12 @@ transition("i.num", "r.num", rate = ~ rec.rate)
 # Births in proportion to the population size
 transition(NULL, "s.num", rate = ~ a.rate * num)
 
+# Recovery in a network model, more likely with treatment
+transition("i", "r", prob = ~ ifelse(treated == 1, tx.rate, rec.rate))
+
 }
 \seealso{
-\code{\link[=dcm_transitions]{dcm_transitions()}} for the variables that a formula may use.
+\code{\link[=dcm_transitions]{dcm_transitions()}} and \code{\link[=net_transitions]{net_transitions()}} for the variables that a
+formula may use.
 }
 \keyword{parameterization}

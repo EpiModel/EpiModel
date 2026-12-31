@@ -24,7 +24,8 @@ specified time step, output to a list of vectors.
 This network utility is used during the \code{\link[=netsim]{netsim()}} simulation
 process to efficiently query the current size of each state or compartment
 in the model at any given timestep. For a two-group network, the current
-state size for each group and overall is provided.
+state size for each group is provided. The states are those of the model
+\code{type}, or those declared with \code{\link[=net_transitions]{net_transitions()}}.
 }
 \keyword{internal}
 \keyword{netUtils}

@@ -34,7 +34,9 @@ edgelist given step 1.
 rates and act rates.
 \item Randomly transmit on the discordant edgelist.
 \item Conduct bookkeeping for new infections to update status on the nodes
-and calculate disease incidence.
+and calculate disease incidence. The new status is the \code{infected.status}
+of \code{\link[=control.net]{control.net()}}, \code{"i"} by default. The incidence is saved as \code{si.flow},
+or as \code{se.flow} when the new status is \code{"e"}.
 }
 }
 \seealso{

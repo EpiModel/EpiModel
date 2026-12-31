@@ -86,7 +86,7 @@
 #'
 dcm_transitions <- function(..., derived = list()) {
   transitions <- list(...)
-  check_transition_list(transitions, "dcm_transitions")
+  check_transition_list(transitions, "dcm_transitions", "rate")
 
   if (!is.list(derived) || (length(derived) > 0 && (is.null(names(derived)) || any(names(derived) == "")))) {
     stop("`derived` must be a named list of formulas", call. = FALSE)
@@ -103,12 +103,12 @@ dcm_transitions <- function(..., derived = list()) {
   derived <- c(dcm_default_num(compartments, names(derived)), derived)
   check_dcm_names(flows, compartments, names(derived))
 
-  rates <- lapply(transitions, `[[`, "rate")
+  rates <- lapply(transitions, `[[`, "value")
   fun_env <- formula_env(c(rates, derived))
   # Keep the functions that the formulas call, and not the place where the
   # formulas were written, which could hold large objects
   for (name in flows) {
-    environment(transitions[[name]]$rate) <- fun_env
+    environment(transitions[[name]]$value) <- fun_env
   }
   for (name in names(derived)) {
     environment(derived[[name]]) <- fun_env
@@ -179,7 +179,7 @@ dcm_transitions_body <- function(transitions, compartments, derived) {
   derived_calls <- Map(function(name, x) assign_call(name, x[[2]]),
                        names(derived), derived)
   flow_calls <- Map(function(name, x) {
-    rate <- x$rate[[2]]
+    rate <- x$value[[2]]
     if (!is.null(x$from)) {
       rate <- call("*", rate, as.name(x$from))
     }
@@ -255,7 +255,7 @@ init_dcm_transitions <- function(model, param, init) {
     known <- c(known, name)
   }
   for (name in flows) {
-    check_used(name, transitions[[name]]$rate)
+    check_used(name, transitions[[name]]$value)
   }
 
   zero_flows <- stats::setNames(as.list(rep(0, length(flows))), flows)
@@ -299,7 +299,7 @@ check_dcm_rates <- function(model, t, t0, parms, negative.ok = FALSE) {
   }
   transitions <- attr(model, "transitions")
   for (name in names(transitions)) {
-    value <- eval(transitions[[name]]$rate[[2]], env)
+    value <- eval(transitions[[name]]$value[[2]], env)
     if (!(is.numeric(value) || is.logical(value)) || length(value) != 1 ||
           !is.finite(value) || (value < 0 && !negative.ok)) {
       stop("The rate of ", name, " must be one number that is not negative, ",
@@ -326,7 +326,7 @@ print.dcm_transitions <- function(x, code = FALSE, ...) {
   compartments <- attr(x, "compartments")
   derived <- attr(x, "derived")
 
-  formulas <- c(derived, lapply(transitions, `[[`, "rate"))
+  formulas <- c(derived, lapply(transitions, `[[`, "value"))
   used <- unique(unlist(lapply(formulas, function(fm) expr_names(fm[[2]])$vars)))
   params <- setdiff(used, c(compartments, names(derived), "t", formula_constants))
 
@@ -336,9 +336,7 @@ print.dcm_transitions <- function(x, code = FALSE, ...) {
   cat("Parameters:", params, fill = 80)
   cat("\nFlows and Rates")
   cat("\n-----------------------\n")
-  labels <- vapply(transitions, transition_label, character(1))
-  rates <- vapply(transitions, function(tr) deparse1(tr$rate[[2]]), character(1))
-  cat(paste0(format(names(transitions)), "  ", format(labels), "  ", rates), sep = "\n")
+  print_transition_table(transitions)
   if (length(derived) > 0) {
     cat("\nDerived Quantities")
     cat("\n-----------------------\n")

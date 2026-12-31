@@ -20,6 +20,12 @@ The updated \code{netsim_dat} main list object.
 This function simulates departure for use in \link{netsim}
 simulations.
 }
+\details{
+People in each state depart at the rate of that state, \code{ds.rate} for \code{"s"} and
+\code{di.rate} for \code{"i"}, and are counted in \code{ds.flow} and \code{di.flow}. The states are
+those of the model \code{type}, or those declared with \code{\link[=net_transitions]{net_transitions()}}, where the
+names follow the same pattern, such as \code{de.rate} and \code{de.flow} for \code{"e"}.
+}
 \seealso{
 \code{\link[=netsim]{netsim()}}
 }

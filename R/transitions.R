@@ -4,7 +4,8 @@
 #' @description Describes one flow of an epidemic model: the state that people
 #'              leave, the state that they enter, and how fast they move. Give
 #'              one `transition()` per flow to [dcm_transitions()] to build a
-#'              deterministic compartmental model.
+#'              deterministic compartmental model, or to [net_transitions()] to
+#'              build a module for a network model.
 #'
 #' @param from Name of the state that people leave, or `NULL` for people who
 #'        enter the population, such as births.
@@ -14,11 +15,17 @@
 #'        transition per person in `from` per unit of time, such as
 #'        `~ 1 / inf.dur`. With `from = NULL`, the total number who enter per
 #'        unit of time.
+#' @param prob For [net_transitions()], a one-sided formula with the probability
+#'        that a person in `from` makes the transition in one time step, such as
+#'        `~ rec.rate`. To start from a rate, use `~ 1 - exp(-rate)` if this is
+#'        the only transition out of `from`. For rates `a` and `b` of two
+#'        transitions, use `~ a / (a + b) * (1 - exp(-(a + b)))` for the first.
 #'
 #' @return
 #' An object of class `transition`.
 #'
-#' @seealso [dcm_transitions()] for the variables that a formula may use.
+#' @seealso [dcm_transitions()] and [net_transitions()] for the variables that a
+#'          formula may use.
 #'
 #' @keywords parameterization
 #' @export
@@ -30,7 +37,10 @@
 #' # Births in proportion to the population size
 #' transition(NULL, "s.num", rate = ~ a.rate * num)
 #'
-transition <- function(from, to, rate) {
+#' # Recovery in a network model, more likely with treatment
+#' transition("i", "r", prob = ~ ifelse(treated == 1, tx.rate, rec.rate))
+#'
+transition <- function(from, to, rate = NULL, prob = NULL) {
   is_state <- function(x) is.null(x) || (is.character(x) && length(x) == 1 && !is.na(x) && nzchar(x))
   if (!is_state(from) || !is_state(to)) {
     stop("`from` and `to` must each be the name of one state, or NULL", call. = FALSE)
@@ -45,17 +55,23 @@ transition <- function(from, to, rate) {
   if (identical(from, to)) {
     stop("`from` and `to` are both \"", from, "\"", call. = FALSE)
   }
-  if (!is_one_sided(rate)) {
-    stop("`rate` must be a one-sided formula, such as ~ rec.rate", call. = FALSE)
+  if (is.null(rate) == is.null(prob)) {
+    stop("Specify either `rate`, for dcm_transitions(), or `prob`, for ",
+         "net_transitions()", call. = FALSE)
+  }
+  kind <- if (is.null(prob)) "rate" else "prob"
+  value <- if (is.null(prob)) rate else prob
+  if (!is_one_sided(value)) {
+    stop("`", kind, "` must be a one-sided formula, such as ~ rec.rate", call. = FALSE)
   }
 
-  structure(list(from = from, to = to, rate = rate), class = "transition")
+  structure(list(from = from, to = to, kind = kind, value = value), class = "transition")
 }
 
 #' @export
 print.transition <- function(x, ...) {
   cat("Transition: ", transition_label(x), "\n", sep = "")
-  cat("Rate: ", deparse1(x$rate[[2]]), "\n", sep = "")
+  cat(if (x$kind == "rate") "Rate: " else "Probability: ", deparse1(x$value[[2]]), "\n", sep = "")
   invisible(x)
 }
 
@@ -68,8 +84,16 @@ transition_label <- function(x) {
   paste(if (is.null(x$from)) "(in)" else x$from, "->", if (is.null(x$to)) "(out)" else x$to)
 }
 
-# Stop unless `x` is a list of transitions, each with its own name
-check_transition_list <- function(x, caller) {
+# One line per transition: the flow, the states, and the rate or probability
+print_transition_table <- function(x) {
+  labels <- vapply(x, transition_label, character(1))
+  values <- vapply(x, function(tr) deparse1(tr$value[[2]]), character(1))
+  cat(paste0(format(names(x)), "  ", format(labels), "  ", values), sep = "\n")
+}
+
+# Stop unless `x` is a list of transitions of the right kind, "rate" or "prob",
+# each with its own name
+check_transition_list <- function(x, caller, kind) {
   if (length(x) == 0) {
     stop(caller, "() needs at least one transition()", call. = FALSE)
   }
@@ -86,6 +110,16 @@ check_transition_list <- function(x, caller) {
   if (length(dup) > 0) {
     stop("More than one transition is named ", paste(dup, collapse = ", "),
          call. = FALSE)
+  }
+  other <- names(x)[vapply(x, `[[`, character(1), "kind") != kind]
+  if (length(other) > 0) {
+    stop(caller, "() needs `", kind, "` in each transition(), as in ",
+         if (kind == "rate") {
+           "transition(\"i.num\", \"r.num\", rate = ~ rec.rate)"
+         } else {
+           "transition(\"i\", \"r\", prob = ~ rec.rate)"
+         },
+         ". Change: ", paste(other, collapse = ", "), call. = FALSE)
   }
 }
 
