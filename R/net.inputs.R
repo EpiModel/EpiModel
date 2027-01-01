@@ -264,10 +264,7 @@ param.net <- function(inf.prob, inter.eff, inter.start, act.rate, rec.rate,
     p[["act.rate"]] <- 1
   }
 
-  p[["vital"]] <- !missing(a.rate) | !is.null(p[["a.rate"]]) |
-    !missing(ds.rate) | !is.null(p[["ds.rate"]]) |
-    !missing(di.rate) | !is.null(p[["di.rate"]]) |
-    !missing(dr.rate) | !is.null(p[["dr.rate"]])
+  p[["vital"]] <- has_vital_rates(p)
   if ("act.rate.g2" %in% names.dot.args) {
     warning("act.rate.g2 parameter was entered. ",
             "If using built-in models, only act.rate parameter will apply.")
@@ -342,11 +339,25 @@ update_params <- function(param, new.param.list) {
     stop("new.param.list should be object of class list")
   }
 
+  had.vital.rates <- has_vital_rates(param)
   for (ii in seq_along(new.param.list)) {
     param[[names(new.param.list)[ii]]] <- new.param.list[[ii]]
   }
 
+  # Only when the first rate is added or the last one removed, so that a value
+  # of `vital` set by the user is kept
+  if (has_vital_rates(param) != had.vital.rates && !"vital" %in% names(new.param.list)) {
+    param[["vital"]] <- !had.vital.rates
+  }
+
   return(param)
+}
+
+# The built-in arrivals and departures modules only run when `vital` is `TRUE`:
+# when the parameters hold at least one of these rates
+vital_rates <- c("a.rate", "ds.rate", "di.rate", "dr.rate")
+has_vital_rates <- function(param) {
+  any(vital_rates %in% names(param))
 }
 
 
