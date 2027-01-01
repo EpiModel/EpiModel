@@ -100,7 +100,7 @@ comp_plot.icm <- function(x, at = 1, digits = 3, ...) {
   ## Change graphical parameters
   # Register restore handler BEFORE mutating par()/options() so user state is
   # restored on both normal and error exit (CRAN policy).
-  ops <- list(mar = par()$mar, mfrow = par()$mfrow, mgp = par()$mgp)
+  ops <- list(mar = par()$mar)
   old_scipen <- getOption("scipen")
   on.exit({
     par(ops)
@@ -187,7 +187,7 @@ comp_plot.dcm <- function(x, at = 1, digits = 3, run = 1, ...) {
   ## Change graphical parameters
   # Register restore handler BEFORE mutating par()/options() so user state is
   # restored on both normal and error exit (CRAN policy).
-  ops <- list(mar = par()$mar, mfrow = par()$mfrow, mgp = par()$mgp)
+  ops <- list(mar = par()$mar)
   old_scipen <- getOption("scipen")
   on.exit({
     par(ops)

@@ -40,6 +40,14 @@
 -   `plot()` for `netsim()` and `icm()` models now draws a variable that was recorded at only one time step as a point; it previously stopped with an error or drew nothing (#1188).
 -   `netsim()` now fills an epidemic output variable with `NA` in the simulations, or at the steps after a restart, that do not record it; it previously stopped with an error after the last simulation or left the variable out of `as.data.frame()` (#1177).
 -   `netsim()` no longer counts departed nodes in the network statistics of a clique layer when `tergmLite = FALSE`, which raised statistics such as `isolates` and lowered `meandeg` (#1167).
+-   `plot()` of a data frame from `as.data.frame()` no longer depends on the order of the rows, works with any subset of the simulations, and includes group 2 by default (#1203).
+-   `plot()` for `netsim()` and `netdx()` models now draws the requested network statistic when an earlier one has no data; it previously drew a different one (#1203).
+-   In network and diagnostic plots, `main` is no longer ignored, nor is `sim.col` with one statistic or `ylim` in box plots, whose default limits now include the targets (#1203).
+-   A single `col`, `mean.col`, or `qnts.col` now applies to every line in `plot()`, which previously left some lines out, and `lwd` can differ by compartment for `dcm()` models (#1203).
+-   The default limits of `plot()` no longer cut off negative values, and for `dcm()` models they now fit outputs below 1, such as rates (#1203).
+-   Smoothed means and quantile bands now stay within the range of the data; they could previously show negative counts (#1203).
+-   `as.phylo.transmat()` and `plot()` of a transmission matrix now stop with a clear error when the matrix includes reinfection, which cannot be drawn as a tree (#1203).
+-   `comp_plot()` keeps the panels set with `par(mfrow = )`, and `geom_bands()` works when the aesthetics are set in `ggplot()` (#1203).
 
 ### OTHER
 

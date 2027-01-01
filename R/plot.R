@@ -25,6 +25,20 @@ line_type <- function(y) {
   if (sum(!is.na(y)) == 1) "p" else "l"
 }
 
+## Smooth a line with Friedman's super smoother. It can overshoot near the ends
+## of a line, for example below zero people, so the smoothed values are kept
+## within the range of the data.
+smooth_line <- function(x, y) {
+  ss <- suppressWarnings(supsmu(x = x, y = y))
+  ss$y <- pmin(pmax(ss$y, min(y, na.rm = TRUE)), max(y, na.rm = TRUE))
+  ss
+}
+
+## Limits 10% beyond the smallest and largest values, for values of either sign
+pad_range <- function(lower, upper) {
+  c(lower - 0.1 * abs(lower), upper + 0.1 * abs(upper))
+}
+
 draw_qnts <- function(x, y, qnts, qnts.pal, qnts.smooth,
                       loc = "epi", plot.qnts = 1, qnts.min_max = "max",
                       offset = 0) {
@@ -46,12 +60,9 @@ draw_qnts <- function(x, y, qnts, qnts.pal, qnts.smooth,
     if (qnts.smooth == FALSE) {
       yy <- c(qnt.prev[1, ], rev(qnt.prev[2, ]))
     } else {
-      yy <- c(
-        suppressWarnings(supsmu(x = seq_len(ncol(qnt.prev)),
-                                y = qnt.prev[1, ]))$y,
-        rev(suppressWarnings(supsmu(x = seq_len(ncol(qnt.prev)),
-                                    y = qnt.prev[2, ]))$y)
-      )
+      lower <- smooth_line(seq_len(ncol(qnt.prev)), qnt.prev[1, ])$y
+      upper <- smooth_line(seq_len(ncol(qnt.prev)), qnt.prev[2, ])$y
+      yy <- c(lower, rev(pmax(upper, lower)))
     }
     if (plot.qnts == 1) {
       # a band at a single time step has no area, so its border is drawn
@@ -84,7 +95,7 @@ draw_means <- function(x, y, mean.smooth, mean.lwd,
     mean.prev <- rowMeans(x[[loc]][[y[j]]], na.rm = TRUE)
     xs <- seq_along(mean.prev) + offset
     if (mean.smooth == TRUE) {
-      smoother <- suppressWarnings(supsmu(x = xs, y = mean.prev))
+      smoother <- smooth_line(xs, mean.prev)
       mean.prev <- smoother$y
       xs <- smoother$x
     }
@@ -118,13 +129,11 @@ get_qnts <- function(data, qnts, qnts.smooth) {
     xx <- xx[!is.na(yy)]
     yy <- yy[!is.na(yy)]
   } else {
-    ss1 <- suppressWarnings(supsmu(x = seq_len(ncol(qnt.prev)),
-                                   y = qnt.prev[1, ]))
-    ss2 <- suppressWarnings(supsmu(x = seq_len(ncol(qnt.prev)),
-                                   y = qnt.prev[2, ]))
+    ss1 <- smooth_line(seq_len(ncol(qnt.prev)), qnt.prev[1, ])
+    ss2 <- smooth_line(seq_len(ncol(qnt.prev)), qnt.prev[2, ])
 
     xx <- c(ss1$x, rev(ss2$x))
-    yy <- c(ss1$y, rev(ss2$y))
+    yy <- c(ss1$y, rev(pmax(ss2$y, ss1$y)))
   }
   list(x = xx, y = yy)
 }
@@ -137,9 +146,7 @@ get_means <- function(data, mean.smooth) {
     xx <- xx[!is.na(yy)]
     yy <- yy[!is.na(yy)]
   } else {
-    ss <- suppressWarnings(
-      supsmu(x = seq_along(mean.prev), y = mean.prev)
-    )
+    ss <- smooth_line(seq_along(mean.prev), mean.prev)
     xx <- ss$x
     yy <- ss$y
   }

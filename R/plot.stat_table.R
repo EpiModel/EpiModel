@@ -10,7 +10,7 @@ validate_stats_selection <- function(stats_table, data, stats,
   outsts <- which(nmstats %in% stats)
   nmstats <- nmstats[outsts]
 
-  data <- data[, outsts, , drop = FALSE]
+  data <- data[, sts[outsts], , drop = FALSE]
   targets <- stats_table$Target[sts][outsts]
 
   list(data = data, nmstats = nmstats, targets = targets)
@@ -55,6 +55,7 @@ plot_stats_table <- function(data, nmstats, method,
                              xlim = NULL, ylim = NULL,
                              xlab = NULL, ylab = NULL,
                              time.offset = 0,
+                             main = NULL,
                              ...) {
   nstats <- length(nmstats)
 
@@ -64,7 +65,7 @@ plot_stats_table <- function(data, nmstats, method,
 
   if (nstats == 1) {
     plots.joined <- TRUE
-    sim.col <- "dodgerblue3"
+    sim.col <- NVL(sim.col, "dodgerblue3")
   }
 
   # rows are drawn at 1, 2, ... plus `time.offset`, which labels the rows of
@@ -130,7 +131,8 @@ plot_stats_table <- function(data, nmstats, method,
 
   draw_qnts <- isTRUE(dynamic) && is.numeric(qnts)
 
-  mains <- if (isTRUE(plots.joined)) character(nstats) else nmstats
+  # with one panel per statistic, `main` goes above all of the panels
+  mains <- if (isTRUE(plots.joined)) rep(NVL(main, ""), nstats) else nmstats
 
   if (method == "l") {
 
@@ -175,8 +177,7 @@ plot_stats_table <- function(data, nmstats, method,
           ylimsj <- c(0, 0)
         } else {
           ## give +/- 10% buffer in a way that works for signed statistics
-          ylimsj[1] <- ylimsj[1] - 0.1 * abs(ylimsj[1])
-          ylimsj[2] <- ylimsj[2] + 0.1 * abs(ylimsj[2])
+          ylimsj <- pad_range(ylimsj[1], ylimsj[2])
         }
 
         ylims[[j]] <- ylimsj
@@ -198,9 +199,12 @@ plot_stats_table <- function(data, nmstats, method,
       # Pull graphical parameters
       # Register restore handler BEFORE mutating par() so user state is
       # restored on both normal and error exit (CRAN policy).
-      ops <- list(mar = par()$mar, mfrow = par()$mfrow, mgp = par()$mgp)
+      ops <- list(mar = par()$mar, mfrow = par()$mfrow, mgp = par()$mgp, oma = par()$oma)
       on.exit(par(ops))
       par(mar = c(2.5, 2.5, 2, 1), mgp = c(2, 1, 0), mfrow = dimens)
+      if (!is.null(main)) {
+        par(oma = pmax(ops$oma, c(0, 0, 2, 0)))
+      }
     }
 
     ## do actual plotting
@@ -249,6 +253,10 @@ plot_stats_table <- function(data, nmstats, method,
       }
     }
 
+    if (isFALSE(plots.joined) && !is.null(main)) {
+      mtext(main, side = 3, outer = TRUE, font = 2, line = 0.4)
+    }
+
     if (isTRUE(grid) && isTRUE(plots.joined)) {
       grid()
     }
@@ -264,7 +272,8 @@ plot_stats_table <- function(data, nmstats, method,
     data <- matrix(aperm(data, c(1, 3, 2)), nrow = dim(data)[1] * dim(data)[3])
     colnames(data) <- nmstats
 
-    boxplot(data, xlab = xlab, ylab = ylab, ...)
+    boxplot(data, xlab = xlab, ylab = ylab, main = NVL(main, ""),
+            ylim = NVL(ylim, range(data, targets, na.rm = TRUE)), ...)
 
     for (j in seq_len(nstats)) {
       points(x = j, y = targets[j],
