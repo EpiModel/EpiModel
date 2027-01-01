@@ -194,6 +194,30 @@ test_that("built-in departures and prevalence cover every declared state", {
   expect_error(suppressMessages(netsim(est, param, init, control)), "de.rate")
 })
 
+test_that("a new value of the epi.by attribute is counted in every declared state", {
+  change_risk <- function(dat, at) {
+    if (at == 3) set_attr(dat, "risk", 2, posit_ids = seq(1, 100, 2)) else dat
+  }
+  param <- param.net(inf.prob = 0.4, inf.prob.g2 = 0.4, ei.rate = 0.1, ir.rate = 0.1)
+  inits <- list(init.net(e.num = 25, i.num = 25, r.num = 25),
+                init.net(e.num = 12, e.num.g2 = 12, i.num = 12, i.num.g2 = 12, r.num = 12, r.num.g2 = 12))
+  for (groups in 1:2) {
+    est <- fit_network(groups = groups)
+    set.seed(6)
+    control <- quiet_control(5, infection.FUN = if (groups == 2) infection.2g.net else infection.net,
+                             infected.status = "e", recovery.FUN = seir_progress(),
+                             change_risk.FUN = change_risk, epi.by = "risk")
+    x <- as.data.frame(netsim(est, param, inits[[groups]], control))
+    counts <- paste0(c("s.num", "e.num", "i.num", "r.num", "num"), rep(c("", ".g2")[1:groups], each = 5))
+    for (count in counts) {
+      by_risk <- x[paste0(count, ".risk", 0:2)]
+      expect_equal(by_risk[1:2, 3], c(0, 0))
+      expect_gt(sum(by_risk[3:5, 3]), 0)
+      expect_equal(rowSums(by_risk), x[[count]], ignore_attr = TRUE)
+    }
+  }
+})
+
 test_that("two-group models count and move people by group", {
   est <- fit_network(groups = 2)
   param <- param.net(inf.prob = 0.4, inf.prob.g2 = 0.2, act.rate = 2, ei.rate = 0.2, ir.rate = 0.1,
