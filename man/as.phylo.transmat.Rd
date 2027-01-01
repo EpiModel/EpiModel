@@ -43,6 +43,9 @@ If the \code{transmat} contains multiple infection seeds (there are multiple
 trees with separate root nodes), this function will return a list of class
 \code{multiPhylo}, each element of which is a \code{phylo} object. See
 \code{\link[ape:read.tree]{ape::read.tree()}}.
+
+Each person can be infected only once in a tree, so a \code{transmat} with
+reinfection, as in SIS models, is an error.
 }
 \examples{
 \donttest{

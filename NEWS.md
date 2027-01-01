@@ -46,6 +46,7 @@
 -   A single `col`, `mean.col`, or `qnts.col` now applies to every line in `plot()`, which previously left some lines out, and `lwd` can differ by compartment for `dcm()` models (#1203).
 -   The default limits of `plot()` no longer cut off negative values, and for `dcm()` models they now fit outputs below 1, such as rates (#1203).
 -   Smoothed means and quantile bands now stay within the range of the data; they could previously show negative counts (#1203).
+-   `as.phylo.transmat()` and `plot()` of a transmission matrix now stop with a clear error when the matrix includes reinfection, which cannot be drawn as a tree (#1203).
 -   `comp_plot()` keeps the panels set with `par(mfrow = )`, and `geom_bands()` works when the aesthetics are set in `ggplot()` (#1203).
 
 ### OTHER

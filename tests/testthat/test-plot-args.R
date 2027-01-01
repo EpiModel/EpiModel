@@ -153,3 +153,21 @@ test_that("geom_bands works with aesthetics set in ggplot()", {
   p <- ggplot2::ggplot(as.data.frame(si_icm()), ggplot2::aes(time, i.num)) + geom_bands()
   expect_no_error(ggplot2::ggplot_build(p))
 })
+
+test_that("a transmission matrix with reinfection cannot be a tree", {
+  tm <- data.frame(at = c(2, 4, 6), sus = c(2, 3, 4), inf = c(1, 2, 1))
+  class(tm) <- c("transmat", class(tm))
+  expect_s3_class(as.phylo.transmat(tm), "phylo")
+
+  twice <- rbind(tm, data.frame(at = 9, sus = 3, inf = 4))
+  expect_error(as.phylo.transmat(twice), "includes reinfection")
+  # person 1 infects others before being infected
+  seed <- rbind(tm, data.frame(at = 9, sus = 1, inf = 5))
+  expect_error(as.phylo.transmat(seed), "includes reinfection")
+
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  expect_error(plot(twice), "style = \"network\"")
+  twice[c("infDur", "transProb", "actRate", "finalProb")] <- 1
+  expect_no_error(plot(twice, style = "network"))
+})
