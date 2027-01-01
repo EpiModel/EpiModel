@@ -518,6 +518,61 @@ test_that("nwupdate.net tables only the attributes the arrivals module left shor
   expect_equal(attr(dat$run$el[[1]], "n"), 53)
 })
 
+test_that("nodes can arrive and depart in the same time step (#1201)", {
+  skip_on_cran()
+  set.seed(1)
+  nw <- network_initialize(n = 40)
+  nw <- set_vertex_attribute(nw, "race", rep(0:1, 20))
+  nw <- set_vertex_attribute(nw, "household", rep(1:10, each = 4))
+  est <- netest(nw, ~edges + nodematch("race"), c(16, 8),
+                dissolution_coefs(~offset(edges), 10), verbose = FALSE)
+  layers <- list(est, netclique(nw, "household", arrivals = "join"))
+
+  param <- param.net(inf.prob = 0.2, a.rate = 0.5, ds.rate = 0.3, di.rate = 0.3)
+  init <- init.net(i.num = 10)
+  arrivals_first <- c("resim_nets.FUN", "summary_nets.FUN", "infection.FUN", "arrivals.FUN",
+                      "departures.FUN", "nwupdate.FUN", "prevalence.FUN")
+  nsteps <- 6
+
+  for (tergmLite in c(TRUE, FALSE)) {
+    control <- control.net(type = "SI", nsteps = nsteps, nsims = 1, resimulate.network = TRUE,
+                           tergmLite = tergmLite, module.order = arrivals_first,
+                           tracked.attributes = c("status", "entrTime"), cumulative.edgelist = TRUE,
+                           save.cumulative.edgelist = TRUE, truncate.el.cuml = Inf,
+                           save.run = TRUE, verbose = FALSE)
+    sim <- netsim(layers, param, init, control)
+    attrs <- sim$run$sim1$attr
+    n <- length(attrs$active)
+    epi <- as.data.frame(sim)
+    expect_gt(sum(epi$num), 0)
+    expect_true(all(lengths(attrs) == n))
+    expect_equal(sum(attrs$active), epi$num[nsteps])
+    expect_equal(diff(epi$num), (epi$a.flow - epi$ds.flow - epi$di.flow)[-1])
+
+    for (network in 1:2) {
+      if (tergmLite) {
+        expect_equal(attr(sim$run$sim1$el[[network]], "n"), n)
+        expect_equal(sim$run$sim1$net_attr[[network]]$n, n)
+      } else {
+        net <- get_network(sim, network = network)
+        expect_equal(network.size(net), n)
+        expect_equal(is.active(net, at = nsteps, v = seq_len(n)), attrs$active == 1)
+        # these nodes are on the network but never active, and have no ties or household
+        same_step <- which(attrs$entrTime == attrs$exitTime)
+        expect_gt(length(same_step), 0)
+        expect_true(all(is.na(attrs$household[same_step])))
+        expect_false(any(is.active(net, onset = -Inf, terminus = Inf, v = same_step)))
+        expect_false(any(as.edgelist(net) %in% same_step))
+      }
+    }
+
+    # the functions that read the history of the nodes
+    expect_equal(nrow(get_attr_at(sim, at = nsteps)), epi$num[nsteps])
+    nd <- make_networkDynamic(sim)
+    expect_equal(sum(is.active(nd, at = nsteps, v = seq_len(network.size(nd)))), epi$num[nsteps])
+  }
+})
+
 test_that("get_attr_prop leaves out the nodes that departed before this step", {
   dat <- dat_with_arrivals(c("race", "age"))
   risk_props <- function(active, exitTime) {

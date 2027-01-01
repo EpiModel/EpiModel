@@ -27,6 +27,7 @@
 -   `trim_netest()` no longer modifies the `netest` object passed to it when the model was fit with `nested.edapprox = FALSE` or `edapprox = FALSE` (#1107).
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
 -   When a `status` attribute on the network infects other nodes than `init.net(status.vector = )`, `netsim()` now ignores the `infTime.vector` too, and it warns when `r.num`, or the split of `i.num` and `i.num.g2` between groups, differs from the network (#1185).
+-   `netsim()` now handles nodes that arrive and depart in the same time step, which can happen when `module.order` has arrivals before departures; it previously stopped with an error or, with `tergmLite = TRUE`, could leave the network with the wrong size (#1201).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
 -   `get_attr()`, `set_attr()`, and `remove_node_attr()` now stop with an error when `posit_ids` holds `NA` or values below 1 (#1143).
 -   `get_sims(sims = "mean")` now leaves out the simulations with a missing or infinite value at the final step; it previously stopped with an unclear error when any value was missing (#1189).
