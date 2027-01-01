@@ -90,6 +90,10 @@
   could stop the run, and stops with an error when an updater sets a
   value to `NULL`, which was ignored
   ([\#1179](https://github.com/EpiModel/EpiModel/issues/1179)).
+- Arrival and departure rates added with
+  [`update_params()`](https://epimodel.github.io/EpiModel/reference/update_params.md)
+  to parameters that had none are now used; they were previously ignored
+  ([\#1202](https://github.com/EpiModel/EpiModel/issues/1202)).
 - Fix
   [`dedup_cumulative_edgelist()`](https://epimodel.github.io/EpiModel/reference/dedup_cumulative_edgelist.md),
   which invented spells across gaps, left overlaps, and closed ongoing
