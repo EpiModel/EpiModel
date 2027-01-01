@@ -4,7 +4,7 @@
 \alias{geom_bands}
 \title{ggplot2 Geom for Quantile Bands}
 \usage{
-geom_bands(mapping, lower = 0.25, upper = 0.75, alpha = 0.25, ...)
+geom_bands(mapping = NULL, lower = 0.25, upper = 0.75, alpha = 0.25, ...)
 }
 \arguments{
 \item{mapping}{Standard aesthetic mapping \code{aes()} input for ggplot2.}

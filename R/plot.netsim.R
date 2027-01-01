@@ -11,8 +11,7 @@
 #' @param y Output compartments or flows from `netsim` object to plot.
 #' @param popfrac If `TRUE`, plot prevalence of values rather than numbers
 #'        (see details).
-#' @param sim.lines If `TRUE`, plot individual simulation lines. Default is
-#'        to plot lines for one-group models but not for two-group models.
+#' @param sim.lines If `TRUE`, plot individual simulation lines.
 #' @param sims If `type="epi"` or `"formation"`, a vector of
 #'        simulation numbers to plot. The plot then describes those
 #'        simulations alone: the mean line and quantile bands are calculated
@@ -27,23 +26,28 @@
 #' @param sim.alpha Transparency level for simulation lines, where
 #'        0 = transparent and 1 = opaque (see `adjustcolor` function).
 #' @param mean.line If `TRUE`, plot mean of simulations across time.
-#' @param mean.smooth If `TRUE`, use a loess smoother on the mean line.
+#' @param mean.smooth If `TRUE`, smooth the mean line with Friedman's super
+#'        smoother (see [stats::supsmu()]), which lowers sharp peaks slightly. Use
+#'        `FALSE` to plot the mean at each time step.
 #' @param mean.col Vector of any standard R color format for mean lines.
 #' @param mean.lwd Line width for mean lines.
-#' @param mean.lty Line type for mean lines.
+#' @param mean.lty Line type for mean lines. The default is solid, and dashed for
+#'        the second group in the default plot of a two-group model.
 #' @param qnts If numeric, plot polygon of simulation quantiles based on the
-#'        range implied by the argument (see details). If `FALSE`, suppress
-#'        polygon from plot.
+#'        range implied by the argument (see details). A vector plots one polygon
+#'        for each range. If `FALSE`, suppress polygon from plot.
 #' @param qnts.col Vector of any standard R color format for polygons.
 #' @param qnts.alpha Transparency level for quantile polygons, where 0 =
 #'        transparent and 1 = opaque (see `adjustcolor` function).
-#' @param qnts.smooth If `TRUE`, use a loess smoother on quantile polygons.
+#' @param qnts.smooth If `TRUE`, smooth the edges of the quantile polygons in the
+#'        same way.
 #' @param legend If `TRUE`, plot default legend.
 #' @param leg.cex Legend scale size.
-#' @param grid If `TRUE`, a grid is added to the background of plot
-#'        (see [grid()] for details), with default of nx by ny.
+#' @param grid The default, `NULL`, draws light horizontal grid lines behind the
+#'        data. If `TRUE`, vertical lines are added (see [grid()]), and if
+#'        `FALSE` there is no grid.
 #' @param add If `TRUE`, new plot window is not called and lines are added
-#'        to existing plot window.
+#'        to existing plot window. For `type = "epi"` only.
 #' @param network Network number, for simulations with multiple networks
 #'        representing the population.
 #' @param at If `type = "network"`, time step for network graph.
@@ -133,7 +137,12 @@
 #' quantile range. By default, the interquartile range is shown: that is the
 #' middle 50% of the data. This is specified by `qnts=0.5`. To show the
 #' middle 95% of the data, specify `qnts=0.95`. To toggle off the polygons
-#' where they are plotted by default, specify `qnts=FALSE`.
+#' where they are plotted by default, specify `qnts=FALSE`. To show both ranges,
+#' with the wider one lighter, specify `qnts=c(0.5, 0.95)`.
+#'
+#' The default colors are those of [epi_colors()]. In the default plot of
+#' a two-group model, the lines of the second group are dashed. To compare several models, plot a
+#' list of them (see [plot.list()]).
 #'
 #' When `type="network"`, this function will plot cross sections of the
 #' simulated networks at specified time steps. Because it is only possible to
@@ -150,7 +159,7 @@
 #' @export
 #'
 #' @keywords plot
-#' @seealso [`network::plot.network`], [mutate_epi()]
+#' @seealso [`network::plot.network`], [mutate_epi()], [plot.list()]
 #'
 #' @examples
 #' \donttest{
@@ -178,6 +187,7 @@
 #' plot(mod, type = "epi", grid = TRUE)
 #' plot(mod, type = "epi", popfrac = TRUE)
 #' plot(mod, type = "epi", y = "si.flow", qnts = 1, ylim = c(0, 4))
+#' plot(mod, type = "epi", y = "i.num", qnts = c(0.5, 0.95))
 #'
 #' # Plot static networks
 #' oldpar <- par(no.readonly = TRUE)
@@ -214,9 +224,9 @@ plot.netsim <- function(x, type = "epi", y = NULL, popfrac = FALSE,
                         sim.lines = FALSE, sims = NULL, sim.col = NULL,
                         sim.lwd = NULL, sim.alpha = NULL, mean.line = TRUE,
                         mean.smooth = TRUE, mean.col = NULL, mean.lwd = 2,
-                        mean.lty = 1, qnts = 0.5, qnts.col = NULL,
-                        qnts.alpha = 0.5, qnts.smooth = TRUE, legend = NULL,
-                        leg.cex = 0.8, grid = FALSE, add = FALSE, network = 1,
+                        mean.lty = NULL, qnts = 0.5, qnts.col = NULL,
+                        qnts.alpha = 0.3, qnts.smooth = TRUE, legend = NULL,
+                        leg.cex = 0.8, grid = NULL, add = FALSE, network = 1,
                         at = 1, col.status = FALSE, shp.g2 = NULL,
                         vertex.cex = NULL, stats = NULL, targ.line = TRUE,
                         targ.col = NULL, targ.lwd = 2, targ.lty = 2,
@@ -231,9 +241,9 @@ plot.netsim <- function(x, type = "epi", y = NULL, popfrac = FALSE,
 
   if (type == "network") {
     plot_netsim_network(x, at, sims, network, shp.g2, col.status, vertex.cex,
-                        ...)
+                        main = NVL(main, ""), ...)
   } else if (type == "epi") {
-    plot_netsim_epi(
+    plot_epi(
       x, y, sims, legend, mean.col, qnts.col, sim.lwd, sim.col, sim.alpha,
       popfrac, qnts, qnts.alpha, qnts.smooth, mean.line, mean.smooth, add,
       mean.lwd, mean.lty, xlim, ylim, main, xlab, ylab, sim.lines, grid,
@@ -242,9 +252,9 @@ plot.netsim <- function(x, type = "epi", y = NULL, popfrac = FALSE,
   } else {
     plot_netsim_stats(
       x, type, sims, stats, network, duration.imputed, method, sim.lines,
-      sim.col, sim.lwd, mean.line, mean.smooth, mean.col, mean.lwd, mean.lty,
+      sim.col, sim.lwd, mean.line, mean.smooth, mean.col, mean.lwd, NVL(mean.lty, 1),
       qnts, qnts.col, qnts.alpha, qnts.smooth, targ.line, targ.col, targ.lwd,
-      targ.lty, plots.joined, legend, grid, xlim, xlab, ylim, ylab, ...
+      targ.lty, plots.joined, legend, grid, xlim, xlab, ylim, ylab, main = main, ...
     )
   }
 }
@@ -319,12 +329,12 @@ plot_netsim_network <- function(x, at, sims, network, shp.g2, col.status, vertex
       stop("Plotting status colors requires tergmLite=FALSE in netsim
         control settings.")
     }
-    pal <- adjustcolor(c(4, 2, 3), 0.75)
+    pal <- adjustcolor(epi_colors(3), 0.85)
     testatus <- get.vertex.attribute.active(obj, "testatus", at = at)
     cols <- rep(pal[1], length(testatus))
     cols[testatus == "i"] <- pal[2]
     cols[testatus == "r"] <- pal[3]
-    plot.network(obj, vertex.col = cols, vertex.border = "grey60",
+    plot.network(obj, vertex.col = cols, vertex.border = "white",
                  edge.col = "grey40", vertex.sides = vertex.sides,
                  vertex.rot = vertex.rot, vertex.cex = vertex.cex,
                  displaylabels = FALSE, ...)
@@ -334,211 +344,6 @@ plot_netsim_network <- function(x, at, sims, network, shp.g2, col.status, vertex
   } else {
     plot.network(obj, vertex.sides = vertex.sides, vertex.rot = vertex.rot,
                  vertex.cex = vertex.cex, displaylabels = FALSE, ...)
-  }
-}
-
-plot_netsim_epi <- function(x, y = NULL, sims = NULL, legend = NULL,
-                            mean.col = NULL, qnts.col = NULL, sim.lwd = NULL,
-                            sim.col = NULL, sim.alpha = NULL, popfrac = FALSE,
-                            qnts = 0.5, qnts.alpha = 0.5, qnts.smooth = TRUE,
-                            mean.line = TRUE, mean.smooth = TRUE, add = FALSE,
-                            mean.lwd = 2, mean.lty = 1, xlim = NULL,
-                            ylim = NULL, main = NULL, xlab = NULL, ylab = NULL,
-                            sim.lines = FALSE, grid = FALSE, leg.cex = 0.8,
-                            ...) {
-  ## Model dimensions and class ##
-  nsteps <- x$control$nsteps
-  offset <- epi_start(x) - 1
-  nsims <- x$control$nsims
-  sims <- if (is.null(sims)) seq_len(nsims) else sims
-  if (max(sims) > nsims || min(sims) < 1) {
-    stop("Set sim to between 1 and ", nsims)
-  }
-
-  ## `sims` selects the simulations the plot describes, so the data is
-  ## restricted to them here and every summary drawn below is calculated over
-  ## the same set
-  x <- subset_epi_sims(x, sims)
-  nsims <- x$control$nsims
-  sims <- seq_len(nsims)
-  if (is.null(x$param$groups) || !is.numeric(x$param$groups)) {
-    x$param$groups <- 1
-  }
-  groups <- x$param$groups
-
-  ## Compartments ##
-  nocomp <- is.null(y)
-  if (nocomp) {
-    legend <- if (is.null(legend)) TRUE else legend
-    if (groups == 1) {
-      y <- grep(".num$", names(x$epi), value = TRUE)
-    } else if (groups == 2) {
-      y <- c(
-        grep(".num$", names(x$epi), value = TRUE),
-        grep(".num.g2$", names(x$epi), value = TRUE)
-      )
-    }
-  } else if (!all(y %in% names(x$epi))) {
-    stop("Specified y is not available in object")
-  }
-
-  lcomp <- length(y)
-
-  ## Color palettes ##
-
-  # Main color palette
-  bpal <- c(4, 2, 3, 5:100)
-
-  # Mean line
-  mean.col <- if (is.null(mean.col)) bpal else mean.col
-  mean.pal <- adjustcolor(mean.col, 0.9)
-
-  # Quantile bands
-  qnts.col <- if (is.null(qnts.col)) bpal else qnts.col
-  qnts.pal <- adjustcolor(qnts.col, qnts.alpha)
-
-  # Sim lines
-  sim.lwd <- if (is.null(sim.lwd)) 0.75 else sim.lwd
-  if (length(sim.lwd) < lcomp) {
-    sim.lwd <- rep(sim.lwd, lcomp)
-  }
-
-  sim.col <- if (is.null(sim.col)) bpal else sim.col
-  if (length(sim.col) < lcomp) {
-    sim.col <- rep(sim.col, lcomp)
-  }
-
-  if (is.null(sim.alpha) && nsims == 1) {
-    sim.alpha <- 0.9
-  } else if (is.null(sim.alpha) && nsims > 1) {
-    sim.alpha <- max(c(0.05, 1 - log10(nsims) / 3))
-  }
-  sim.pal <- adjustcolor(sim.col, sim.alpha)
-
-  ## Prevalence calculations ##
-  x <- denom(x, y, popfrac)
-
-  # Compartment max
-  if (!popfrac) {
-    min.prev <- min(sapply(y, \(comps) min(x$epi[[comps]], na.rm = TRUE)))
-    max.prev <- max(sapply(y, \(comps) max(x$epi[[comps]], na.rm = TRUE)))
-  } else {
-    min.prev <- 0
-    max.prev <- 1
-  }
-
-  # Initialize ylim max values
-  qnt.min <- 1E10
-  qnt.max <- -1E10
-  mean.min <- 1E10
-  mean.max <- -1E10
-
-  ## Quantile and mean line setup (used in both ylim calc and drawing) ##
-  if (qnts == FALSE || nsims == 1) {
-    disp.qnts <- FALSE
-  } else {
-    disp.qnts <- TRUE
-  }
-  if (disp.qnts && (qnts > 1 || qnts < 0)) {
-    stop("qnts must be between 0 and 1")
-  }
-
-  if (mean.line) {
-    if (length(mean.lwd) < lcomp) {
-      mean.lwd <- rep(mean.lwd, lcomp)
-    }
-    if (length(mean.lty) < lcomp) {
-      mean.lty <- rep(mean.lty, lcomp)
-    }
-  }
-
-  ## Quantiles - ylim max ##
-  if (disp.qnts) {
-    qnt.max <- draw_qnts(x, y, qnts, qnts.pal, qnts.smooth, "epi", 0, "max", offset)
-    qnt.min <- draw_qnts(x, y, qnts, qnts.pal, qnts.smooth, "epi", 0, "min", offset)
-  }
-
-  ## Mean lines - ylim max ##
-  if (mean.line) {
-    mean.max <- draw_means(
-      x, y,
-      mean.smooth, mean.lwd, mean.pal, mean.lty,
-      "epi", 0, "max", offset
-    )
-    mean.min <- draw_means(
-      x, y,
-      mean.smooth, mean.lwd, mean.pal, mean.lty,
-      "epi", 0, "min", offset
-    )
-  }
-
-  ## Missing args ##
-  xlim <- if (is.null(xlim)) c(offset, offset + nsteps) else xlim
-
-  if (is.null(ylim) && (popfrac || sim.lines)) {
-    ylim <- c(min.prev, max.prev)
-  } else if (is.null(ylim) && !popfrac && !sim.lines &&
-               (mean.line || disp.qnts)) {
-    ylim <- c(
-      min(qnt.min * 0.9, mean.min * 0.9),
-      max(qnt.max * 1.1, mean.max * 1.1)
-    )
-  }
-
-  main <- if (is.null(main)) "" else main
-
-  xlab <- if (is.null(xlab)) "Time" else xlab
-
-  if (is.null(ylab)) {
-    ylab <- if (popfrac) "Prevalence" else "Number"
-  }
-
-  ## Main plot window ##
-  if (!add) {
-    do.call(plot, list(
-      x = 1, y = 1, type = "n", bty = "n",
-      xlim = xlim, xlab = xlab, ylim = ylim, ylab = ylab, main = main, ...
-    ))
-  }
-
-  ## Quantiles ##
-  if (disp.qnts) {
-    draw_qnts(x, y, qnts, qnts.pal, qnts.smooth, "epi", 1, "max", offset)
-  }
-
-
-  ## Simulation lines ##
-  if (sim.lines) {
-    for (j in seq_len(lcomp)) {
-      for (i in sims) {
-        lines(seq_len(nrow(x$epi[[y[j]]])) + offset,
-              x$epi[[y[j]]][, i], lwd = sim.lwd[j], col = sim.pal[j],
-              type = line_type(x$epi[[y[j]]][, i]), pch = 16)
-      }
-    }
-  }
-
-
-  ## Mean lines ##
-  if (mean.line) {
-    draw_means(x, y, mean.smooth, mean.lwd, mean.pal, mean.lty,
-               "epi", 1, "max", offset)
-  }
-
-  ## Grid
-  if (grid) grid()
-
-  ## Legends ##
-  if (!is.null(legend) && legend) {
-    if (groups == 2 && nocomp) {
-      leg.lty <- mean.lty
-    } else {
-      leg.lty <- 1
-    }
-    legend(
-      "topright", legend = y, lty = leg.lty, lwd = 2, col = mean.pal,
-      cex = leg.cex, bg = "white"
-    )
   }
 }
 
@@ -581,10 +386,12 @@ plot_netsim_stats <- function(x, type, sims, stats, network, duration.imputed,
         elt <- if (duration.imputed) "meanageimputed" else "meanage"
         data <- lapply(sims, \(sim) x$diss.stats[[sim]][[network]][[elt]])
         ts <- x$nwparam[[network]]$coef.diss$duration
+        ylab <- NVL(ylab, "Mean Age of Active Ties")
       } else { # if type is "dissolution"
         elt <- "propdiss"
         data <- lapply(sims, \(sim) x$diss.stats[[sim]][[network]][[elt]])
         ts <- 1 / x$nwparam[[network]]$coef.diss$duration
+        ylab <- NVL(ylab, "Proportion of Ties Dissolved")
       }
     } else {
       stop(
@@ -597,6 +404,9 @@ plot_netsim_stats <- function(x, type, sims, stats, network, duration.imputed,
     }
   }
 
+  # only the names, means, and targets are used here, so the effective sample
+  # sizes of the full table are not calculated
+  data <- lapply(data, function(d) structure(d, ess = rep(NA_real_, ncol(d))))
   stats_table <- make_stats_table(data, ts)
   data <- array(unlist(data), dim = c(dim(data[[1]]), nsims))
 
@@ -633,7 +443,7 @@ plot_netsim_stats <- function(x, type, sims, stats, network, duration.imputed,
     xlim = xlim, xlab = xlab,
     ylim = ylim, ylab = ylab,
     # network statistics follow the epi trackers of a truncated object
-    time.offset = if (type == "formation") epi_start(x) - 1L else 0L,
+    time.offset = epi_start(x) - 1L,
     ...
   )
 }

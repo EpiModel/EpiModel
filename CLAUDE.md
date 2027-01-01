@@ -86,9 +86,11 @@ Prefer the accessor API (`get_attr`/`set_attr`, `get_network`/`set_network`, `ge
 
 ### Shared Plotting Infrastructure
 
-`plot.icm` (`R/plot.icm.R`) and `plot_netsim_epi` (`R/plot.netsim.R`) are sibling plotting paths for the same stochastic-epidemic output — different data-generating mechanisms, same summary statistics. They share `draw_means()` / `draw_qnts()` from `R/plot.R` and should stay as structurally symmetric as possible. Treat behavioral divergences between them as bugs in the lagging side, not as design. Remaining known asymmetries are tracked in #1012.
+`plot.icm`, `plot.netsim(type = "epi")`, and `plot.epi.data.frame` all call `plot_epi()` in `R/plot.R`, so a change there applies to every stochastic model (#1018). `plot_epi()` picks the outputs and `draw_epi()` draws them. `plot.list` (`R/plot.models.R`) draws one output of several models, `plot(list(mod1, mod2))`, with the same `draw_epi()`; `plot.list` is a method for a base class, so it must pass every list without models on to `plot.default()` unchanged.
 
-`plot.dcm` (`R/plot.dcm.R`) is intentionally independent — different time model, uses `control$timesteps` for x-coordinates directly.
+`plot.dcm` (`R/plot.dcm.R`) has its own drawing code because of its runs and time model (it uses `control$timesteps` for x-coordinates directly). Every plot shares `plot_frame()` (axes and grid), `place_legend()`, and the exported palette `epi_colors()`.
+
+Course materials and the Gallery rely on `par(mfrow = )`, `add = TRUE`, and `legend()` or `abline()` after a plot, and describe the susceptible, infected, and recovered lines as blue, red, and green. Keep all of that working.
 
 `as.data.frame.netsim` delegates entirely to `as.data.frame.icm`, so changes to the ICM method automatically apply to netsim.
 

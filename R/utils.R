@@ -45,7 +45,7 @@ brewer_ramp <- function(n, plt, delete.lights = TRUE) {
   if (!(plt %in% row.names(bpi))) {
     stop("plt must match an RColorBrewer palette name. See
          RColorBrewer::brewer.pal.info",
-         .call = FALSE)
+         call. = FALSE)
   }
 
   pltmax <- bpi[row.names(bpi) == plt, ]$maxcolors
