@@ -282,13 +282,13 @@ color_tea <- function(nd, old.var = "testatus", old.sus = "s", old.inf = "i",
                       old.rec = "r", new.var = "ndtvcol", new.sus = NULL,
                       new.inf = NULL, new.rec = NULL, verbose = TRUE) {
   if (is.null(new.inf)) {
-    new.inf <- adjustcolor(2, 0.75)
+    new.inf <- adjustcolor(epi_colors(3)[2], 0.85)
   }
   if (is.null(new.sus)) {
-    new.sus <- adjustcolor(4, 0.75)
+    new.sus <- adjustcolor(epi_colors(3)[1], 0.85)
   }
   if (is.null(new.rec)) {
-    new.rec <- adjustcolor(3, 0.75)
+    new.rec <- adjustcolor(epi_colors(3)[3], 0.85)
   }
   times <- seq_len(max(get.change.times(nd)))
   for (at in times) {

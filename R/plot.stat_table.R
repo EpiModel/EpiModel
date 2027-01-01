@@ -34,11 +34,11 @@ stats_plot_labs <- function(method, plots.joined, dynamic, nstats, nmstats,
     return(list(xlab = NVL(xlab, ""), ylab = NVL(ylab, default.ylab)))
   }
 
-  default.xlab <- if (isTRUE(dynamic)) "time" else "simulation number"
+  default.xlab <- if (isTRUE(dynamic)) "Time" else "Simulation Number"
 
   list(
-    xlab = if (isFALSE(plots.joined)) "" else NVL(xlab, default.xlab),
-    ylab = if (isFALSE(plots.joined)) "" else NVL(ylab, default.ylab)
+    xlab = NVL(xlab, if (isFALSE(plots.joined)) "" else default.xlab),
+    ylab = NVL(ylab, if (isFALSE(plots.joined)) "" else default.ylab)
   )
 }
 
@@ -55,8 +55,7 @@ plot_stats_table <- function(data, nmstats, method,
                              xlim = NULL, ylim = NULL,
                              xlab = NULL, ylab = NULL,
                              time.offset = 0,
-                             main = NULL,
-                             ...) {
+                             main = NULL, ...) {
   nstats <- length(nmstats)
 
   if (is.null(plots.joined)) {
@@ -65,11 +64,11 @@ plot_stats_table <- function(data, nmstats, method,
 
   if (nstats == 1) {
     plots.joined <- TRUE
-    sim.col <- NVL(sim.col, "dodgerblue3")
   }
 
   # rows are drawn at 1, 2, ... plus `time.offset`, which labels the rows of
   # an object truncated without resetting time from its first kept step
+  xlim.arg <- xlim
   xlim <- NVL(xlim, c(1, dim(data)[1]) + time.offset)
 
   labs <- stats_plot_labs(method, plots.joined, dynamic, nstats, nmstats,
@@ -106,18 +105,17 @@ plot_stats_table <- function(data, nmstats, method,
 
   sim.col <- check_len_rep(
     sim.col,
-    if (isFALSE(plots.joined)) "dodgerblue3" else seq_len(nstats + 1L)[-1L],
+    if (isFALSE(plots.joined)) epi_colors(1) else epi_colors(nstats),
     "sim.col"
   )
 
   mean.col <- check_len_rep(
     mean.col,
-    if (isFALSE(plots.joined)) "black" else sim.col,
+    if (isFALSE(plots.joined) || nstats == 1) "black" else sim.col,
     "mean.col"
   )
 
   qnts.col <- check_len_rep(qnts.col, sim.col, "qnts.col")
-  qnts.col <- adjustcolor(qnts.col, qnts.alpha)
 
   targ.col <- check_len_rep(
     targ.col,
@@ -125,110 +123,76 @@ plot_stats_table <- function(data, nmstats, method,
     "targ.col"
   )
 
-  draw_legend <- isTRUE(plots.joined) &&
-    ((!is.null(draw_legend) && isTRUE(draw_legend)) ||
-       (is.null(draw_legend) && nstats == 1))
+  # the axis title already names a single statistic
+  draw_legend <- isTRUE(plots.joined) && isTRUE(NVL(draw_legend, nstats > 1))
 
-  draw_qnts <- isTRUE(dynamic) && is.numeric(qnts)
+  qnts <- if (isTRUE(dynamic) && is.numeric(qnts)) check_qnts(qnts)
 
-  # with one panel per statistic, `main` goes above all of the panels
   mains <- if (isTRUE(plots.joined)) rep(NVL(main, ""), nstats) else nmstats
 
   if (method == "l") {
+    # line plots ignored `...` before 2.7.1, so arguments that `plot` does not
+    # know are still dropped rather than passed on to draw a warning
+    known <- setdiff(c(names(formals(plot.default)), names(par(no.readonly = TRUE))),
+                     c("panel.first", "panel.last", "..."))
 
-    qnts_list <- list()
-    means <- list()
-    ylims <- list()
 
-    for (j in seq_len(nstats)) {
-      dataj <- matrix(data[, j, ], nrow = dim(data)[1])
-
-      if (isTRUE(draw_qnts)) {
-        qnts_list[[j]] <- get_qnts(dataj, qnts, qnts.smooth)
-        qnts_list[[j]]$x <- qnts_list[[j]]$x + time.offset
-      }
-
-      if (isTRUE(mean.line)) {
-        means[[j]] <- get_means(dataj, mean.smooth)
-        means[[j]]$x <- means[[j]]$x + time.offset
-      }
+    time <- seq_len(dim(data)[1]) + time.offset
+    dats <- lapply(seq_len(nstats), function(j) matrix(data[, j, ], nrow = dim(data)[1]))
+    bands <- lapply(dats, get_bands, qnts, qnts.smooth, time)
+    means <- if (isTRUE(mean.line)) {
+      lapply(dats, function(dat) {
+        # the line runs through time steps with no data
+        obs <- rowSums(!is.na(dat)) > 0
+        get_means(dat[obs, , drop = FALSE], mean.smooth, time[obs])
+      })
     }
 
-    for (j in seq_len(nstats)) {
+    ## with one panel for all of the statistics, the limits cover all of them
+    ylims <- lapply(seq_len(nstats), function(j) {
       if (!is.null(ylim)) {
-        ylims[[j]] <- ylim
-      } else {
-        limdat <- c(
-          if (isTRUE(plots.joined) && isTRUE(sim.lines)) data,
-          if (isFALSE(plots.joined) && isTRUE(sim.lines)) data[, j, ],
-          if (isTRUE(plots.joined) && isTRUE(mean.line)) sapply(means, `[[`, "y"),
-          if (isFALSE(plots.joined) && isTRUE(mean.line)) means[[j]]$y,
-          if (isTRUE(plots.joined) && isTRUE(draw_qnts)) sapply(qnts_list, `[[`, "y"),
-          if (isFALSE(plots.joined) && isTRUE(draw_qnts)) qnts_list[[j]]$y,
-          if (isTRUE(plots.joined) && isTRUE(targ.line)) targets,
-          if (isFALSE(plots.joined) && isTRUE(targ.line)) targets[j]
-        )
-
-        ylimsj <- suppressWarnings(c(min(limdat, na.rm = TRUE), max(limdat, na.rm = TRUE)))
-
-        if (any(is.infinite(ylimsj))) {
-          ## should both be infinite in this case, indicating no non-missing data to plot;
-          ## set both limits to 0 simply to avoid errors when calling plot below
-          ylimsj <- c(0, 0)
-        } else {
-          ## give +/- 10% buffer in a way that works for signed statistics
-          ylimsj <- pad_range(ylimsj[1], ylimsj[2])
-        }
-
-        ylims[[j]] <- ylimsj
+        return(ylim)
       }
-    }
+      shown <- if (isTRUE(plots.joined)) seq_len(nstats) else j
+      drawn <- c(
+        if (isTRUE(sim.lines)) unlist(dats[shown]),
+        unlist(lapply(means[shown], `[[`, "y")),
+        band_values(bands[shown]),
+        if (isTRUE(targ.line)) targets[shown]
+      )
+      if (all(is.na(drawn))) {
+        return(c(0, 0))
+      }
+      pad_range(min(drawn, na.rm = TRUE), max(drawn, na.rm = TRUE))
+    })
 
     if (isFALSE(plots.joined)) {
-      if (nstats == 1) dimens <- c(1, 1)
-      if (nstats == 2) dimens <- c(1, 2)
-      if (nstats == 3) dimens <- c(1, 3)
-      if (nstats == 4) dimens <- c(2, 2)
-      if (nstats == 5) dimens <- c(2, 3)
-      if (nstats == 6) dimens <- c(2, 3)
-      if (nstats %in% 7:9) dimens <- c(3, 3)
-      if (nstats %in% 10:12) dimens <- c(4, 3)
-      if (nstats %in% 13:16) dimens <- c(4, 4)
-      if (nstats > 16) dimens <- rep(ceiling(sqrt(nstats)), 2)
+      dimens <- panel_dims(nstats)
 
       # Pull graphical parameters
       # Register restore handler BEFORE mutating par() so user state is
       # restored on both normal and error exit (CRAN policy).
-      ops <- list(mar = par()$mar, mfrow = par()$mfrow, mgp = par()$mgp, oma = par()$oma)
+      ops <- panel_pars()
       on.exit(par(ops))
-      par(mar = c(2.5, 2.5, 2, 1), mgp = c(2, 1, 0), mfrow = dimens)
-      if (!is.null(main)) {
-        par(oma = pmax(ops$oma, c(0, 0, 2, 0)))
-      }
+      # the margins widen only for axis titles that the caller asks for
+      par(mar = c(if (nzchar(xlab)) 3.2 else 2.2, if (nzchar(ylab)) 3.4 else 2.6, 2, 0.8),
+          mgp = c(2, 0.6, 0), mfrow = dimens,
+          oma = if (is.null(main)) ops$oma else pmax(ops$oma, c(0, 0, 2, 0)))
     }
 
     ## do actual plotting
     for (j in seq_len(nstats)) {
       if (j == 1 || isFALSE(plots.joined)) {
-        plot(NULL,
-             xlim = xlim,
-             ylim = ylims[[j]],
-             type = "n",
-             xlab = xlab,
-             ylab = ylab,
-             main = mains[j])
+        do.call(plot_frame, c(list(xlim, ylims[[j]], xlab, ylab, mains[j], grid), dot_values(known, ...)),
+                quote = TRUE)
       }
-      dataj <- matrix(data[, j, ], nrow = dim(data)[1])
-
-      if (isTRUE(draw_qnts)) {
-        polygon(qnts_list[[j]]$x, qnts_list[[j]]$y, col = qnts.col[j], border = NA)
-      }
+      draw_bands(bands[[j]], qnts.col[j], qnts.alpha)
 
       if (isTRUE(sim.lines)) {
-        apply(dataj,
+        apply(dats[[j]],
               2,
               function(y) {
-                lines(which(!is.na(y)) + time.offset, y[!is.na(y)],
+                lines(which(!is.na(y)) + time.offset, y[!is.na(y)], type = line_type(y), pch = 16,
                       lwd = sim.lwd, col = sim.col[j])
               })
       }
@@ -236,6 +200,8 @@ plot_stats_table <- function(data, nmstats, method,
       if (isTRUE(mean.line)) {
         lines(means[[j]]$x,
               means[[j]]$y,
+              type = line_type(means[[j]]$y),
+              pch = 16,
               lwd = mean.lwd,
               col = mean.col[j],
               lty = mean.lty)
@@ -247,23 +213,15 @@ plot_stats_table <- function(data, nmstats, method,
                lwd = targ.lwd,
                col = targ.col[j])
       }
-
-      if (isTRUE(grid) && isFALSE(plots.joined)) {
-        grid()
-      }
     }
 
     if (isFALSE(plots.joined) && !is.null(main)) {
       mtext(main, side = 3, outer = TRUE, font = 2, line = 0.4)
     }
 
-    if (isTRUE(grid) && isTRUE(plots.joined)) {
-      grid()
-    }
-
     if (isTRUE(draw_legend)) {
-      legend("topleft", legend = nmstats, lwd = 2,
-             col = sim.col[1:nstats], cex = 0.75, bg = "white")
+      place_legend(c(means, unlist(bands, recursive = FALSE)), legend = nmstats, lwd = 2,
+                   col = if (isTRUE(mean.line)) mean.col else sim.col, cex = 0.8)
     }
   }
 
@@ -272,17 +230,58 @@ plot_stats_table <- function(data, nmstats, method,
     data <- matrix(aperm(data, c(1, 3, 2)), nrow = dim(data)[1] * dim(data)[3])
     colnames(data) <- nmstats
 
-    boxplot(data, xlab = xlab, ylab = ylab, main = NVL(main, ""),
-            ylim = NVL(ylim, range(data, targets, na.rm = TRUE)), ...)
+    dots <- list(...)
+    own <- own_axes(names(dots)) || par("las") > 1 ||
+      any(c("at", "horizontal", "show.names") %in% names(dots))
+    box.args <- modifyList(
+      list(xlab = xlab, ylab = ylab, main = NVL(main, ""), frame.plot = FALSE, axes = own,
+           col = "#B2D5E8", border = "grey30", lty = 1, pch = 16,
+           outcol = adjustcolor("grey30", 0.3), outcex = 0.5, boxwex = 0.5),
+      dots
+    )
+    box.args$ylim <- NVL(ylim, range(data, targets, na.rm = TRUE))
+    box.args$xlim <- xlim.arg
 
-    for (j in seq_len(nstats)) {
-      points(x = j, y = targets[j],
-             pch = 16, cex = 1.5, col = "blue")
-
-      ## Grid
-      if (isTRUE(grid)) {
-        grid()
-      }
+    ## the window first, then the grid, then the boxes on top of it
+    add <- isTRUE(dots$add)
+    if (!add) {
+      inks <- c("col", "border", "boxcol", "boxfill", "medcol", "medbg", "whiskcol", "staplecol", "outcol", "outbg")
+      unseen <- setNames(rep(list("transparent"), length(inks)), inks)
+      do.call(boxplot, c(list(data), modifyList(box.args, unseen)), quote = TRUE)
     }
+    if (!add && !own) {
+      draw_axis(2, dots[names(dots) %in% axis_args])
+      ## the labels shrink so that every statistic is named
+      labels <- NVL(dots$names, nmstats)
+      room <- 0.95 * par("pin")[1] / (diff(par("usr")[1:2]))
+      cex <- min(NVL(dots$cex.axis, par("cex.axis")), room / max(strwidth(labels, units = "inches")))
+      axis(1, at = seq_len(nstats), labels = FALSE, lwd = 0, lwd.ticks = 0.8, col.ticks = "grey60", tcl = -0.3)
+      mtext(labels, side = 1, at = seq_len(nstats), line = 0.8, cex = cex * par("cex"),
+            col = NVL(dots$col.axis, par("col.axis")), font = NVL(dots$font.axis, par("font.axis")))
+    }
+    if (!add) {
+      plot_grid(grid)
+    }
+    do.call(boxplot, c(list(data), modifyList(box.args, list(add = TRUE, axes = FALSE))), quote = TRUE)
+    at <- NVL(dots$at, seq_len(nstats))
+    horiz <- isTRUE(dots$horizontal)
+    points(x = if (horiz) targets else at, y = if (horiz) at else targets,
+           pch = 18, cex = 1.6, col = epi_colors(2)[2])
   }
+}
+
+## The settings to restore after a layout with several panels. Restoring `mfrow`
+## resets `cex` and `mex`, so they come after it.
+panel_pars <- function() {
+  par(c("mfrow", "cex", "mex", "mar", "mgp", "oma"))
+}
+
+## Rows and columns of a layout with `n` panels
+panel_dims <- function(n) {
+  if (n <= 3) return(c(1, n))
+  if (n == 4) return(c(2, 2))
+  if (n <= 6) return(c(2, 3))
+  if (n <= 9) return(c(3, 3))
+  if (n <= 12) return(c(4, 3))
+  rep(ceiling(sqrt(n)), 2)
 }

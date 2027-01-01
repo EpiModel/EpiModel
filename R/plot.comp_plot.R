@@ -73,6 +73,10 @@ comp_plot.icm <- function(x, at = 1, digits = 3, ...) {
   dis.type <- x$control$type
   vital <- x$param$vital
 
+  if (is.null(dis.type)) {
+    stop("comp_plot supports the built-in SI, SIR, and SIS models only")
+  }
+
   # Standardize groups
   if (inherits(x, "icm")) {
     groups <- x$param$groups
@@ -171,6 +175,9 @@ comp_plot.dcm <- function(x, at = 1, digits = 3, run = 1, ...) {
   vital <- x$param$vital
 
   ## Errors
+  if (!is.null(x$control$new.mod)) {
+    stop("comp_plot supports the built-in SI, SIR, and SIS models only")
+  }
   if (groups != 1) {
     stop("Only 1-group dcm models currently supported")
   }

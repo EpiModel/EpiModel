@@ -21,12 +21,37 @@ df2epi <- function(x) {
   )
 }
 
+## The parts of a model that the epidemic plots read, from its data frame
+epi_from_df <- function(x) {
+  list(
+    epi = df2epi(x),
+    param = list(groups = if (any(grepl("\\.num\\.g2$", names(x)))) 2 else 1),
+    control = list(
+      nsteps = max(x$time) - min(x$time) + 1L,
+      epi.start = min(x$time),
+      nsims = length(unique(x$sim))
+    )
+  )
+}
+
+## Positions of the simulations numbered `sims` in a data frame, which may hold
+## only some of the simulations of the model
+match_sims <- function(sims, x) {
+  ids <- unique(x$sim)
+  if (!all(sims %in% ids)) {
+    stop("sims must be among the simulations in the data frame", call. = FALSE)
+  }
+  if (!is.null(sims)) match(sims, ids)
+}
+
 #' @title Plot Epidemic Model Results From a Netsim Data.Frame
 #'
 #' @description This function is a wrapper around `plot.netsim` accepting a
 #'   `data.frame` obtain with `as.data.frame(netsim_object)`.
 #'
 #' @param x A `data.frame` obtain with `as.data.frame(netsim_object)`.
+#' @param add If `TRUE`, new plot window is not called and lines are added
+#'        to existing plot window.
 #' @inheritParams plot.netsim
 #'
 #' @method plot epi.data.frame
@@ -36,32 +61,14 @@ df2epi <- function(x) {
 plot.epi.data.frame <- function(x, y = NULL, sims = NULL, legend = NULL,
                                 mean.col = NULL, qnts.col = NULL, sim.lwd = NULL,
                                 sim.col = NULL, sim.alpha = NULL, popfrac = FALSE,
-                                qnts = 0.5, qnts.alpha = 0.5, qnts.smooth = TRUE,
+                                qnts = 0.5, qnts.alpha = 0.3, qnts.smooth = TRUE,
                                 mean.line = TRUE, mean.smooth = TRUE, add = FALSE,
-                                mean.lwd = 2, mean.lty = 1, xlim = NULL,
+                                mean.lwd = 2, mean.lty = NULL, xlim = NULL,
                                 ylim = NULL, main = NULL, xlab = NULL, ylab = NULL,
-                                sim.lines = FALSE, grid = FALSE, leg.cex = 0.8,
+                                sim.lines = FALSE, grid = NULL, leg.cex = 0.8,
                                 ...) {
-  ## `sims` refers to the simulation numbers in the data frame, which may hold
-  ## only some of the simulations of the model
-  ids <- unique(x$sim)
-  if (!is.null(sims)) {
-    if (!all(sims %in% ids)) {
-      stop("sims must be among the simulations in the data frame")
-    }
-    sims <- match(sims, ids)
-  }
-  ntemp <- list(
-    epi = df2epi(x),
-    param = list(groups = if (any(grepl("\\.num\\.g2$", names(x)))) 2 else 1),
-    control = list(
-      nsteps = max(x$time) - min(x$time) + 1L,
-      epi.start = min(x$time),
-      nsims = length(ids)
-    )
-  )
-  plot_netsim_epi(
-    ntemp, y, sims, legend, mean.col, qnts.col, sim.lwd, sim.col, sim.alpha,
+  plot_epi(
+    epi_from_df(x), y, match_sims(sims, x), legend, mean.col, qnts.col, sim.lwd, sim.col, sim.alpha,
     popfrac, qnts, qnts.alpha, qnts.smooth, mean.line, mean.smooth, add,
     mean.lwd, mean.lty, xlim, ylim, main, xlab, ylab, sim.lines, grid,
     leg.cex, ...
