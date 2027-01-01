@@ -55,6 +55,9 @@ trees with separate root nodes), this function will return a list of
 class `multiPhylo`, each element of which is a `phylo` object. See
 [`ape::read.tree()`](https://rdrr.io/pkg/ape/man/read.tree.html).
 
+Each person can be infected only once in a tree, so a `transmat` with
+reinfection, as in SIS models, is an error.
+
 ## Examples
 
 ``` r

@@ -7,7 +7,7 @@ from [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md) or
 ## Usage
 
 ``` r
-geom_bands(mapping, lower = 0.25, upper = 0.75, alpha = 0.25, ...)
+geom_bands(mapping = NULL, lower = 0.25, upper = 0.75, alpha = 0.25, ...)
 ```
 
 ## Arguments

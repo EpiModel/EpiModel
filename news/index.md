@@ -233,6 +233,48 @@
   layer when `tergmLite = FALSE`, which raised statistics such as
   `isolates` and lowered `meandeg`
   ([\#1167](https://github.com/EpiModel/EpiModel/issues/1167)).
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a data
+  frame from
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) no
+  longer depends on the order of the rows, works with any subset of the
+  simulations, and includes group 2 by default
+  ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  and
+  [`netdx()`](https://epimodel.github.io/EpiModel/reference/netdx.md)
+  models now draws the requested network statistic when an earlier one
+  has no data; it previously drew a different one
+  ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- In network and diagnostic plots, `main` is no longer ignored, nor is
+  `sim.col` with one statistic or `ylim` in box plots, whose default
+  limits now include the targets
+  ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- A single `col`, `mean.col`, or `qnts.col` now applies to every line in
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), which
+  previously left some lines out, and `lwd` can differ by compartment
+  for [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md)
+  models ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- The default limits of
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) no longer cut
+  off negative values, and for
+  [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) models
+  they now fit outputs below 1, such as rates
+  ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- Smoothed means and quantile bands now stay within the range of the
+  data; they could previously show negative counts
+  ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- [`as.phylo.transmat()`](https://epimodel.github.io/EpiModel/reference/as.phylo.transmat.md)
+  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+  transmission matrix now stop with a clear error when the matrix
+  includes reinfection, which cannot be drawn as a tree
+  ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- [`comp_plot()`](https://epimodel.github.io/EpiModel/reference/comp_plot.md)
+  keeps the panels set with `par(mfrow = )`, and
+  [`geom_bands()`](https://epimodel.github.io/EpiModel/reference/geom_bands.md)
+  works when the aesthetics are set in
+  [`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html)
+  ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
 
 ### OTHER
 
