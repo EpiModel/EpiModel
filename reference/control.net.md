@@ -196,8 +196,11 @@ control.net(
 
   A character vector of length 1 containing a nodal attribute for which
   subgroup stratified prevalence summary statistics are calculated. This
-  nodal attribute must be contained in the network model formation
-  formula, otherwise it is ignored.
+  is usually a vertex attribute of the network passed to
+  [`netest`](https://epimodel.github.io/EpiModel/reference/netest.md);
+  it is ignored while no node has a value for it. A value that first
+  appears during the simulation, such as with new arrivals, is counted
+  from then on, with a count of 0 at the earlier time steps.
 
 - initialize.FUN:
 

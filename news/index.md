@@ -278,6 +278,12 @@
   stopped with an error after the last simulation or left the variable
   out of [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
   ([\#1177](https://github.com/EpiModel/EpiModel/issues/1177)).
+- With `epi.by`,
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now counts people whose value of the attribute first appears after the
+  start, such as new arrivals; they were previously left out of the
+  counts by value without a warning
+  ([\#1199](https://github.com/EpiModel/EpiModel/issues/1199)).
 - [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
   no longer counts departed nodes in the network statistics of a clique
   layer when `tergmLite = FALSE`, which raised statistics such as
