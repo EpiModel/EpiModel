@@ -53,6 +53,8 @@ dat <- set_network(dat, network = 1, nw = nw)
 
 These accessors handle the tergmLite vs. full-mode distinction internally, so your module code works under both storage modes. In full mode, `get_network()` returns a `networkDynamic` object; in tergmLite mode, it returns a `networkLite`.
 
+Set nodal attributes with `set_attr()`, not on the network object: the values in `dat` are copied over those on the network before it is resimulated and at the end of each time step.
+
 In practice, you rarely need to access network objects directly. Instead, use the edgelist accessor functions described below, which also work correctly under both storage modes.
 
 ### After Simulation
@@ -220,7 +222,7 @@ control <- control.net(type = "SI", nsteps = 100, nsims = 1,
 
 The starting values of the attribute should be consistent with the main layer, and they must be on the network of the first layer in the list, from which `netsim()` reads nodal attributes. The attribute must then be kept current as the layers are resimulated. The `dat.updates` argument of `control.net()` takes a function of `dat`, `at`, and `network` that `netsim()` calls at every time step, including initialization, before the first layer is resimulated (`network = 0`) and after each layer is resimulated (`network = 1, 2, ...`). The function above recomputes `deg.main` after the main layer is redrawn, so that the casual layer is resimulated against the current main partnerships. When each layer depends on the other, the function also recomputes the attribute that summarizes the second layer; the NME chapter covers that case, including how to seed the starting values with `san()`.
 
-This pattern assumes `tergmLite = TRUE`, under which the resimulation reads nodal attributes from `dat`. In full mode, each network object carries its own copy of the nodal attributes, which `nwupdate.net()` refreshes from `dat` once per time step, so an attribute set in `dat.updates` does not reach the next layer's resimulation in the same time step. Because main partnerships begin and end while casual partnerships formed under the earlier value of `deg.main` persist, the cross-layer statistic can drift from its target during the simulation; recording it through `nwstats.formula` shows by how much.
+This pattern assumes `tergmLite = TRUE`, under which the resimulation reads nodal attributes from `dat`. In full mode, each network object carries its own copy of the nodal attributes, which is refreshed from `dat` before the first layer is resimulated, so an attribute set in `dat.updates` does not reach the next layer's resimulation in the same time step. Because main partnerships begin and end while casual partnerships formed under the earlier value of `deg.main` persist, the cross-layer statistic can drift from its target during the simulation; recording it through `nwstats.formula` shows by how much.
 
 ## Clique Layers
 

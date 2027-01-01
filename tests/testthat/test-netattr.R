@@ -174,6 +174,60 @@ test_that("Serosorting model in closed population", {
 })
 
 
+test_that("networks are resimulated with the attributes as modules changed them (#1198)", {
+  skip_on_cran()
+  set.seed(1)
+  n <- 50
+  nw <- network_initialize(n = n)
+  nw <- set_vertex_attribute(nw, "status", rep(c("e", "i"), n / 2))
+  nw <- set_vertex_attribute(nw, "risk", rep(0:1, each = n / 2))
+
+  # both run before `resim_nets()`, as custom modules do by default
+  progress <- function(dat, at) {
+    dat <- set_attr(dat, "status", rep("i", length(get_attr(dat, "status"))))
+    set_attr(dat, "risk", rep(1, length(get_attr(dat, "risk"))))
+  }
+  newcomers <- function(dat, at) {
+    dat <- append_core_attr(dat, at, 5)
+    dat <- append_attr(dat, "status", "e", 5)
+    dat <- append_attr(dat, "infTime", NA, 5)
+    append_attr(dat, "risk", 0, 5)
+  }
+
+  for (duration in c(1, 10)) {
+    est <- netest(nw, ~edges + nodematch("status") + nodematch("risk"), c(60, 59, 30),
+                  dissolution_coefs(~offset(edges), duration), verbose = FALSE)
+    run <- function(...) {
+      control <- control.net(type = NULL, nsteps = 3, nsims = 1, resimulate.network = TRUE,
+                             tergmLite = FALSE, save.run = TRUE, verbose = FALSE, ...)
+      netsim(est, param.net(), init.net(), control)
+    }
+
+    # with one value of each attribute, every edge matches
+    stats <- get_nwstats(run(progress.FUN = progress))[2:3, ]
+    expect_true(all(stats$edges > 0))
+    expect_equal(stats$nodematch.status, stats$edges)
+    expect_equal(stats$nodematch.risk, stats$edges)
+
+    # new edges form on the new values: almost all of them match, against half
+    # of them when they form on the old values
+    swap <- function(dat, at) set_attr(dat, "status", rep(c("e", "i"), each = n / 2))
+    if (duration == 1) {
+      stats <- get_nwstats(run(swap.FUN = swap))[2, ]
+      expect_gt(stats$nodematch.status, 0.75 * stats$edges)
+    }
+
+    # nodes that arrive before the resimulation are not on the network yet
+    sim <- run(progress.FUN = progress, newcomers.FUN = newcomers)
+    stats <- get_nwstats(sim)[2:3, ]
+    expect_equal(stats$nodematch.status[1], stats$edges[1])
+    net <- get_network(sim)
+    expect_equal(network.size(net), n + 10)
+    expect_equal(get_vertex_attribute(net, "status"), rep(c("i", "e"), c(n + 5, 5)))
+    expect_equal(sim$run$sim1$attr$status, rep(c("i", "e"), c(n + 5, 5)))
+  }
+})
+
 test_that("Serosorting model in open population, with tergmLite", {
   skip_on_cran()
   n <- 100
