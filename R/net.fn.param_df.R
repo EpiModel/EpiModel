@@ -39,7 +39,9 @@ list_param.df_types <- function() {
 #'                      expected format.
 #'
 #' @return A list object of class `param.net`, which can be passed to
-#'         [netsim()].
+#'         [netsim()]. It holds only the parameters in the table: [netsim()]
+#'         sets the defaults of [param.net()], such as an `act.rate` of 1, for
+#'         the others.
 #'
 #' @section long.param.df:
 #' It is possible to set input parameters using a specifically formatted
@@ -89,6 +91,11 @@ param.net_from_table <- function(long.param.df) {
 
   # To param.list
   param <- unflatten_params(flat.params)
+  # As in param.net(), this follows from the rates, which may have been added to
+  # or removed from a table made by param.net_to_table()
+  if ("vital" %in% names(param)) {
+    param[["vital"]] <- has_vital_rates(param)
+  }
   class(param) <- c("param.net", "list")
 
   return(param)

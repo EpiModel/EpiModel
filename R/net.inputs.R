@@ -260,18 +260,12 @@ param.net <- function(inf.prob, inter.eff, inter.start, act.rate, rec.rate,
 
   ## Defaults and Checks
   check_m2_suffix(names(p), "param")
-  if (missing(act.rate) && is.null(p[["act.rate"]])) {
-    p[["act.rate"]] <- 1
-  }
-
+  p <- add_param_defaults(p)
+  # from the rates, even if a value of `vital` was given
   p[["vital"]] <- has_vital_rates(p)
   if ("act.rate.g2" %in% names.dot.args) {
     warning("act.rate.g2 parameter was entered. ",
             "If using built-in models, only act.rate parameter will apply.")
-  }
-
-  if (!is.null(p[["inter.eff"]]) && is.null(p[["inter.start"]])) {
-    p[["inter.start"]] <- 1
   }
 
   ## Output
@@ -350,7 +344,7 @@ update_params <- function(param, new.param.list) {
     param[["vital"]] <- !had.vital.rates
   }
 
-  return(param)
+  return(add_inter_start(param))
 }
 
 # The built-in arrivals and departures modules only run when `vital` is `TRUE`:
@@ -358,6 +352,25 @@ update_params <- function(param, new.param.list) {
 vital_rates <- c("a.rate", "ds.rate", "di.rate", "dr.rate")
 has_vital_rates <- function(param) {
   any(vital_rates %in% names(param))
+}
+
+# Set the parameters that have a default and are missing. netsim() does this too,
+# for parameters that come straight from param.net_from_table()
+add_param_defaults <- function(param) {
+  if (!"act.rate" %in% names(param)) {
+    param[["act.rate"]] <- 1
+  }
+  if (!"vital" %in% names(param)) {
+    param[["vital"]] <- has_vital_rates(param)
+  }
+  add_inter_start(param)
+}
+
+add_inter_start <- function(param) {
+  if (!is.null(param[["inter.eff"]]) && is.null(param[["inter.start"]])) {
+    param[["inter.start"]] <- 1
+  }
+  param
 }
 
 
@@ -1014,9 +1027,14 @@ crosscheck.net <- function(x, param, init, control) {
          call. = FALSE)
   }
 
+  if (inherits(param, "param.net")) {
+    param <- add_param_defaults(param)
+  }
+
   if (!is.null(control[["type"]]) && length(control[["user.mods"]]) == 0) {
 
     check_removed_params(param)
+    check_m2_suffix(names(param), "param")
 
     if (control[["start"]] == 1 && control[["skip.check"]] == FALSE) {
 

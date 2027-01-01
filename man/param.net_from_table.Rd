@@ -13,7 +13,9 @@ expected format.}
 }
 \value{
 A list object of class \code{param.net}, which can be passed to
-\code{\link[=netsim]{netsim()}}.
+\code{\link[=netsim]{netsim()}}. It holds only the parameters in the table: \code{\link[=netsim]{netsim()}}
+sets the defaults of \code{\link[=param.net]{param.net()}}, such as an \code{act.rate} of 1, for
+the others.
 }
 \description{
 Sets the epidemic parameters for stochastic network models with
