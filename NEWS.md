@@ -21,14 +21,18 @@
 -   `netsim()` no longer deletes the whole `.checkpoint.dir` after a successful run, only the checkpoint files it wrote and then the directory if it is empty (#1105).
 -   `netsim()` now stops with an error at the start when a control updater sets a module (such as `infection.FUN`) or `module.order`; it previously reported the change and ignored it (#1131).
 -   `netsim()` now skips a parameter or control updater that has no values, which could stop the run, and stops with an error when an updater sets a value to `NULL`, which was ignored (#1179).
+-   Arrival and departure rates added with `update_params()` to parameters that had none are now used; they were previously ignored (#1202).
 -   Fix `dedup_cumulative_edgelist()`, which invented spells across gaps, left overlaps, and closed ongoing spells, so `get_forward_reachable()` and `get_backward_reachable()` could report false paths on its output (#1106).
 -   `netsim()` now stops with an error when a built-in model has `NA` in `init.net(status.vector = )`, which could make the numbers susceptible and infected `NA` at every step, or in `infTime.vector` for an infected node (#1184).
 -   The `"current"` rule of `attr.rules` in `control.net()`, which is the default, no longer counts nodes that have already departed when `tergmLite = FALSE`, so results change for models with both arrivals and departures that use it (#1166).
+-   With `tergmLite = FALSE`, `netsim()` now resimulates the network with the current nodal attributes, as it does with `tergmLite = TRUE`; it previously missed the changes that a custom module made to an attribute in the formation model, such as `status`, earlier in the same time step, so results change for these models (#1198).
 -   When `netsim()` and `icm()` draw the infection times of the people infected at the start from a geometric distribution, these times are now one step earlier, with step 1 as the latest rather than step 2; this changes `infDur` in the transmission matrix, and the results of models that use `by_infection_duration()` (#1178).
 -   In two-group models, `netsim()` now draws the infection times of the people infected at the start from the recovery and departure rates of their own group rather than those of group 1; when the rates differ, this changes the results for a given seed, and the epidemic itself with `by_infection_duration()` (#1186).
+-   In two-group models with an `a.rate.g2`, arrivals into group 2 no longer stop once group 1 is empty (#1200).
 -   `trim_netest()` no longer modifies the `netest` object passed to it when the model was fit with `nested.edapprox = FALSE` or `edapprox = FALSE` (#1107).
 -   The guards for the argument names removed in 2.6.1 now match only the `.m2` suffix, so names such as `area.km2` are accepted, and built-in models of every class now reject `b.rate` and `trans.rate` rather than storing them silently (#1108).
 -   When a `status` attribute on the network infects other nodes than `init.net(status.vector = )`, `netsim()` now ignores the `infTime.vector` too, and it warns when `r.num`, or the split of `i.num` and `i.num.g2` between groups, differs from the network (#1185).
+-   `netsim()` now handles nodes that arrive and depart in the same time step, which can happen when `module.order` has arrivals before departures; it previously stopped with an error or, with `tergmLite = TRUE`, could leave the network with the wrong size (#1201).
 -   `remove_node_attr()` and `delete_attr()` called with an empty ID vector now leave `dat` unchanged instead of dropping every node from every attribute (#1142).
 -   `get_attr()`, `set_attr()`, and `remove_node_attr()` now stop with an error when `posit_ids` holds `NA` or values below 1 (#1143).
 -   `get_sims(sims = "mean")` now leaves out the simulations with a missing or infinite value at the final step; it previously stopped with an unclear error when any value was missing (#1189).
@@ -50,6 +54,7 @@
 -   `summary()` now works for `netsim()` models with `type = NULL`, printing the mean, standard deviation, and quantiles of every epidemic output variable at the time step; it previously stopped with an error (#1133).
 -   `plot()` for `netsim()` and `icm()` models now draws a variable that was recorded at only one time step as a point; it previously stopped with an error or drew nothing (#1188).
 -   `netsim()` now fills an epidemic output variable with `NA` in the simulations, or at the steps after a restart, that do not record it; it previously stopped with an error after the last simulation or left the variable out of `as.data.frame()` (#1177).
+-   With `epi.by`, `netsim()` now counts people whose value of the attribute first appears after the start, such as new arrivals; they were previously left out of the counts by value without a warning (#1199).
 -   `netsim()` no longer counts departed nodes in the network statistics of a clique layer when `tergmLite = FALSE`, which raised statistics such as `isolates` and lowered `meandeg` (#1167).
 -   `plot()` of a data frame from `as.data.frame()` no longer depends on the order of the rows, works with any subset of the simulations, and includes group 2 by default (#1203).
 -   `plot()` for `netsim()` and `netdx()` models now draws the requested network statistic when an earlier one has no data; it previously drew a different one (#1203).

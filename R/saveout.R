@@ -404,6 +404,7 @@ set_obs_periods <- function(dat) {
 #' @export
 #'
 process_out.net <- function(dat_list) {
+  dat_list <- match_epi_by_vals(dat_list)
   for (s in seq_along(dat_list)) {
     # Set output
     if (s == 1) {

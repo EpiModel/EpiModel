@@ -396,11 +396,24 @@ merge_netsim_scenarios_tibble <- function(sim_dir, output_dir, steps_to_keep,
       .data$scenario_name == scenario
     )
 
+    # With `epi.by`, a value of the attribute may have appeared in only some
+    # batches, and the others need its counts before the columns are selected
+    epi_by_vals <- outputs <- NULL
+    if (!is.null(readRDS(scenario_infos$file_path[1])$control$epi.by)) {
+      batches <- future.apply::future_lapply(scenario_infos$file_path, function(file_path) {
+        sim <- readRDS(file_path)
+        list(vals = sim$control$epi.by.vals, outputs = names(sim$epi))
+      })
+      epi_by_vals <- unique(unlist(lapply(batches, `[[`, "vals")))
+      outputs <- unique(unlist(lapply(batches, `[[`, "outputs")))
+    }
+
     df_list <- future.apply::future_lapply(
       seq_len(nrow(scenario_infos)),
       function(i) {
         sc_inf <- scenario_infos[i, ]
         d <- readRDS(sc_inf$file_path) |>
+          add_epi_by_vals_netsim(epi_by_vals, outputs) |>
           dplyr::as_tibble() |>
           dplyr::filter(.data$time >= max(.data$time) - steps_to_keep)
 

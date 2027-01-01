@@ -183,28 +183,23 @@ arrivals.2g.net <- function(dat, at) {
   index <- at - 1
   nOld <- get_epi(dat, "num", index)
   nOldG2 <- get_epi(dat, "num.g2", index)
-  totArr <- nArrivals <- nArrivalsG2 <- 0
 
   # Add Nodes ---------------------------------------------------------------
-  if (nOld > 0) {
+  # Without an `a.rate.g2`, arrivals into both groups depend on the size of group 1
+  nArrivals <- rbinom(1, nOld, a.rate)
+  if (is.na(a.rate.g2)) {
+    nArrivalsG2 <- rbinom(1, nOld, a.rate)
+  } else {
+    nArrivalsG2 <- rbinom(1, nOldG2, a.rate.g2)
+  }
+  totArr <- nArrivals + nArrivalsG2
 
-    if (is.na(a.rate.g2)) {
-      nArrivals <- rbinom(1, nOld, a.rate)
-      nArrivalsG2 <- rbinom(1, nOld, a.rate)
-      totArr <- nArrivals + nArrivalsG2
-    } else {
-      nArrivals <- rbinom(1, nOld, a.rate)
-      nArrivalsG2 <- rbinom(1, nOldG2, a.rate.g2)
-      totArr <- nArrivals + nArrivalsG2
-    }
-
-    if (totArr > 0) {
-      dat <- append_core_attr(dat, at, totArr)
-      dat <- append_attr(dat, "group", 1, nArrivals)
-      dat <- append_attr(dat, "group", 2, nArrivalsG2)
-      dat <- append_attr(dat, "status", "s", totArr)
-      dat <- append_attr(dat, "infTime", NA, totArr)
-    }
+  if (totArr > 0) {
+    dat <- append_core_attr(dat, at, totArr)
+    dat <- append_attr(dat, "group", 1, nArrivals)
+    dat <- append_attr(dat, "group", 2, nArrivalsG2)
+    dat <- append_attr(dat, "status", "s", totArr)
+    dat <- append_attr(dat, "infTime", NA, totArr)
   }
 
   # Output ------------------------------------------------------------------

@@ -124,6 +124,19 @@ initialize.net <- function(x, param, init, control, s) {
     nsteps <- get_control(dat, "nsteps")
     # A tracker that is not recorded again still needs one value per step
     dat$epi <- lapply(dat$epi, padded_vector, size = nsteps)
+
+    epi.by <- get_control(dat, "epi.by", override.null.error = TRUE)
+    if (!identical(as.character(epi.by), as.character(x$control$epi.by))) {
+      dat$run$epi.by.vals <- NULL
+    } else if (!is.null(epi.by) && is.null(x$control$epi.by.vals)) {
+      # EpiModel 2.7.0 counted only the values on the starting network, so the
+      # earlier counts for the other values that nodes have now are not known:
+      # without the counts, prevalence.net() leaves the earlier steps `NA`
+      old_vals <- dat$run$epi.by.vals
+      vals <- get_attr(dat, epi.by, override.null.error = TRUE)
+      dat$run$epi.by.vals <- c(old_vals, setdiff(vals, c(old_vals, NA)))
+    }
+
     dat$stats <- list()
     if (get_control(dat, "save.nwstats")) {
       dat$stats$nwstats <- vector("list", dat$num.nw)

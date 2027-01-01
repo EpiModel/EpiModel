@@ -494,6 +494,14 @@ clique_layer_arrivals <- function(dat, network, new_ids) {
     group <- c(group, rep(NA, n - length(group)))
   }
 
+  ## an arrival that departed in the same step has no group
+  departed <- new_ids[active[new_ids] == 0]
+  group[departed] <- NA
+  new_ids <- setdiff(new_ids, departed)
+  if (length(new_ids) == 0) {
+    return(set_attr(dat, group.attr, group))
+  }
+
   ## the rule sets the group of every arrival, replacing a value that
   ## attr.rules or a custom arrivals module gave it; an isolate has no group
   if (rule == "isolate") {

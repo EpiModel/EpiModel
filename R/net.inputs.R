@@ -265,10 +265,7 @@ param.net <- function(inf.prob, inter.eff, inter.start, act.rate, rec.rate,
     p[["act.rate"]] <- 1
   }
 
-  p[["vital"]] <- !missing(a.rate) | !is.null(p[["a.rate"]]) |
-    !missing(ds.rate) | !is.null(p[["ds.rate"]]) |
-    !missing(di.rate) | !is.null(p[["di.rate"]]) |
-    !missing(dr.rate) | !is.null(p[["dr.rate"]])
+  p[["vital"]] <- has_vital_rates(p)
   if ("act.rate.g2" %in% names.dot.args) {
     warning("act.rate.g2 parameter was entered. ",
             "If using built-in models, only act.rate parameter will apply.")
@@ -343,11 +340,25 @@ update_params <- function(param, new.param.list) {
     stop("new.param.list should be object of class list")
   }
 
+  had.vital.rates <- has_vital_rates(param)
   for (ii in seq_along(new.param.list)) {
     param[[names(new.param.list)[ii]]] <- new.param.list[[ii]]
   }
 
+  # Only when the first rate is added or the last one removed, so that a value
+  # of `vital` set by the user is kept
+  if (has_vital_rates(param) != had.vital.rates && !"vital" %in% names(new.param.list)) {
+    param[["vital"]] <- !had.vital.rates
+  }
+
   return(param)
+}
+
+# The built-in arrivals and departures modules only run when `vital` is `TRUE`:
+# when the parameters hold at least one of these rates
+vital_rates <- c("a.rate", "ds.rate", "di.rate", "dr.rate")
+has_vital_rates <- function(param) {
+  any(vital_rates %in% names(param))
 }
 
 
@@ -512,8 +523,10 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #' @param attr.rules A list containing the  rules for setting the attributes of incoming nodes, with
 #'        one list element per attribute to be set (see details below).
 #' @param epi.by A character vector of length 1 containing a nodal attribute for which subgroup
-#'        stratified prevalence summary statistics are calculated. This nodal attribute must be
-#'        contained in the network model formation formula, otherwise it is ignored.
+#'        stratified prevalence summary statistics are calculated. This is usually a vertex attribute
+#'        of the network passed to [`netest`]; it is ignored while no node has a value for it. A value
+#'        that first appears during the simulation, such as with new arrivals, is counted from then on,
+#'        with a count of 0 at the earlier time steps.
 #' @param initialize.FUN Module to initialize the model at time 1, with the default function of
 #'        [`initialize.net`].
 #' @param departures.FUN Module to simulate departure or exit, with the default function of

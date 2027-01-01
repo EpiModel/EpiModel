@@ -236,6 +236,18 @@ merge.netsim <- function(
     keep.raw.records = keep.raw.records
   )
 
+  # A value of the `epi.by` attribute may have appeared in only one of them
+  if (identical(x$control$epi.by, y$control$epi.by)) {
+    epi_by_vals <- c(x$control$epi.by.vals, y$control$epi.by.vals)
+    outputs <- c(names(x$epi), names(y$epi))
+    x <- add_epi_by_vals_netsim(x, epi_by_vals, outputs)
+    y <- add_epi_by_vals_netsim(y, epi_by_vals, outputs)
+    if (is.null(y$control$epi.by.vals)) {
+      # the output is then like `y`, from EpiModel 2.7.0
+      x$control$epi.by.vals <- NULL
+    }
+  }
+
   similar_components <- check_similar_sim(x, y)
 
   # Check that `param` and `control` are identical if `param.error == TRUE`
@@ -267,7 +279,8 @@ merge.netsim <- function(
       ".traceback.on.error",
       ".dump.frame.on.error"
     )
-    skip_controls <- c(exec_controls, fmla_controls)
+    # `epi.by.vals` is a result, and can be in another order
+    skip_controls <- c(exec_controls, fmla_controls, "epi.by.vals")
     check_controls <- identical(
       x$control[setdiff(names(x$control), skip_controls)],
       y$control[setdiff(names(y$control), skip_controls)]

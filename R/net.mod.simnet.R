@@ -330,6 +330,13 @@ resim_nets <- function(dat, at) {
     dat <- edges_correct(dat, at)
     dat <- update_sim_num(dat)
 
+    ## the networks hold the attributes as nwupdate.net() left them: copy the
+    ## ones that modules have changed since. Nodes that arrived since then are
+    ## not on the networks yet, and their values, the last ones, are left out.
+    if (get_control(dat, "tergmLite") == FALSE) {
+      dat <- copy_datattr_to_nwattr(dat)
+    }
+
     ## network resimulation
     dat.updates <- NVL(get_control(dat, "dat.updates"), function(dat, ...) dat)
     dat <- dat.updates(dat = dat, at = at, network = 0L)
