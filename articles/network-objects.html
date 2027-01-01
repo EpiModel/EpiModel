@@ -160,6 +160,9 @@ manipulating network objects directly.</p>
 internally, so your module code works under both storage modes. In full
 mode, <code><a href="../reference/get_network.html">get_network()</a></code> returns a <code>networkDynamic</code>
 object; in tergmLite mode, it returns a <code>networkLite</code>.</p>
+<p>Set nodal attributes with <code><a href="../reference/get_attr.html">set_attr()</a></code>, not on the network
+object: the values in <code>dat</code> are copied over those on the
+network before it is resimulated and at the end of each time step.</p>
 <p>In practice, you rarely need to access network objects directly.
 Instead, use the edgelist accessor functions described below, which also
 work correctly under both storage modes.</p>
@@ -433,8 +436,8 @@ case, including how to seed the starting values with
 <p>This pattern assumes <code>tergmLite = TRUE</code>, under which the
 resimulation reads nodal attributes from <code>dat</code>. In full mode,
 each network object carries its own copy of the nodal attributes, which
-<code><a href="../reference/nwupdate.net.html">nwupdate.net()</a></code> refreshes from <code>dat</code> once per
-time step, so an attribute set in <code>dat.updates</code> does not
+is refreshed from <code>dat</code> before the first layer is
+resimulated, so an attribute set in <code>dat.updates</code> does not
 reach the next layer’s resimulation in the same time step. Because main
 partnerships begin and end while casual partnerships formed under the
 earlier value of <code>deg.main</code> persist, the cross-layer

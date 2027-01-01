@@ -115,6 +115,13 @@
   departed when `tergmLite = FALSE`, so results change for models with
   both arrivals and departures that use it
   ([\#1166](https://github.com/EpiModel/EpiModel/issues/1166)).
+- With `tergmLite = FALSE`,
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now resimulates the network with the current nodal attributes, as it
+  does with `tergmLite = TRUE`; it previously missed the changes that a
+  custom module made to an attribute in the formation model, such as
+  `status`, earlier in the same time step, so results change for these
+  models ([\#1198](https://github.com/EpiModel/EpiModel/issues/1198)).
 - When
   [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
   and [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md)

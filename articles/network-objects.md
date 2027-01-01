@@ -67,6 +67,11 @@ mode,
 returns a `networkDynamic` object; in tergmLite mode, it returns a
 `networkLite`.
 
+Set nodal attributes with
+[`set_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md),
+not on the network object: the values in `dat` are copied over those on
+the network before it is resimulated and at the end of each time step.
+
 In practice, you rarely need to access network objects directly.
 Instead, use the edgelist accessor functions described below, which also
 work correctly under both storage modes.
@@ -375,9 +380,8 @@ the starting values with `san()`.
 
 This pattern assumes `tergmLite = TRUE`, under which the resimulation
 reads nodal attributes from `dat`. In full mode, each network object
-carries its own copy of the nodal attributes, which
-[`nwupdate.net()`](https://epimodel.github.io/EpiModel/reference/nwupdate.net.md)
-refreshes from `dat` once per time step, so an attribute set in
+carries its own copy of the nodal attributes, which is refreshed from
+`dat` before the first layer is resimulated, so an attribute set in
 `dat.updates` does not reach the next layer’s resimulation in the same
 time step. Because main partnerships begin and end while casual
 partnerships formed under the earlier value of `deg.main` persist, the
