@@ -24,7 +24,7 @@ plot(
   mean.lty = 1,
   qnts = 0.5,
   qnts.col = NULL,
-  qnts.alpha = 0.5,
+  qnts.alpha = 0.3,
   qnts.smooth = TRUE,
   targ.line = TRUE,
   targ.col = NULL,
@@ -32,7 +32,7 @@ plot(
   targ.lty = 2,
   plots.joined = NULL,
   legend = NULL,
-  grid = FALSE,
+  grid = NULL,
   xlim = NULL,
   xlab = NULL,
   ylim = NULL,
@@ -87,8 +87,7 @@ plot(
 
 - sim.lines:
 
-  If `TRUE`, plot individual simulation lines. Default is to plot lines
-  for one-group models but not for two-group models.
+  If `TRUE`, plot individual simulation lines.
 
 - sim.col:
 
@@ -104,7 +103,10 @@ plot(
 
 - mean.smooth:
 
-  If `TRUE`, use a loess smoother on the mean line.
+  If `TRUE`, smooth the mean line with Friedman's super smoother (see
+  [`stats::supsmu()`](https://rdrr.io/r/stats/supsmu.html)), which
+  lowers sharp peaks slightly. Use `FALSE` to plot the mean at each time
+  step.
 
 - mean.col:
 
@@ -116,13 +118,14 @@ plot(
 
 - mean.lty:
 
-  Line type for mean lines.
+  Line type for mean lines. The default is solid, and dashed for the
+  second group in the default plot of a two-group model.
 
 - qnts:
 
   If numeric, plot polygon of simulation quantiles based on the range
-  implied by the argument (see details). If `FALSE`, suppress polygon
-  from plot.
+  implied by the argument (see details). A vector plots one polygon for
+  each range. If `FALSE`, suppress polygon from plot.
 
 - qnts.col:
 
@@ -135,7 +138,7 @@ plot(
 
 - qnts.smooth:
 
-  If `TRUE`, use a loess smoother on quantile polygons.
+  If `TRUE`, smooth the edges of the quantile polygons in the same way.
 
 - targ.line:
 
@@ -166,9 +169,10 @@ plot(
 
 - grid:
 
-  If `TRUE`, a grid is added to the background of plot (see
-  [`grid()`](https://rdrr.io/r/graphics/grid.html) for details), with
-  default of nx by ny.
+  The default, `NULL`, draws light horizontal grid lines behind the
+  data. If `TRUE`, vertical lines are added (see
+  [`grid()`](https://rdrr.io/r/graphics/grid.html)), and if `FALSE`
+  there is no grid.
 
 - xlim:
 

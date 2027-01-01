@@ -21,14 +21,14 @@ plot(
   mean.smooth = TRUE,
   mean.col = NULL,
   mean.lwd = 2,
-  mean.lty = 1,
+  mean.lty = NULL,
   qnts = 0.5,
   qnts.col = NULL,
-  qnts.alpha = 0.5,
+  qnts.alpha = 0.3,
   qnts.smooth = TRUE,
   legend = NULL,
   leg.cex = 0.8,
-  grid = FALSE,
+  grid = NULL,
   add = FALSE,
   xlim = NULL,
   ylim = NULL,
@@ -47,7 +47,7 @@ plot(
 
 - y:
 
-  Output compartments or flows from `icm` object to plot. ——-
+  Output compartments or flows from `icm` object to plot.
 
 - popfrac:
 
@@ -56,8 +56,7 @@ plot(
 
 - sim.lines:
 
-  If `TRUE`, plot individual simulation lines. Default is to plot lines
-  for one-group models but not for two-group models.
+  If `TRUE`, plot individual simulation lines.
 
 - sims:
 
@@ -84,7 +83,10 @@ plot(
 
 - mean.smooth:
 
-  If `TRUE`, use a loess smoother on the mean line.
+  If `TRUE`, smooth the mean line with Friedman's super smoother (see
+  [`stats::supsmu()`](https://rdrr.io/r/stats/supsmu.html)), which
+  lowers sharp peaks slightly. Use `FALSE` to plot the mean at each time
+  step.
 
 - mean.col:
 
@@ -96,13 +98,14 @@ plot(
 
 - mean.lty:
 
-  Line type for mean lines.
+  Line type for mean lines. The default is solid, and dashed for the
+  second group in the default plot of a two-group model.
 
 - qnts:
 
   If numeric, plot polygon of simulation quantiles based on the range
-  implied by the argument (see details). If `FALSE`, suppress polygon
-  from plot.
+  implied by the argument (see details). A vector plots one polygon for
+  each range. If `FALSE`, suppress polygon from plot.
 
 - qnts.col:
 
@@ -115,7 +118,7 @@ plot(
 
 - qnts.smooth:
 
-  If `TRUE`, use a loess smoother on quantile polygons.
+  If `TRUE`, smooth the edges of the quantile polygons in the same way.
 
 - legend:
 
@@ -127,9 +130,10 @@ plot(
 
 - grid:
 
-  If `TRUE`, a grid is added to the background of plot (see
-  [`grid()`](https://rdrr.io/r/graphics/grid.html) for details), with
-  default of nx by ny.
+  The default, `NULL`, draws light horizontal grid lines behind the
+  data. If `TRUE`, vertical lines are added (see
+  [`grid()`](https://rdrr.io/r/graphics/grid.html)), and if `FALSE`
+  there is no grid.
 
 - add:
 
@@ -193,11 +197,19 @@ analyze.
 The quantiles show the range of outcome values within a certain
 specified quantile range. By default, the interquartile range is shown:
 that is the middle 50\\ middle 95\\ where they are plotted by default,
-specify `qnts=FALSE`.
+specify `qnts=FALSE`. To show both ranges, with the wider one lighter,
+specify `qnts=c(0.5, 0.95)`.
+
+The default colors are those of
+[`epi_colors()`](https://epimodel.github.io/EpiModel/reference/epi_colors.md).
+In the default plot of a two-group model, the lines of the second group
+are dashed. To compare several models, plot a list of them (see
+[`plot.list()`](https://epimodel.github.io/EpiModel/reference/plot.list.md)).
 
 ## See also
 
-[`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md)
+[`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md),
+[`plot.list()`](https://epimodel.github.io/EpiModel/reference/plot.list.md)
 
 ## Examples
 

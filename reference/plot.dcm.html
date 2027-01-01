@@ -93,7 +93,7 @@ epidemic model solved with <code><a href="dcm.html">dcm()</a></code>.</p>
 <span>  legend <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  leg.name <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  leg.cex <span class="op">=</span> <span class="fl">0.8</span>,</span>
-<span>  grid <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  grid <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  add <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  main <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  xlim <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -161,8 +161,9 @@ determined automatically based on the <code>y</code> input.</p></dd>
 
 
 <dt id="arg-grid">grid<a class="anchor" aria-label="anchor" href="#arg-grid"></a></dt>
-<dd><p>If <code>TRUE</code>, a grid is added to the background of plot
-(see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code> for details), with default of nx by ny.</p></dd>
+<dd><p>The default, <code>NULL</code>, draws light horizontal grid lines behind the
+data. If <code>TRUE</code>, vertical lines are added (see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code>), and if
+<code>FALSE</code> there is no grid.</p></dd>
 
 
 <dt id="arg-add">add<a class="anchor" aria-label="anchor" href="#arg-add"></a></dt>
@@ -224,10 +225,9 @@ size.</p></li>
     <h2 id="color-palettes">Color Palettes<a class="anchor" aria-label="anchor" href="#color-palettes"></a></h2>
 
 
-<p>Since <code><a href="dcm.html">dcm()</a></code> supports multiple run sensitivity models, plotting
-the results of such models uses a complex color scheme for distinguishing
-runs. This is accomplished using the <code><a href="https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html" class="external-link">RColorBrewer::RColorBrewer</a></code> color
-palettes, which include a range of linked colors using named palettes. For
+<p>The default colors of compartments are those of <code><a href="epi_colors.html">epi_colors()</a></code>. The default
+colors of the runs of a sensitivity analysis go from dark to light as the
+value of the parameter that varies goes up. For other colors with
 <code>plot.dcm</code>, one may either specify a brewer color palette listed in
 <code><a href="https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html" class="external-link">RColorBrewer::brewer.pal.info</a></code>, or, alternatively, a vector of standard R
 colors (named, hexidecimal, or positive integers; see <code><a href="https://rdrr.io/r/grDevices/col2rgb.html" class="external-link">col2rgb()</a></code>).</p>
@@ -247,7 +247,7 @@ override those names with the <code>leg.name</code> argument.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="dcm.html">dcm()</a></code>, <code><a href="https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html" class="external-link">RColorBrewer::brewer.pal.info</a></code></p></div>
+    <div class="dont-index"><p><code><a href="dcm.html">dcm()</a></code>, <code><a href="plot.list.html">plot.list()</a></code>, <code><a href="https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html" class="external-link">RColorBrewer::brewer.pal.info</a></code></p></div>
     </div>
 
     <div class="section level2">

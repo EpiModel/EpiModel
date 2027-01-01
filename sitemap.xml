@@ -69,6 +69,7 @@
 <url><loc>https://epimodel.github.io/EpiModel/reference/edgelist_censor.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/edges_correct.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/edges_correct_eligible.html</loc></url>
+<url><loc>https://epimodel.github.io/EpiModel/reference/epi_colors.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/epi_trackers.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/epiweb.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/format_param.html</loc></url>
@@ -161,6 +162,7 @@
 <url><loc>https://epimodel.github.io/EpiModel/reference/plot.dcm.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/plot.epi.data.frame.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/plot.icm.html</loc></url>
+<url><loc>https://epimodel.github.io/EpiModel/reference/plot.list.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/plot.netdx.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/plot.netsim.html</loc></url>
 <url><loc>https://epimodel.github.io/EpiModel/reference/plot.transmat.html</loc></url>

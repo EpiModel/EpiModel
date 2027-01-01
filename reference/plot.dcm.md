@@ -20,7 +20,7 @@ plot(
   legend = NULL,
   leg.name = NULL,
   leg.cex = 0.8,
-  grid = FALSE,
+  grid = NULL,
   add = FALSE,
   main = "",
   xlim = NULL,
@@ -86,9 +86,10 @@ plot(
 
 - grid:
 
-  If `TRUE`, a grid is added to the background of plot (see
-  [`grid()`](https://rdrr.io/r/graphics/grid.html) for details), with
-  default of nx by ny.
+  The default, `NULL`, draws light horizontal grid lines behind the
+  data. If `TRUE`, vertical lines are added (see
+  [`grid()`](https://rdrr.io/r/graphics/grid.html)), and if `FALSE`
+  there is no grid.
 
 - add:
 
@@ -153,13 +154,11 @@ rules:
 
 ## Color Palettes
 
-Since [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md)
-supports multiple run sensitivity models, plotting the results of such
-models uses a complex color scheme for distinguishing runs. This is
-accomplished using the
-[`RColorBrewer::RColorBrewer`](https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html)
-color palettes, which include a range of linked colors using named
-palettes. For `plot.dcm`, one may either specify a brewer color palette
+The default colors of compartments are those of
+[`epi_colors()`](https://epimodel.github.io/EpiModel/reference/epi_colors.md).
+The default colors of the runs of a sensitivity analysis go from dark to
+light as the value of the parameter that varies goes up. For other
+colors with `plot.dcm`, one may either specify a brewer color palette
 listed in
 [`RColorBrewer::brewer.pal.info`](https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html),
 or, alternatively, a vector of standard R colors (named, hexidecimal, or
@@ -180,6 +179,7 @@ override those names with the `leg.name` argument.
 ## See also
 
 [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md),
+[`plot.list()`](https://epimodel.github.io/EpiModel/reference/plot.list.md),
 [`RColorBrewer::brewer.pal.info`](https://rdrr.io/pkg/RColorBrewer/man/ColorBrewer.html)
 
 ## Examples

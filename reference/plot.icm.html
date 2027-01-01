@@ -94,14 +94,14 @@ model simulated with <code><a href="icm.html">icm()</a></code>.</p>
 <span>  mean.smooth <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  mean.col <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  mean.lwd <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  mean.lty <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  mean.lty <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  qnts <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  qnts.col <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  qnts.alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  qnts.alpha <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>  qnts.smooth <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  legend <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  leg.cex <span class="op">=</span> <span class="fl">0.8</span>,</span>
-<span>  grid <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  grid <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  add <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  xlim <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ylim <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -121,7 +121,7 @@ model simulated with <code><a href="icm.html">icm()</a></code>.</p>
 
 
 <dt id="arg-y">y<a class="anchor" aria-label="anchor" href="#arg-y"></a></dt>
-<dd><p>Output compartments or flows from <code>icm</code> object to plot. ——-</p></dd>
+<dd><p>Output compartments or flows from <code>icm</code> object to plot.</p></dd>
 
 
 <dt id="arg-popfrac">popfrac<a class="anchor" aria-label="anchor" href="#arg-popfrac"></a></dt>
@@ -130,8 +130,7 @@ model simulated with <code><a href="icm.html">icm()</a></code>.</p>
 
 
 <dt id="arg-sim-lines">sim.lines<a class="anchor" aria-label="anchor" href="#arg-sim-lines"></a></dt>
-<dd><p>If <code>TRUE</code>, plot individual simulation lines. Default is
-to plot lines for one-group models but not for two-group models.</p></dd>
+<dd><p>If <code>TRUE</code>, plot individual simulation lines.</p></dd>
 
 
 <dt id="arg-sims">sims<a class="anchor" aria-label="anchor" href="#arg-sims"></a></dt>
@@ -158,7 +157,9 @@ calculated over them, not over the full set.</p></dd>
 
 
 <dt id="arg-mean-smooth">mean.smooth<a class="anchor" aria-label="anchor" href="#arg-mean-smooth"></a></dt>
-<dd><p>If <code>TRUE</code>, use a loess smoother on the mean line.</p></dd>
+<dd><p>If <code>TRUE</code>, smooth the mean line with Friedman's super
+smoother (see <code><a href="https://rdrr.io/r/stats/supsmu.html" class="external-link">stats::supsmu()</a></code>), which lowers sharp peaks slightly. Use
+<code>FALSE</code> to plot the mean at each time step.</p></dd>
 
 
 <dt id="arg-mean-col">mean.col<a class="anchor" aria-label="anchor" href="#arg-mean-col"></a></dt>
@@ -170,13 +171,14 @@ calculated over them, not over the full set.</p></dd>
 
 
 <dt id="arg-mean-lty">mean.lty<a class="anchor" aria-label="anchor" href="#arg-mean-lty"></a></dt>
-<dd><p>Line type for mean lines.</p></dd>
+<dd><p>Line type for mean lines. The default is solid, and dashed for
+the second group in the default plot of a two-group model.</p></dd>
 
 
 <dt id="arg-qnts">qnts<a class="anchor" aria-label="anchor" href="#arg-qnts"></a></dt>
 <dd><p>If numeric, plot polygon of simulation quantiles based on the
-range implied by the argument (see details). If <code>FALSE</code>, suppress
-polygon from plot.</p></dd>
+range implied by the argument (see details). A vector plots one polygon
+for each range. If <code>FALSE</code>, suppress polygon from plot.</p></dd>
 
 
 <dt id="arg-qnts-col">qnts.col<a class="anchor" aria-label="anchor" href="#arg-qnts-col"></a></dt>
@@ -189,7 +191,8 @@ transparent and 1 = opaque (see <code>adjustcolor</code> function).</p></dd>
 
 
 <dt id="arg-qnts-smooth">qnts.smooth<a class="anchor" aria-label="anchor" href="#arg-qnts-smooth"></a></dt>
-<dd><p>If <code>TRUE</code>, use a loess smoother on quantile polygons.</p></dd>
+<dd><p>If <code>TRUE</code>, smooth the edges of the quantile polygons in the
+same way.</p></dd>
 
 
 <dt id="arg-legend">legend<a class="anchor" aria-label="anchor" href="#arg-legend"></a></dt>
@@ -201,8 +204,9 @@ transparent and 1 = opaque (see <code>adjustcolor</code> function).</p></dd>
 
 
 <dt id="arg-grid">grid<a class="anchor" aria-label="anchor" href="#arg-grid"></a></dt>
-<dd><p>If <code>TRUE</code>, a grid is added to the background of plot
-(see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code> for details), with default of nx by ny.</p></dd>
+<dd><p>The default, <code>NULL</code>, draws light horizontal grid lines behind the
+data. If <code>TRUE</code>, vertical lines are added (see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code>), and if
+<code>FALSE</code> there is no grid.</p></dd>
 
 
 <dt id="arg-add">add<a class="anchor" aria-label="anchor" href="#arg-add"></a></dt>
@@ -261,11 +265,15 @@ variables to the <code>icm</code> object to plot or analyze.</p>
 quantile range. By default, the interquartile range is shown: that is the
 middle 50\<!-- % of the data. This is specified by \code{qnts=0.5}. To show the -->
 middle 95\<!-- % of the data, specify \code{qnts=0.95}. To toggle off the polygons -->
-where they are plotted by default, specify <code>qnts=FALSE</code>.</p>
+where they are plotted by default, specify <code>qnts=FALSE</code>. To show both ranges,
+with the wider one lighter, specify <code>qnts=c(0.5, 0.95)</code>.</p>
+<p>The default colors are those of <code><a href="epi_colors.html">epi_colors()</a></code>. In the default plot of
+a two-group model, the lines of the second group are dashed. To compare several models, plot a
+list of them (see <code><a href="plot.list.html">plot.list()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="icm.html">icm()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="icm.html">icm()</a></code>, <code><a href="plot.list.html">plot.list()</a></code></p></div>
     </div>
 
     <div class="section level2">

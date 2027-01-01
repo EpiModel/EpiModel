@@ -98,7 +98,7 @@ netdx()."><link rel="icon" href="https://epimodel.github.io/sismid/images/movie.
 <span>  mean.lty <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  qnts <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  qnts.col <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  qnts.alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  qnts.alpha <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>  qnts.smooth <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  targ.line <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  targ.col <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -106,7 +106,7 @@ netdx()."><link rel="icon" href="https://epimodel.github.io/sismid/images/movie.
 <span>  targ.lty <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  plots.joined <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  legend <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  grid <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  grid <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  xlim <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  xlab <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ylim <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -161,8 +161,7 @@ the start of the simulation. Defaults to <code>TRUE</code> when
 
 
 <dt id="arg-sim-lines">sim.lines<a class="anchor" aria-label="anchor" href="#arg-sim-lines"></a></dt>
-<dd><p>If <code>TRUE</code>, plot individual simulation lines. Default is
-to plot lines for one-group models but not for two-group models.</p></dd>
+<dd><p>If <code>TRUE</code>, plot individual simulation lines.</p></dd>
 
 
 <dt id="arg-sim-col">sim.col<a class="anchor" aria-label="anchor" href="#arg-sim-col"></a></dt>
@@ -178,7 +177,9 @@ to plot lines for one-group models but not for two-group models.</p></dd>
 
 
 <dt id="arg-mean-smooth">mean.smooth<a class="anchor" aria-label="anchor" href="#arg-mean-smooth"></a></dt>
-<dd><p>If <code>TRUE</code>, use a loess smoother on the mean line.</p></dd>
+<dd><p>If <code>TRUE</code>, smooth the mean line with Friedman's super
+smoother (see <code><a href="https://rdrr.io/r/stats/supsmu.html" class="external-link">stats::supsmu()</a></code>), which lowers sharp peaks slightly. Use
+<code>FALSE</code> to plot the mean at each time step.</p></dd>
 
 
 <dt id="arg-mean-col">mean.col<a class="anchor" aria-label="anchor" href="#arg-mean-col"></a></dt>
@@ -190,13 +191,14 @@ to plot lines for one-group models but not for two-group models.</p></dd>
 
 
 <dt id="arg-mean-lty">mean.lty<a class="anchor" aria-label="anchor" href="#arg-mean-lty"></a></dt>
-<dd><p>Line type for mean lines.</p></dd>
+<dd><p>Line type for mean lines. The default is solid, and dashed for
+the second group in the default plot of a two-group model.</p></dd>
 
 
 <dt id="arg-qnts">qnts<a class="anchor" aria-label="anchor" href="#arg-qnts"></a></dt>
 <dd><p>If numeric, plot polygon of simulation quantiles based on the
-range implied by the argument (see details). If <code>FALSE</code>, suppress
-polygon from plot.</p></dd>
+range implied by the argument (see details). A vector plots one polygon
+for each range. If <code>FALSE</code>, suppress polygon from plot.</p></dd>
 
 
 <dt id="arg-qnts-col">qnts.col<a class="anchor" aria-label="anchor" href="#arg-qnts-col"></a></dt>
@@ -209,7 +211,8 @@ transparent and 1 = opaque (see <code>adjustcolor</code> function).</p></dd>
 
 
 <dt id="arg-qnts-smooth">qnts.smooth<a class="anchor" aria-label="anchor" href="#arg-qnts-smooth"></a></dt>
-<dd><p>If <code>TRUE</code>, use a loess smoother on quantile polygons.</p></dd>
+<dd><p>If <code>TRUE</code>, smooth the edges of the quantile polygons in the
+same way.</p></dd>
 
 
 <dt id="arg-targ-line">targ.line<a class="anchor" aria-label="anchor" href="#arg-targ-line"></a></dt>
@@ -240,8 +243,9 @@ versus one plot per statistic if <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-grid">grid<a class="anchor" aria-label="anchor" href="#arg-grid"></a></dt>
-<dd><p>If <code>TRUE</code>, a grid is added to the background of plot
-(see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code> for details), with default of nx by ny.</p></dd>
+<dd><p>The default, <code>NULL</code>, draws light horizontal grid lines behind the
+data. If <code>TRUE</code>, vertical lines are added (see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code>), and if
+<code>FALSE</code> there is no grid.</p></dd>
 
 
 <dt id="arg-xlim">xlim<a class="anchor" aria-label="anchor" href="#arg-xlim"></a></dt>

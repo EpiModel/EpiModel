@@ -50,6 +50,30 @@
   workers do not have
   ([\#1104](https://github.com/EpiModel/EpiModel/issues/1104)).
 
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a list of
+  models, such as `plot(list(mod1, mod2))`, compares them on one set of
+  axes, with one color per model and limits that fit them all; the list
+  can hold
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md),
+  [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md), and
+  single-run
+  [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md)
+  models, and data frames of the first two, and several outputs in `y`
+  get one panel each
+  ([\#1204](https://github.com/EpiModel/EpiModel/issues/1204)).
+
+- The built-in plots have new defaults: colors that readers with color
+  blindness can tell apart, a light grid, lighter quantile bands, dashed
+  lines for group 2, and a legend placed away from the data.
+  `grid = FALSE` removes the grid
+  ([\#1204](https://github.com/EpiModel/EpiModel/issues/1204)).
+
+- `qnts` in the plot methods now takes several ranges, such as
+  `qnts = c(0.5, 0.95)`, and draws a band for each, and
+  [`epi_colors()`](https://epimodel.github.io/EpiModel/reference/epi_colors.md)
+  returns the default plot colors for use in added lines and legends
+  ([\#1204](https://github.com/EpiModel/EpiModel/issues/1204)).
+
 ### BUG FIXES
 
 - [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
@@ -275,6 +299,17 @@
   transmission matrix now stop with a clear error when the matrix
   includes reinfection, which cannot be drawn as a tree
   ([\#1203](https://github.com/EpiModel/EpiModel/issues/1203)).
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for static
+  [`netdx()`](https://epimodel.github.io/EpiModel/reference/netdx.md)
+  diagnostics now draws only the simulations in `sims`, which it
+  previously ignored
+  ([\#1204](https://github.com/EpiModel/EpiModel/issues/1204)).
+- Epidemic plots with a log axis now have default limits that fit the
+  data, and
+  [`dcm()`](https://epimodel.github.io/EpiModel/reference/dcm.md) models
+  with one time step are drawn as points; both previously gave an empty
+  or squeezed plot
+  ([\#1204](https://github.com/EpiModel/EpiModel/issues/1204)).
 - [`comp_plot()`](https://epimodel.github.io/EpiModel/reference/comp_plot.md)
   keeps the panels set with `par(mfrow = )`, and
   [`geom_bands()`](https://epimodel.github.io/EpiModel/reference/geom_bands.md)
@@ -308,6 +343,14 @@
   attached after EpiModel and masks
   [`set_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md)
   ([\#1120](https://github.com/EpiModel/EpiModel/issues/1120)).
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of
+  [`icm()`](https://epimodel.github.io/EpiModel/reference/icm.md) and
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  models is faster with many simulations and time steps, about 15 times
+  for 250 simulations of 3,000 steps, and these plots and those of their
+  data frames now share one function
+  ([\#1204](https://github.com/EpiModel/EpiModel/issues/1204),
+  [\#1018](https://github.com/EpiModel/EpiModel/issues/1018)).
 - [`get_posit_ids()`](https://epimodel.github.io/EpiModel/reference/unique_id-tools.md)
   and
   [`is_active_unique_ids()`](https://epimodel.github.io/EpiModel/reference/is_active_unique_ids.md)

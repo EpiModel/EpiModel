@@ -361,8 +361,14 @@ Shiny-based explorer.
 - [`plot(`*`<epi.data.frame>`*`)`](https://epimodel.github.io/EpiModel/reference/plot.epi.data.frame.md)
   : Plot Epidemic Model Results From a Netsim Data.Frame
 
+- [`plot(`*`<list>`*`)`](https://epimodel.github.io/EpiModel/reference/plot.list.md)
+  : Plot an Output of Several Models Together
+
 - [`comp_plot()`](https://epimodel.github.io/EpiModel/reference/comp_plot.md)
   : Plot Compartment Diagram for Epidemic Models
+
+- [`epi_colors()`](https://epimodel.github.io/EpiModel/reference/epi_colors.md)
+  : Colors of the Built-In Plots
 
 - [`geom_bands()`](https://epimodel.github.io/EpiModel/reference/geom_bands.md)
   : ggplot2 Geom for Quantile Bands

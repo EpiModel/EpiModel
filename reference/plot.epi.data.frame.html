@@ -93,20 +93,20 @@ data.frame obtain with as.data.frame(netsim_object)."><link rel="icon" href="htt
 <span>  sim.alpha <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  popfrac <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  qnts <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>  qnts.alpha <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  qnts.alpha <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>  qnts.smooth <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  mean.line <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  mean.smooth <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  add <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mean.lwd <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  mean.lty <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  mean.lty <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  xlim <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ylim <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  main <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  xlab <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ylab <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sim.lines <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  grid <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  grid <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  leg.cex <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -168,8 +168,8 @@ mean across simulations at the specified time step.</p></dd>
 
 <dt id="arg-qnts">qnts<a class="anchor" aria-label="anchor" href="#arg-qnts"></a></dt>
 <dd><p>If numeric, plot polygon of simulation quantiles based on the
-range implied by the argument (see details). If <code>FALSE</code>, suppress
-polygon from plot.</p></dd>
+range implied by the argument (see details). A vector plots one polygon
+for each range. If <code>FALSE</code>, suppress polygon from plot.</p></dd>
 
 
 <dt id="arg-qnts-alpha">qnts.alpha<a class="anchor" aria-label="anchor" href="#arg-qnts-alpha"></a></dt>
@@ -178,7 +178,8 @@ transparent and 1 = opaque (see <code>adjustcolor</code> function).</p></dd>
 
 
 <dt id="arg-qnts-smooth">qnts.smooth<a class="anchor" aria-label="anchor" href="#arg-qnts-smooth"></a></dt>
-<dd><p>If <code>TRUE</code>, use a loess smoother on quantile polygons.</p></dd>
+<dd><p>If <code>TRUE</code>, smooth the edges of the quantile polygons in the
+same way.</p></dd>
 
 
 <dt id="arg-mean-line">mean.line<a class="anchor" aria-label="anchor" href="#arg-mean-line"></a></dt>
@@ -186,7 +187,9 @@ transparent and 1 = opaque (see <code>adjustcolor</code> function).</p></dd>
 
 
 <dt id="arg-mean-smooth">mean.smooth<a class="anchor" aria-label="anchor" href="#arg-mean-smooth"></a></dt>
-<dd><p>If <code>TRUE</code>, use a loess smoother on the mean line.</p></dd>
+<dd><p>If <code>TRUE</code>, smooth the mean line with Friedman's super
+smoother (see <code><a href="https://rdrr.io/r/stats/supsmu.html" class="external-link">stats::supsmu()</a></code>), which lowers sharp peaks slightly. Use
+<code>FALSE</code> to plot the mean at each time step.</p></dd>
 
 
 <dt id="arg-add">add<a class="anchor" aria-label="anchor" href="#arg-add"></a></dt>
@@ -199,7 +202,8 @@ to existing plot window.</p></dd>
 
 
 <dt id="arg-mean-lty">mean.lty<a class="anchor" aria-label="anchor" href="#arg-mean-lty"></a></dt>
-<dd><p>Line type for mean lines.</p></dd>
+<dd><p>Line type for mean lines. The default is solid, and dashed for
+the second group in the default plot of a two-group model.</p></dd>
 
 
 <dt id="arg-xlim">xlim<a class="anchor" aria-label="anchor" href="#arg-xlim"></a></dt>
@@ -227,13 +231,13 @@ the limits from the range of the values plotted.</p></dd>
 
 
 <dt id="arg-sim-lines">sim.lines<a class="anchor" aria-label="anchor" href="#arg-sim-lines"></a></dt>
-<dd><p>If <code>TRUE</code>, plot individual simulation lines. Default is
-to plot lines for one-group models but not for two-group models.</p></dd>
+<dd><p>If <code>TRUE</code>, plot individual simulation lines.</p></dd>
 
 
 <dt id="arg-grid">grid<a class="anchor" aria-label="anchor" href="#arg-grid"></a></dt>
-<dd><p>If <code>TRUE</code>, a grid is added to the background of plot
-(see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code> for details), with default of nx by ny.</p></dd>
+<dd><p>The default, <code>NULL</code>, draws light horizontal grid lines behind the
+data. If <code>TRUE</code>, vertical lines are added (see <code><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid()</a></code>), and if
+<code>FALSE</code> there is no grid.</p></dd>
 
 
 <dt id="arg-leg-cex">leg.cex<a class="anchor" aria-label="anchor" href="#arg-leg-cex"></a></dt>

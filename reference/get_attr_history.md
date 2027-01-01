@@ -48,10 +48,10 @@ head(hist$status)
 #> # A tibble: 6 × 5
 #>     sim  time attribute  uids values
 #>   <dbl> <int> <chr>     <int> <chr> 
-#> 1     1     1 status        1 i     
+#> 1     1     1 status        1 s     
 #> 2     1     1 status        2 s     
 #> 3     1     1 status        3 s     
-#> 4     1     1 status        4 s     
+#> 4     1     1 status        4 i     
 #> 5     1     1 status        5 s     
 #> 6     1     1 status        6 s     
 # }

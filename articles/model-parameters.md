@@ -196,23 +196,16 @@ and 200 indicating that parameters were modified during the simulation.
 The other scenarios are silent because their changes occur before the
 simulation begins (`.at = 0`).
 
-Now we can plot the results. We use base R plotting here rather than
-[`plot.netsim()`](https://epimodel.github.io/EpiModel/reference/plot.netsim.md)
-because we need to overlay results from separate `netsim` runs on a
-single axis.
+Now we can plot the results.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a list of
+models, or of their data frames as here, draws the same output of each
+on one set of axes, with the names of the list as the legend.
 
 ``` r
 
-plot(d_list$base$time, d_list$base$i.num,
-     type = "l", col = 1, lwd = 2, ylim = c(0, 250),
+plot(d_list, y = "i.num", mean.smooth = FALSE,
      xlab = "Time Step", ylab = "Number Infected")
-lines(d_list$initial_change$time, d_list$initial_change$i.num,
-      type = "l", col = 2, lwd = 2)
-lines(d_list$multiple_changes$time, d_list$multiple_changes$i.num,
-      type = "l", col = 3, lwd = 2)
 abline(v = c(100, 200), lty = 2)
-legend("topleft", legend = names(d_list),
-       col = 1:3, lwd = 2, cex = 0.9, bty = "n")
 ```
 
 ![](model-parameters_files/figure-html/plotting-1.png)

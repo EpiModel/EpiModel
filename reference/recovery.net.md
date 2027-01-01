@@ -141,18 +141,18 @@ sim
 #> Formation Statistics
 #> ----------------------- 
 #>       Target Sim Mean Pct Diff Sim SE Z Score SD(Sim Means) SD(Statistic)
-#> edges     50    43.52   -12.96  1.087  -5.962            NA          3.19
+#> edges     50    53.84     7.68  0.668   5.748            NA         2.359
 #> 
 #> 
 #> Duration Statistics
 #> ----------------------- 
 #>       Target Sim Mean Pct Diff Sim SE Z Score SD(Sim Means) SD(Statistic)
-#> edges     20   17.696  -11.518  1.122  -2.053            NA         2.137
+#> edges     20   24.931   24.657  0.831   5.935            NA         2.118
 #> 
 #> Dissolution Statistics
 #> ----------------------- 
 #>       Target Sim Mean Pct Diff Sim SE Z Score SD(Sim Means) SD(Statistic)
-#> edges   0.05    0.059   17.092  0.005   1.645            NA         0.037
+#> edges   0.05    0.045   -9.003  0.003  -1.437            NA         0.029
 #> 
 # }
 ```

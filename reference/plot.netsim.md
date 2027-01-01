@@ -22,14 +22,14 @@ plot(
   mean.smooth = TRUE,
   mean.col = NULL,
   mean.lwd = 2,
-  mean.lty = 1,
+  mean.lty = NULL,
   qnts = 0.5,
   qnts.col = NULL,
-  qnts.alpha = 0.5,
+  qnts.alpha = 0.3,
   qnts.smooth = TRUE,
   legend = NULL,
   leg.cex = 0.8,
-  grid = FALSE,
+  grid = NULL,
   add = FALSE,
   network = 1,
   at = 1,
@@ -77,8 +77,7 @@ plot(
 
 - sim.lines:
 
-  If `TRUE`, plot individual simulation lines. Default is to plot lines
-  for one-group models but not for two-group models.
+  If `TRUE`, plot individual simulation lines.
 
 - sims:
 
@@ -110,7 +109,10 @@ plot(
 
 - mean.smooth:
 
-  If `TRUE`, use a loess smoother on the mean line.
+  If `TRUE`, smooth the mean line with Friedman's super smoother (see
+  [`stats::supsmu()`](https://rdrr.io/r/stats/supsmu.html)), which
+  lowers sharp peaks slightly. Use `FALSE` to plot the mean at each time
+  step.
 
 - mean.col:
 
@@ -122,13 +124,14 @@ plot(
 
 - mean.lty:
 
-  Line type for mean lines.
+  Line type for mean lines. The default is solid, and dashed for the
+  second group in the default plot of a two-group model.
 
 - qnts:
 
   If numeric, plot polygon of simulation quantiles based on the range
-  implied by the argument (see details). If `FALSE`, suppress polygon
-  from plot.
+  implied by the argument (see details). A vector plots one polygon for
+  each range. If `FALSE`, suppress polygon from plot.
 
 - qnts.col:
 
@@ -141,7 +144,7 @@ plot(
 
 - qnts.smooth:
 
-  If `TRUE`, use a loess smoother on quantile polygons.
+  If `TRUE`, smooth the edges of the quantile polygons in the same way.
 
 - legend:
 
@@ -153,14 +156,15 @@ plot(
 
 - grid:
 
-  If `TRUE`, a grid is added to the background of plot (see
-  [`grid()`](https://rdrr.io/r/graphics/grid.html) for details), with
-  default of nx by ny.
+  The default, `NULL`, draws light horizontal grid lines behind the
+  data. If `TRUE`, vertical lines are added (see
+  [`grid()`](https://rdrr.io/r/graphics/grid.html)), and if `FALSE`
+  there is no grid.
 
 - add:
 
   If `TRUE`, new plot window is not called and lines are added to
-  existing plot window.
+  existing plot window. For `type = "epi"` only.
 
 - network:
 
@@ -322,7 +326,15 @@ The quantiles show the range of outcome values within a certain
 specified quantile range. By default, the interquartile range is shown:
 that is the middle 50% of the data. This is specified by `qnts=0.5`. To
 show the middle 95% of the data, specify `qnts=0.95`. To toggle off the
-polygons where they are plotted by default, specify `qnts=FALSE`.
+polygons where they are plotted by default, specify `qnts=FALSE`. To
+show both ranges, with the wider one lighter, specify
+`qnts=c(0.5, 0.95)`.
+
+The default colors are those of
+[`epi_colors()`](https://epimodel.github.io/EpiModel/reference/epi_colors.md).
+In the default plot of a two-group model, the lines of the second group
+are dashed. To compare several models, plot a list of them (see
+[`plot.list()`](https://epimodel.github.io/EpiModel/reference/plot.list.md)).
 
 When `type="network"`, this function will plot cross sections of the
 simulated networks at specified time steps. Because it is only possible
@@ -337,7 +349,8 @@ the disease prevalence is closest to the average across all simulations,
 ## See also
 
 [`network::plot.network`](https://rdrr.io/pkg/network/man/plot.network.html),
-[`mutate_epi()`](https://epimodel.github.io/EpiModel/reference/mutate_epi.md)
+[`mutate_epi()`](https://epimodel.github.io/EpiModel/reference/mutate_epi.md),
+[`plot.list()`](https://epimodel.github.io/EpiModel/reference/plot.list.md)
 
 ## Examples
 
@@ -378,6 +391,8 @@ plot(mod, type = "epi", grid = TRUE)
 plot(mod, type = "epi", popfrac = TRUE)
 
 plot(mod, type = "epi", y = "si.flow", qnts = 1, ylim = c(0, 4))
+
+plot(mod, type = "epi", y = "i.num", qnts = c(0.5, 0.95))
 
 
 # Plot static networks

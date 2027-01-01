@@ -19,20 +19,20 @@ plot(
   sim.alpha = NULL,
   popfrac = FALSE,
   qnts = 0.5,
-  qnts.alpha = 0.5,
+  qnts.alpha = 0.3,
   qnts.smooth = TRUE,
   mean.line = TRUE,
   mean.smooth = TRUE,
   add = FALSE,
   mean.lwd = 2,
-  mean.lty = 1,
+  mean.lty = NULL,
   xlim = NULL,
   ylim = NULL,
   main = NULL,
   xlab = NULL,
   ylab = NULL,
   sim.lines = FALSE,
-  grid = FALSE,
+  grid = NULL,
   leg.cex = 0.8,
   ...
 )
@@ -92,8 +92,8 @@ plot(
 - qnts:
 
   If numeric, plot polygon of simulation quantiles based on the range
-  implied by the argument (see details). If `FALSE`, suppress polygon
-  from plot.
+  implied by the argument (see details). A vector plots one polygon for
+  each range. If `FALSE`, suppress polygon from plot.
 
 - qnts.alpha:
 
@@ -102,7 +102,7 @@ plot(
 
 - qnts.smooth:
 
-  If `TRUE`, use a loess smoother on quantile polygons.
+  If `TRUE`, smooth the edges of the quantile polygons in the same way.
 
 - mean.line:
 
@@ -110,7 +110,10 @@ plot(
 
 - mean.smooth:
 
-  If `TRUE`, use a loess smoother on the mean line.
+  If `TRUE`, smooth the mean line with Friedman's super smoother (see
+  [`stats::supsmu()`](https://rdrr.io/r/stats/supsmu.html)), which
+  lowers sharp peaks slightly. Use `FALSE` to plot the mean at each time
+  step.
 
 - add:
 
@@ -123,7 +126,8 @@ plot(
 
 - mean.lty:
 
-  Line type for mean lines.
+  Line type for mean lines. The default is solid, and dashed for the
+  second group in the default plot of a two-group model.
 
 - xlim:
 
@@ -154,14 +158,14 @@ plot(
 
 - sim.lines:
 
-  If `TRUE`, plot individual simulation lines. Default is to plot lines
-  for one-group models but not for two-group models.
+  If `TRUE`, plot individual simulation lines.
 
 - grid:
 
-  If `TRUE`, a grid is added to the background of plot (see
-  [`grid()`](https://rdrr.io/r/graphics/grid.html) for details), with
-  default of nx by ny.
+  The default, `NULL`, draws light horizontal grid lines behind the
+  data. If `TRUE`, vertical lines are added (see
+  [`grid()`](https://rdrr.io/r/graphics/grid.html)), and if `FALSE`
+  there is no grid.
 
 - leg.cex:
 
