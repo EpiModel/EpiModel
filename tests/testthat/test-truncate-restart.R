@@ -650,6 +650,50 @@ test_that("truncate_sim without reset labels the network statistics like the epi
   expect_true(usr[1] > 5 && usr[1] < 6 && usr[2] > 12 && usr[2] < 13)
 })
 
+test_that("truncate_sim truncates the duration and dissolution statistics", {
+  skip_on_cran()
+  set.seed(12)
+  nw <- network_initialize(n = 40)
+  nw <- set_vertex_attribute(nw, "hh", rep(1:20, each = 2))
+  est <- netest(nw, formation = ~edges, target.stats = 20,
+                coef.diss = dissolution_coefs(~offset(edges), 10, 0),
+                verbose = FALSE)
+  # the second layer has no dissolution model, so no such statistics
+  clique <- netclique(nw, "hh")
+  control <- control.net(type = "SI", nsteps = 12, nsims = 2, verbose = FALSE)
+  mod <- netsim(list(est, clique), param.net(inf.prob = multilayer(0.5, 0.5)),
+                init.net(i.num = 5), control)
+
+  elts <- c("meanage", "meanageimputed", "propdiss")
+  for (reset in c(TRUE, FALSE)) {
+    tr <- truncate_sim(mod, at = 6, reset.time = reset)
+    expect_length(tr$diss.stats, 2)
+    for (s in 1:2) {
+      expect_length(tr$diss.stats[[s]], 2)
+      expect_null(tr$diss.stats[[s]][[2]])
+      for (elt in elts) {
+        kept <- tr$diss.stats[[s]][[1]][[elt]]
+        expect_equal(kept, mod$diss.stats[[s]][[1]][[elt]][6:12, , drop = FALSE], check.attributes = FALSE)
+        expect_equal(attr(kept, "ess"), ess(kept))
+      }
+    }
+  }
+  expect_equal(truncate_sim(truncate_sim(mod, at = 4, reset.time = FALSE), at = 6), truncate_sim(mod, at = 6))
+
+  # the printed table and the plots describe the steps that were kept
+  age <- vapply(tr$diss.stats, function(d) mean(d[[1]]$meanageimputed), numeric(1))
+  out <- capture.output(print(tr, digits = 5))
+  row <- out[grep("^Duration Statistics", out) + 3]
+  expect_match(row, format(round(mean(age), 5)), fixed = TRUE)
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  for (type in c("duration", "dissolution")) {
+    plot(tr, type = type)
+    usr <- par("usr")
+    expect_true(usr[1] > 5 && usr[1] < 6 && usr[2] > 12 && usr[2] < 13)
+  }
+})
+
 test_that("netsim refuses a restart whose start does not follow the run state", {
   skip_on_cran()
   mod <- build_restart_sim(nsteps = 6)

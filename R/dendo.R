@@ -32,6 +32,9 @@
 #' `multiPhylo`, each element of which is a `phylo` object. See
 #' [ape::read.tree()].
 #'
+#' Each person can be infected only once in a tree, so a `transmat` with
+#' reinfection, as in SIS models, is an error.
+#'
 #' @return A `phylo` class object.
 #'
 #' @importFrom ape as.phylo
@@ -79,6 +82,15 @@ as.phylo.transmat <- function(x, vertex.exit.times = NULL, ...) {
     names(x) <- c("inf", "sus", "at")
   }
   tm <- x
+
+  # with reinfection, a person is infected twice, or is infected after having
+  # infected others, and the result is not a tree
+  infected.at <- tm$at[match(tm$inf, tm$sus)]
+  if (anyDuplicated(tm$sus) > 0 || any(infected.at > tm$at, na.rm = TRUE)) {
+    stop("The transmission matrix includes reinfection, so it cannot be drawn as a tree. ",
+         "Use `plot(x, style = \"network\")` instead.", call. = FALSE)
+  }
+
   # find roots (infectors that never appear as sus)
   v <- setdiff(unique(tm$inf), unique(tm$sus))
   if (length(v) > 1) {

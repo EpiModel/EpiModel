@@ -236,6 +236,12 @@ for (trim in c(FALSE, TRUE)) {
     expect_error(plot(dx, method = "b", type = "duration"))
     expect_error(plot(dx, method = "b", type = "dissolution"))
 
+    # one value is drawn for each of the simulations in `sims`
+    drawn <- NULL
+    local_mocked_bindings(plot_stats_table = function(data, ...) drawn <<- data, .package = "EpiModel")
+    plot(dx, stats = "edges", sims = 3:7)
+    expect_equal(c(drawn), unname(dx$stats[[1]][3:7, "edges"]))
+
     # test for default formation model
     dx <- netdx(est4, dynamic = FALSE, nsims = 250, verbose = FALSE)
     expect_is(dx, "netdx")
@@ -407,11 +413,11 @@ test_that("stats_plot_labs sets axis label defaults", {
   # Line plots run over time, or over simulation number when static
   expect_equal(
     stats_plot_labs("l", TRUE, TRUE, 1, "edges"),
-    list(xlab = "time", ylab = "edges")
+    list(xlab = "Time", ylab = "edges")
   )
   expect_equal(
     stats_plot_labs("l", TRUE, FALSE, 2, c("edges", "concurrent")),
-    list(xlab = "simulation number", ylab = "Statistic")
+    list(xlab = "Simulation Number", ylab = "Statistic")
   )
 
   # Separate panels are titled by statistic, so shared labels are dropped
@@ -442,6 +448,34 @@ test_that("stats_plot_labs sets axis label defaults", {
   )
 })
 
+test_that("box plots follow the arguments of boxplot()", {
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
+  data <- array(rnorm(200, rep(c(10, 30), each = 100)), dim = c(100, 2, 1))
+  box <- function(...) {
+    at <- NULL
+    text <- 0
+    local_mocked_bindings(
+      points = function(x, y, ...) at <<- list(x = x, y = y),
+      mtext = function(...) text <<- text + 1,
+      .package = "EpiModel"
+    )
+    plot_stats_table(
+      data = data, nmstats = c("a", "b"), method = "b", sim.lines = FALSE, mean.line = TRUE,
+      mean.smooth = TRUE, mean.lwd = 1, mean.lty = 1, qnts = 0.5, qnts.alpha = 0.5,
+      qnts.smooth = TRUE, targ.line = TRUE, targ.lwd = 1, targ.lty = 1, grid = NULL,
+      targets = c(10, 30), dynamic = TRUE, ...
+    )
+    c(at, text = text)
+  }
+  expect_equal(box(), list(x = 1:2, y = c(10, 30), text = 1))
+  # boxplot() draws the labels of the boxes when they are moved, turned, or hidden
+  expect_equal(box(at = c(2, 4)), list(x = c(2, 4), y = c(10, 30), text = 0))
+  expect_equal(box(horizontal = TRUE), list(x = c(10, 30), y = 1:2, text = 0))
+  expect_equal(box(show.names = FALSE)$text, 0)
+  expect_equal(box(add = TRUE)$text, 0)
+})
+
 test_that("plot.netdx labels duration and dissolution axes", {
   skip_on_cran()
 
@@ -450,11 +484,17 @@ test_that("plot.netdx labels duration and dissolution axes", {
   est <- netest(nw, ~edges, 15, coef.diss, verbose = FALSE)
   dx <- netdx(est, nsims = 1, nsteps = 10, verbose = FALSE)
 
-  # Capture what the box plot method is handed, rather than drawing it
+  # Capture what the box plot method is handed, rather than drawing it. The first
+  # of its two calls opens the window and draws the titles.
+  pdf(NULL)
+  on.exit(dev.off(), add = TRUE)
   seen <- NULL
   local_mocked_bindings(
-    boxplot = function(x, ...) {
-      seen <<- list(...)
+    boxplot = function(x, ..., add = FALSE) {
+      if (!add) {
+        seen <<- list(...)
+        plot.new()
+      }
       invisible(NULL)
     },
     points = function(...) invisible(NULL),

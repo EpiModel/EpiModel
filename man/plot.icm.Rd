@@ -17,14 +17,14 @@
   mean.smooth = TRUE,
   mean.col = NULL,
   mean.lwd = 2,
-  mean.lty = 1,
+  mean.lty = NULL,
   qnts = 0.5,
   qnts.col = NULL,
-  qnts.alpha = 0.5,
+  qnts.alpha = 0.3,
   qnts.smooth = TRUE,
   legend = NULL,
   leg.cex = 0.8,
-  grid = FALSE,
+  grid = NULL,
   add = FALSE,
   xlim = NULL,
   ylim = NULL,
@@ -37,13 +37,12 @@
 \arguments{
 \item{x}{An \code{EpiModel} model object of class \code{icm}.}
 
-\item{y}{Output compartments or flows from \code{icm} object to plot. -------}
+\item{y}{Output compartments or flows from \code{icm} object to plot.}
 
 \item{popfrac}{If \code{TRUE}, plot prevalence of values rather than numbers
 (see details).}
 
-\item{sim.lines}{If \code{TRUE}, plot individual simulation lines. Default is
-to plot lines for one-group models but not for two-group models.}
+\item{sim.lines}{If \code{TRUE}, plot individual simulation lines.}
 
 \item{sims}{A vector of simulation numbers to plot. The plot then describes
 those simulations alone: the mean line and quantile bands are
@@ -58,31 +57,36 @@ calculated over them, not over the full set.}
 
 \item{mean.line}{If \code{TRUE}, plot mean of simulations across time.}
 
-\item{mean.smooth}{If \code{TRUE}, use a loess smoother on the mean line.}
+\item{mean.smooth}{If \code{TRUE}, smooth the mean line with Friedman's super
+smoother (see \code{\link[stats:supsmu]{stats::supsmu()}}), which lowers sharp peaks slightly. Use
+\code{FALSE} to plot the mean at each time step.}
 
 \item{mean.col}{Vector of any standard R color format for mean lines.}
 
 \item{mean.lwd}{Line width for mean lines.}
 
-\item{mean.lty}{Line type for mean lines.}
+\item{mean.lty}{Line type for mean lines. The default is solid, and dashed for
+the second group in the default plot of a two-group model.}
 
 \item{qnts}{If numeric, plot polygon of simulation quantiles based on the
-range implied by the argument (see details). If \code{FALSE}, suppress
-polygon from plot.}
+range implied by the argument (see details). A vector plots one polygon
+for each range. If \code{FALSE}, suppress polygon from plot.}
 
 \item{qnts.col}{Vector of any standard R color format for polygons.}
 
 \item{qnts.alpha}{Transparency level for quantile polygons, where 0 =
 transparent and 1 = opaque (see \code{adjustcolor} function).}
 
-\item{qnts.smooth}{If \code{TRUE}, use a loess smoother on quantile polygons.}
+\item{qnts.smooth}{If \code{TRUE}, smooth the edges of the quantile polygons in the
+same way.}
 
 \item{legend}{If \code{TRUE}, plot default legend.}
 
 \item{leg.cex}{Legend scale size.}
 
-\item{grid}{If \code{TRUE}, a grid is added to the background of plot
-(see \code{\link[=grid]{grid()}} for details), with default of nx by ny.}
+\item{grid}{The default, \code{NULL}, draws light horizontal grid lines behind the
+data. If \code{TRUE}, vertical lines are added (see \code{\link[=grid]{grid()}}), and if
+\code{FALSE} there is no grid.}
 
 \item{add}{If \code{TRUE}, new plot window is not called and lines are added
 to existing plot window.}
@@ -132,7 +136,12 @@ The quantiles show the range of outcome values within a certain specified
 quantile range. By default, the interquartile range is shown: that is the
 middle 50\\% of the data. This is specified by \code{qnts=0.5}. To show the
 middle 95\\% of the data, specify \code{qnts=0.95}. To toggle off the polygons
-where they are plotted by default, specify \code{qnts=FALSE}.
+where they are plotted by default, specify \code{qnts=FALSE}. To show both ranges,
+with the wider one lighter, specify \code{qnts=c(0.5, 0.95)}.
+
+The default colors are those of \code{\link[=epi_colors]{epi_colors()}}. In the default plot of
+a two-group model, the lines of the second group are dashed. To compare several models, plot a
+list of them (see \code{\link[=plot.list]{plot.list()}}).
 }
 \examples{
 \donttest{
@@ -163,6 +172,6 @@ par(oldpar)
 
 }
 \seealso{
-\code{\link[=icm]{icm()}}
+\code{\link[=icm]{icm()}}, \code{\link[=plot.list]{plot.list()}}
 }
 \keyword{plot}

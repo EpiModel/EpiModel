@@ -198,7 +198,9 @@ reference:
       - plot.netdx
       - plot.transmat
       - plot.epi.data.frame
+      - plot.list
       - comp_plot
+      - epi_colors
       - geom_bands
       - epiweb
       - brewer_ramp

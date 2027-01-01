@@ -16,7 +16,7 @@
   legend = NULL,
   leg.name = NULL,
   leg.cex = 0.8,
-  grid = FALSE,
+  grid = NULL,
   add = FALSE,
   main = "",
   xlim = NULL,
@@ -57,8 +57,9 @@ determined automatically based on the \code{y} input.}
 
 \item{leg.cex}{Legend scale size.}
 
-\item{grid}{If \code{TRUE}, a grid is added to the background of plot
-(see \code{\link[=grid]{grid()}} for details), with default of nx by ny.}
+\item{grid}{The default, \code{NULL}, draws light horizontal grid lines behind the
+data. If \code{TRUE}, vertical lines are added (see \code{\link[=grid]{grid()}}), and if
+\code{FALSE} there is no grid.}
 
 \item{add}{If \code{TRUE}, new plot window is not called and lines are added
 to existing plot window.}
@@ -110,10 +111,9 @@ size.
 
 \section{Color Palettes}{
 
-Since \code{\link[=dcm]{dcm()}} supports multiple run sensitivity models, plotting
-the results of such models uses a complex color scheme for distinguishing
-runs. This is accomplished using the \code{\link[RColorBrewer:RColorBrewer]{RColorBrewer::RColorBrewer}} color
-palettes, which include a range of linked colors using named palettes. For
+The default colors of compartments are those of \code{\link[=epi_colors]{epi_colors()}}. The default
+colors of the runs of a sensitivity analysis go from dark to light as the
+value of the parameter that varies goes up. For other colors with
 \code{plot.dcm}, one may either specify a brewer color palette listed in
 \code{\link[RColorBrewer:brewer.pal.info]{RColorBrewer::brewer.pal.info}}, or, alternatively, a vector of standard R
 colors (named, hexidecimal, or positive integers; see \code{\link[=col2rgb]{col2rgb()}}).
@@ -157,6 +157,6 @@ plot(mod, y = c("s.num", "i.num"),
 
 }
 \seealso{
-\code{\link[=dcm]{dcm()}}, \code{\link[RColorBrewer:brewer.pal.info]{RColorBrewer::brewer.pal.info}}
+\code{\link[=dcm]{dcm()}}, \code{\link[=plot.list]{plot.list()}}, \code{\link[RColorBrewer:brewer.pal.info]{RColorBrewer::brewer.pal.info}}
 }
 \keyword{plot}

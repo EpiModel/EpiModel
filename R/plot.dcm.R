@@ -22,8 +22,6 @@
 #' @param leg.name Character string to use for legend, with the default
 #'        determined automatically based on the `y` input.
 #' @param leg.cex Legend scale size.
-#' @param grid If `TRUE`, a grid is added to the background of plot
-#'        (see [grid()] for details), with default of nx by ny.
 #' @param add If `TRUE`, new plot window is not called and lines are added
 #'        to existing plot window.
 #' @param ... Additional arguments to pass to main plot window (see
@@ -52,10 +50,9 @@
 #' size.
 #'
 #' @section Color Palettes:
-#' Since [dcm()] supports multiple run sensitivity models, plotting
-#' the results of such models uses a complex color scheme for distinguishing
-#' runs. This is accomplished using the [`RColorBrewer::RColorBrewer`] color
-#' palettes, which include a range of linked colors using named palettes. For
+#' The default colors of compartments are those of [epi_colors()]. The default
+#' colors of the runs of a sensitivity analysis go from dark to light as the
+#' value of the parameter that varies goes up. For other colors with
 #' `plot.dcm`, one may either specify a brewer color palette listed in
 #' [`RColorBrewer::brewer.pal.info`], or, alternatively, a vector of standard R
 #' colors (named, hexidecimal, or positive integers; see [col2rgb()]).
@@ -74,7 +71,7 @@
 #' @export
 #'
 #' @keywords plot
-#' @seealso [dcm()], [`RColorBrewer::brewer.pal.info`]
+#' @seealso [dcm()], [plot.list()], [`RColorBrewer::brewer.pal.info`]
 #'
 #' @examples
 #' # Deterministic SIR model with varying act rate
@@ -102,7 +99,7 @@
 #'
 plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
                      lwd = NULL, lty = NULL, alpha = 0.9, legend = NULL,
-                     leg.name = NULL, leg.cex = 0.8, grid = FALSE, add = FALSE,
+                     leg.name = NULL, leg.cex = 0.8, grid = NULL, add = FALSE,
                      main = "", xlim = NULL, ylim = NULL, xlab = "Time", ylab = NULL,
                      ...) {
 
@@ -154,22 +151,18 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
   x <- denom(x, y, popfrac)
 
 
-  ## Compartment ymax calculations
-  if (popfrac == FALSE) {
-    allmax <- sapply(1:lcomp, function(i) max(x$epi[[y[i]]], na.rm = TRUE))
-    ymax <- ceiling(max(allmax))
-  } else {
-    ymax <- 1
-  }
-
-
-  ## Defaults for ylim, xlim
+  ## Compartment limits
+  log <- NVL(dot_values("log", ...)$log, "")
+  runs <- if (lcomp > 1) NVL(run, 1) else NVL(run, seq_len(nruns))
   if (is.null(ylim)) {
-    ylim <- c(0, ymax)
+    # every run, so that another one can be added with `add = TRUE`
+    drawn <- unlist(x$epi[y])
+    ylim <- if (popfrac) c(0, 1) else range(0, drawn, na.rm = TRUE, finite = TRUE)
+    ylim <- log_limits(ylim, drawn, log, "y")
   }
 
   if (is.null(xlim)) {
-    xlim <- default_dcm_xlim(x$control$timesteps)
+    xlim <- log_limits(default_dcm_xlim(x$control$timesteps), x$control$timesteps, log, "x")
   }
 
   ## Defaults for lwd
@@ -209,9 +202,9 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
 
   ## Main plot window
   if (add == FALSE) {
-    plot(1, 1, type = "n", bty = "n",
-         xlim = xlim, ylim = ylim,
-         xlab = xlab, ylab = ylab, main = main, ...)
+    plot_frame(xlim, ylim, xlab, ylab, main, grid, ...)
+  } else if (isTRUE(grid)) {
+    plot_grid(grid)
   }
 
 
@@ -224,17 +217,19 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
         col <- "black"
       }
       if (nruns > 1) {
-        col <- "Set1"
-      }
-      if (nruns > 5) {
-        col <- "Spectral"
+        # from dark to light with the value of the parameter that varies
+        ranks <- rank(NVL(dcm_varying(x), seq_len(nruns)), ties.method = "first")
+        col <- hcl.colors(nruns + 1, "viridis")[ranks]
       }
       if (norun == FALSE && length(run) == 1) {
         col <- "black"
       }
     }
     if (lcomp > 1) {
-      col <- "Set1"
+      col <- epi_colors(lcomp)
+      if (noy == TRUE && groups == 2) {
+        col <- epi_colors(lcomp / 2)
+      }
     }
   }
 
@@ -284,36 +279,36 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
         }
       }
       if (use.brewer == FALSE) {
-        pal <- adjustcolor(rep(col, lcomp), alpha)
-        if (noy == TRUE && groups == 2) {
-          pal <- adjustcolor(rep(col, times = 2), alpha)
-        }
+        pal <- adjustcolor(rep(col, length.out = lcomp), alpha)
       }
     }
   }
 
 
   ## Plot lines
+  draw_run <- function(y, ...) {
+    lines(x$control$timesteps, y, type = line_type(y), pch = 16, ...)
+  }
   if (lcomp == 1) {
     if (nruns == 1) {
-      lines(x$control$timesteps, x$epi[[y]][, 1],
-            lwd = lwd[1], lty = lty[1], col = pal[1])
+      draw_run(x$epi[[y]][, 1],
+               lwd = lwd[1], lty = lty[1], col = pal[1])
     }
     if (nruns > 1) {
       if (norun == TRUE) {
         for (i in 1:nruns) {
-          lines(x$control$timesteps, x$epi[[y]][, i],
-                lwd = lwd[i], lty = lty[i], col = pal[i])
+          draw_run(x$epi[[y]][, i],
+                   lwd = lwd[i], lty = lty[i], col = pal[i])
         }
       } else {
         if (length(run) == 1) {
-          lines(x$control$timesteps, x$epi[[y]][, run],
-                lwd = lwd[1], lty = lty[1], col = pal[1])
+          draw_run(x$epi[[y]][, run],
+                   lwd = lwd[1], lty = lty[1], col = pal[1])
         }
         if (length(run) > 1) {
           for (i in seq_along(run)) {
-            lines(x$control$timesteps, x$epi[[y]][, run[i]],
-                  lwd = lwd[i], lty = lty[i], col = pal[i])
+            draw_run(x$epi[[y]][, run[i]],
+                     lwd = lwd[i], lty = lty[i], col = pal[i])
           }
         }
       }
@@ -322,16 +317,16 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
   if (lcomp > 1) {
     if (nruns == 1) {
       for (i in 1:lcomp) {
-        lines(x$control$timesteps, x$epi[[y[i]]][, 1],
-              lwd = lwd, lty = lty[i], col = pal[i])
+        draw_run(x$epi[[y[i]]][, 1],
+                 lwd = lwd[i], lty = lty[i], col = pal[i])
       }
     }
     if (nruns > 1) {
       if (norun == TRUE) {
         for (i in 1:lcomp) {
           run <- 1
-          lines(x$control$timesteps, x$epi[[y[i]]][, run],
-                lwd = lwd[i], lty = lty[i], col = pal[i])
+          draw_run(x$epi[[y[i]]][, run],
+                   lwd = lwd[i], lty = lty[i], col = pal[i])
         }
       }
       if (norun == FALSE) {
@@ -339,21 +334,21 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
           stop("Plotting multiple runs of multiple y is not supported")
         }
         for (i in 1:lcomp) {
-          lines(x$control$timesteps, x$epi[[y[i]]][, run],
-                lwd = lwd[i], lty = lty[i], col = pal[i])
+          draw_run(x$epi[[y[i]]][, run],
+                   lwd = lwd[i], lty = lty[i], col = pal[i])
         }
       }
     }
   }
 
-  ## Grid
-  if (grid == TRUE) {
-    grid()
-  }
-
   ## Legend
 
   # Default legend type
+  if (isFALSE(legend)) {
+    legend <- "n"
+  } else if (isTRUE(legend)) {
+    legend <- if (lcomp == 1 && nruns >= 3) "lim" else "full"
+  }
   if (noleg == TRUE) {
     legend <- "n"
     if (lcomp == 1 && nruns < 3) {
@@ -372,7 +367,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
     if (legend == "lim" && nruns < 3) {
       legend <- "full"
     }
-    if (legend == "lim" && lcomp == 2) {
+    if (legend == "lim" && lcomp >= 2) {
       legend <- "full"
     }
   }
@@ -384,14 +379,14 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
     }
     if (nruns > 1) {
       if (norun == TRUE && lcomp == 1) {
-        leg.names <- names(x$epi[[y[1]]])
+        leg.names <- dcm_run_names(x, y[1])
       }
       if (norun == FALSE && lcomp == 1) {
         if (length(run) == 1) {
           leg.names <- y
         }
         if (length(run) > 1) {
-          leg.names <- names(x$epi[[y[1]]][run])
+          leg.names <- dcm_run_names(x, y[1])[run]
         }
       }
       if (lcomp > 1) {
@@ -404,7 +399,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
     }
     if (nruns > 1) {
       if (lcomp == 1) {
-        leg.names <- paste(leg.name, 1:nruns)
+        leg.names <- paste(leg.name, NVL(run, 1:nruns))
       }
       if (lcomp > 1) {
         leg.names <- y
@@ -414,34 +409,52 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
   }
 
   # Legend
-  if (norun == TRUE) {
-    if (legend == "full") {
-      legend("topright", legend = leg.names,
-             bg = "white", lty = lty, lwd = lwd,
-             col = pal, cex = leg.cex)
+  if (legend != "n") {
+    shown <- if (norun == FALSE || lcomp > 1) seq_along(leg.names) else seq_len(nruns)
+    leg <- list(legend = leg.names, lty = lty[shown], lwd = lwd[shown], col = pal[shown])
+    if (legend == "lim" && norun == TRUE) {
+      # the lowest and highest values of the parameter that varies
+      value <- NVL(dcm_varying(x), seq_len(nruns))
+      ends <- c(which.min(value), which.max(value))
+      leg <- list(legend = c(leg.names[ends[1]], "...", leg.names[ends[2]]),
+                  lty = c(lty[ends[1]], 0, lty[ends[2]]), lwd = lwd[ends[c(1, 1, 2)]],
+                  col = pal[ends[c(1, 1, 2)]])
     }
-    if (legend == "lim") {
-      legend("topright",
-             legend = c(leg.names[1], "...", leg.names[nruns]),
-             bg = "white",
-             lty = c(lty[1], 1, lty[nruns]), lwd = lwd + 1,
-             col = c(pal[1], "white", pal[nruns]), cex = leg.cex)
-    }
-  }
-  if (norun == FALSE && legend != "n") {
-    if (lcomp == 1) {
-      legend("topright", legend = leg.names,
-             bg = "white", lty = lty[seq_along(run)],
-             lwd = lwd[seq_along(run)],
-             col = pal[seq_along(run)], cex = leg.cex)
-    }
-    if (lcomp > 1) {
-      legend("topright", legend = leg.names,
-             bg = "white", lty = lty, lwd = lwd,
-             col = pal, cex = leg.cex)
-    }
+    drawn <- lapply(y, function(nm) {
+      lapply(runs, function(r) list(x = x$control$timesteps, y = x$epi[[nm]][, r]))
+    })
+    do.call(place_legend, c(list(unlist(drawn, recursive = FALSE), cex = leg.cex), leg))
   }
 
+}
+
+## The values of the one parameter or initial condition that differs between the
+## runs of a sensitivity analysis, as a list with its name, or NULL when none or
+## more than one does
+dcm_varying_arg <- function(x) {
+  nruns <- x$control$nruns
+  vary <- Filter(function(v) is.numeric(v) && length(v) == nruns && length(unique(v)) > 1,
+                 unclass(c(x$param, x$init)))
+  if (length(vary) == 1) vary
+}
+
+dcm_varying <- function(x) {
+  dcm_varying_arg(x)[[1]]
+}
+
+## Names for the runs of a sensitivity analysis: the value that differs between
+## them, with enough digits to tell them apart, or else run1, run2.
+dcm_run_names <- function(x, y) {
+  vary <- dcm_varying_arg(x)
+  if (is.null(vary)) {
+    return(names(x$epi[[y]]))
+  }
+  value <- vary[[1]]
+  for (digits in 3:15) {
+    shown <- format(value, trim = TRUE, digits = digits)
+    if (length(unique(shown)) == length(unique(value))) break
+  }
+  paste(names(vary), "=", shown)
 }
 
 ## Default x-axis limits for a solved `dcm` model. `nsteps` may hold the full
