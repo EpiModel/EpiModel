@@ -521,8 +521,10 @@ init.net <- function(i.num, r.num, i.num.g2, r.num.g2,
 #' @param attr.rules A list containing the  rules for setting the attributes of incoming nodes, with
 #'        one list element per attribute to be set (see details below).
 #' @param epi.by A character vector of length 1 containing a nodal attribute for which subgroup
-#'        stratified prevalence summary statistics are calculated. This nodal attribute must be
-#'        contained in the network model formation formula, otherwise it is ignored.
+#'        stratified prevalence summary statistics are calculated. This is usually a vertex attribute
+#'        of the network passed to [`netest`]; it is ignored while no node has a value for it. A value
+#'        that first appears during the simulation, such as with new arrivals, is counted from then on,
+#'        with a count of 0 at the earlier time steps.
 #' @param initialize.FUN Module to initialize the model at time 1, with the default function of
 #'        [`initialize.net`].
 #' @param departures.FUN Module to simulate departure or exit, with the default function of

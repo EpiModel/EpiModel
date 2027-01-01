@@ -50,6 +50,7 @@
 -   `summary()` now works for `netsim()` models with `type = NULL`, printing the mean, standard deviation, and quantiles of every epidemic output variable at the time step; it previously stopped with an error (#1133).
 -   `plot()` for `netsim()` and `icm()` models now draws a variable that was recorded at only one time step as a point; it previously stopped with an error or drew nothing (#1188).
 -   `netsim()` now fills an epidemic output variable with `NA` in the simulations, or at the steps after a restart, that do not record it; it previously stopped with an error after the last simulation or left the variable out of `as.data.frame()` (#1177).
+-   With `epi.by`, `netsim()` now counts people whose value of the attribute first appears after the start, such as new arrivals; they were previously left out of the counts by value without a warning (#1199).
 -   `netsim()` no longer counts departed nodes in the network statistics of a clique layer when `tergmLite = FALSE`, which raised statistics such as `isolates` and lowered `meandeg` (#1167).
 -   `plot()` of a data frame from `as.data.frame()` no longer depends on the order of the rows, works with any subset of the simulations, and includes group 2 by default (#1203).
 -   `plot()` for `netsim()` and `netdx()` models now draws the requested network statistic when an earlier one has no data; it previously drew a different one (#1203).
