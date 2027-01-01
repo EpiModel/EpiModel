@@ -82,6 +82,41 @@ test_that("update_params validates its inputs", {
                "new.param.list should be object of class list")
 })
 
+test_that("update_params turns arrivals and departures on and off (#1202)", {
+  closed <- param.net(inf.prob = 0)
+  rates <- list(a.rate = 0, ds.rate = 0.5, di.rate = 0.5)
+  expect_false(closed$vital)
+  for (rate in c("a.rate", "ds.rate", "di.rate", "dr.rate")) {
+    expect_true(update_params(closed, setNames(list(0.1), rate))$vital)
+  }
+  expect_false(update_params(closed, list(act.rate = 2, a.rate.new = 1))$vital)
+
+  open <- update_params(closed, rates)
+  ref <- do.call(param.net, c(list(inf.prob = 0), rates))
+  expect_setequal(names(open), names(ref))
+  expect_identical(open[names(ref)], ref[names(ref)])
+  expect_true(update_params(open, list(act.rate = 2))$vital)
+  # removing every rate
+  expect_false(update_params(open, list(a.rate = NULL, ds.rate = NULL, di.rate = NULL))$vital)
+  # a value set by the user stays, also when other parameters are updated later
+  for (off in list(update_params(closed, c(rates, vital = FALSE)),
+                   update_params(open, list(vital = FALSE)))) {
+    expect_false(off$vital)
+    expect_false(update_params(off, list(act.rate = 2, ds.rate = 0.1))$vital)
+  }
+
+  nw <- network_initialize(n = 50)
+  est <- netest(nw, ~edges, 20, dissolution_coefs(~offset(edges), 10), verbose = FALSE)
+  control <- control.net(type = "SI", nsteps = 5, nsims = 1, verbose = FALSE)
+  run <- function(param) {
+    set.seed(1)
+    netsim(est, param, init.net(i.num = 5), control)$epi
+  }
+  epi <- run(open)
+  expect_lt(epi$num$sim1[5], 50)
+  expect_identical(epi, run(ref))
+})
+
 test_that("init.net rejects conflicting initial-condition arguments", {
   expect_error(init.net(i.num = 10, status.vector = rep("s", 10)),
                "i.num OR status.vector")
