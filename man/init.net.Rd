@@ -12,13 +12,14 @@ is the number of initial group 1 infected persons.}
 
 \item{r.num}{Number of initial recovered persons. For two-group models, this
 is the number of initial group 1 recovered persons. This parameter is
-only used for the \code{SIR} model type.}
+only used for the \code{SIR} model type and for models built with
+\code{\link[=net_transitions]{net_transitions()}} that have an \code{"r"} state.}
 
 \item{i.num.g2}{Number of initial infected persons in group 2. This parameter
 is only used for two-group models.}
 
 \item{r.num.g2}{Number of initial recovered persons in group 2. This
-parameter is only used for two-group \code{SIR} models.}
+parameter is only used for two-group models that use \code{r.num}.}
 
 \item{status.vector}{A vector of length equal to the size of the input
 network, containing the status of each node. Use this or \code{i.num}, not
@@ -31,7 +32,7 @@ those nodes with a current status of \code{"i"}. Can only be used if
 \code{status.vector} is used, and must contain \code{NA} values for
 any nodes whose status is not \code{"i"}. If the network has a \code{status}
 attribute, these times are used only when \code{status.vector} has the same
-infected nodes.}
+infected nodes. Models with \code{type = NULL} do not use these times.}
 
 \item{...}{Additional initial conditions passed to model.}
 }

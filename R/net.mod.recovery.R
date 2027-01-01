@@ -40,7 +40,9 @@
 #' arrival and departure modules of a model with vital dynamics, must then be
 #' given as well. The built-in modules no longer track recovered nodes with
 #' `type = NULL`, so a custom SIR model must also record `r.num` and, with
-#' vital dynamics, simulate the departures of recovered nodes.
+#' vital dynamics, simulate the departures of recovered nodes. A module built
+#' with [net_transitions()] applies the same rule without custom code, and the
+#' built-in modules then track every state in it.
 #'
 #' @return The updated `netsim_dat` main list object.
 #'

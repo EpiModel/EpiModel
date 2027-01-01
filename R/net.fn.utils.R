@@ -97,6 +97,11 @@ worker_globals <- function(objs) {
 # trim_env(), which may hold user formulas in turn. Each comes with its path
 # in `x`, such as c("control", "$my.FUN").
 find_user_code <- function(x, path = character(0)) {
+  if (inherits(x, "net_transitions")) {
+    # The functions that its formulas call, kept in the environment they share
+    x <- as.list(environment(attr(x, "transitions")[[1]]$value))
+    return(find_user_code(x, path))
+  }
   if (is.function(x) || inherits(x, "formula")) {
     env <- environment(x)
     top <- if (is.environment(env)) topenv(env)

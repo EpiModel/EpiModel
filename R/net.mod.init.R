@@ -109,6 +109,7 @@ initialize.net <- function(x, param, init, control, s) {
 
     # `groups` is stored in `run` by `init_nets()`
     dat <- set_param(dat, "groups", dat$run$groups)
+    check_declared_model(dat, get_attr(dat, "status")[get_attr(dat, "active") == 1])
 
     dat$num.nw <- x$num.nw
 
@@ -233,6 +234,10 @@ init_status.net <- function(dat) {
   if (statOnNw == FALSE) {
     if (!is.null(status.vector)) {
       status <- status.vector
+      # New states cannot be assigned to a factor
+      if (is.factor(status) && length(declared_transitions(dat$control)) > 0) {
+        status <- as.character(status)
+      }
     } else {
       # the initial numbers are read only here, where they are needed, so that
       # a missing one stops with an error naming it
@@ -242,12 +247,15 @@ init_status.net <- function(dat) {
         status[sample_ids(which(group == 2),
                           size = get_init(dat, "i.num.g2"))] <- "i"
       }
-      if (type == "SIR") {
-        status[sample_ids(which(group == 1 & status == "s"),
-                          size = get_init(dat, "r.num"))] <- "r"
-        if (groups == 2) {
-          status[sample_ids(which(group == 2 & status == "s"),
-                            size = get_init(dat, "r.num.g2"))] <- "r"
+      # Other states of the model, from those still susceptible. Only a model
+      # with a built-in type needs a number for every one
+      for (state in setdiff(get_model_states(dat), c("s", "i"))) {
+        for (g in sort(unique(group))) {
+          size <- get_init(dat, paste0(state, ".num", group_suffix(g)),
+                           override.null.error = type == "None")
+          if (!is.null(size)) {
+            status[sample_ids(which(group == g & status == "s"), size = size)] <- state
+          }
         }
       }
     }
@@ -255,6 +263,7 @@ init_status.net <- function(dat) {
   } else {
     status <- get_attr(dat, "status") # already copied in copy_nwattr_to_datattr
   }
+  check_declared_model(dat, status)
 
 
   ## Set up TEA status
@@ -285,7 +294,7 @@ init_status.net <- function(dat) {
   ## Set up inf.time vector
   if (type == "None") {
     infTime <- rep(NA, num)
-    idsInf <- idsInf <- which(status == "i")
+    idsInf <- which(status %in% get_infected_states(dat))
     infTime[idsInf] <- 1
     dat <- set_attr(dat, "infTime", infTime)
   } else {

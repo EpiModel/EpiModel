@@ -48,7 +48,8 @@ control.net(
     .Machine$integer.max),
   save.diss.stats = TRUE,
   dat.updates = NULL,
-  ...
+  ...,
+  infected.status = "i"
 )
 }
 \arguments{
@@ -286,6 +287,11 @@ useful if nodal attributes appearing in one network model depend on
 nodal degrees in a different network.}
 
 \item{...}{Additional control settings passed to model.}
+
+\item{infected.status}{The disease status that \code{\link{infection.net}} and \code{\link{infection.2g.net}} give
+to people when they are infected. The default of \code{"i"} makes them infectious from the next
+time step. Models with a latent period use another status, such as \code{"e"}, and a module that
+moves people on from there, which \code{\link[=net_transitions]{net_transitions()}} can build.}
 }
 \value{
 An EpiModel object of class \code{control.net}.
@@ -381,6 +387,8 @@ functions. New modules may be added to the workflow at each time step by passing
 via the \code{...} argument. Consult the
 \href{https://epimodel.github.io/sismid/9_extending/mod9-Intro.html}{Extending EpiModel}
 section of the Network Modeling for Epidemics course materials.
+\code{\link[=net_transitions]{net_transitions()}} builds a module for the progression between disease states from a list of the
+transitions and their probabilities.
 One may remove existing modules, such as \code{arrivals.FUN}, from the workflow by setting
 the parameter value for that argument to \code{NULL}.
 }

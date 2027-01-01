@@ -88,11 +88,12 @@ epidemic model solved with \code{\link[=dcm]{dcm()}}.
 }
 \details{
 This function plots epidemiological outcomes from a deterministic
-compartmental model solved with \code{\link[=dcm]{dcm()}}. Depending on the number of
-model runs (sensitivity analyses) and number of groups, the default plot is
-the fractional proportion of each compartment in the model over time. The
+compartmental model solved with \code{\link[=dcm]{dcm()}}. The default plot
+is the size of each compartment over time, or of the infected compartments
+when the model has several runs (sensitivity analyses). The
 specific compartments or flows to plot may be set using the \code{y}
 parameter, and in multiple run models the specific run may also be specified.
+New models written by hand have no default, so \code{y} is required.
 }
 \section{The \code{popfrac} Argument}{
 
@@ -139,7 +140,7 @@ init <- init.dcm(s.num = 1000, i.num = 1, r.num = 0)
 control <- control.dcm(type = "SIR", nsteps = 100, dt = 0.25)
 mod <- dcm(param, init, control)
 
-# Plot disease prevalence by default
+# Plot the number infected by default
 plot(mod)
 
 # Plot prevalence of susceptibles

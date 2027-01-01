@@ -229,6 +229,8 @@ The extension API allows custom models with arbitrary disease states, demographi
 
 **Extension model setup:** Set `type = NULL` in `control.net()` and pass custom module functions (e.g., `infection.FUN = my_infect`).
 
+**Declared transitions (v2.7.1):** `net_transitions(ei.flow = transition("e", "i", prob = ~ ei.rate))` builds a progression module, usually passed as `recovery.FUN`, and `control.net(infected.status = "e")` makes the built-in infection modules put new infections in `"e"` (`se.flow`). The states then come from `get_model_states()`, which `prevalence.net()`, `departures.net()`, and `init_status.net()` loop over. `dcm_transitions()` does the same for `dcm()`, with `rate =` in place of `prob =`, and returns a function for `control.dcm(new.mod = )`.
+
 **Key control.net parameters:** `resimulate.network = TRUE` (for feedback/demography), `tergmLite = TRUE` (20-50x faster), `epi.by = "attr"` (stratified stats), `nwstats.formula` (track network stats).
 
 ### Removed and Renamed Arguments

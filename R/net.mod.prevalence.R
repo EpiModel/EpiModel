@@ -9,7 +9,8 @@
 #' This network utility is used during the [netsim()] simulation
 #' process to efficiently query the current size of each state or compartment
 #' in the model at any given timestep. For a two-group network, the current
-#' state size for each group and overall is provided.
+#' state size for each group is provided. The states are those of the model
+#' `type`, or those declared with [net_transitions()].
 #'
 #' @inherit recovery.net return
 #'
@@ -17,180 +18,48 @@
 #' @keywords netUtils internal
 #'
 prevalence.net <- function(dat, at) {
-  active <- get_attr(dat, "active")
-
-  type <- get_control(dat, "type", override.null.error = TRUE)
-  type <- if (is.null(type)) "None" else type
-
+  active <- get_attr(dat, "active") == 1
+  status <- get_attr(dat, "status")[active]
   groups <- get_param(dat, "groups")
-
-  # Subset attr to active == 1
-  attr_list <- get_attr_list(dat)
-  l <- lapply(seq_along(attr_list), function(x) attr_list[[x]][active == 1])
-  names(l) <- names(attr_list)
-  l$active <- l$infTime <- NULL
-
-  status <- l$status
+  states <- get_model_states(dat)
+  # The outputs are for one or two groups. A custom model may have more
+  if (groups > 2) {
+    return(dat)
+  }
 
   ## Subsetting for epi.by control
   ebn <- get_control(dat, "epi.by", override.null.error = TRUE)
   if (!is.null(ebn)) {
-    by_attr <- get_attr(dat, ebn, override.null.error = TRUE)[active == 1]
+    by_attr <- get_attr(dat, ebn, override.null.error = TRUE)[active]
     # Values that nobody had before, such as one that new arrivals bring
     dat <- add_epi_by_vals(dat, by_attr)
     ebv <- dat$run$epi.by.vals
     ebun <- paste0(".", ebn, ebv)
-    assign(ebn, by_attr)
     if (is.null(by_attr) || length(ebv) == 0) {
       # no node has had a value of the attribute yet
       ebn <- NULL
     }
   }
 
-  if (groups == 1) {
-    dat <- set_epi(dat, "s.num", sum(status == "s"))
+  # Count the nodes in `is_in`, overall and for each value of `epi.by`
+  count <- function(dat, name, is_in) {
+    dat <- set_epi(dat, name, sum(is_in))
     if (!is.null(ebn)) {
       for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("s.num", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(status == "s" & get(ebn) == ebv[i])
-        )
+        dat <- set_epi(dat, paste0(name, ebun[i]), sum(is_in & by_attr == ebv[i]))
       }
     }
-
-    dat <- set_epi(dat, "i.num", sum(status == "i"))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("i.num", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(status == "i" & get(ebn) == ebv[i])
-        )
-      }
-    }
-
-    if (type == "SIR") {
-      dat <- set_epi(dat, "r.num", sum(status == "r"))
-      if (!is.null(ebn)) {
-        for (i in seq_along(ebun)) {
-          ebn.temp <- paste0("r.num", ebun[i])
-          dat <- set_epi(
-            dat,
-            ebn.temp,
-            sum(status == "r" & get(ebn) == ebv[i])
-          )
-        }
-      }
-    }
-    dat <- set_epi(dat, "num", length(status))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("num", ebun[i])
-        dat <- set_epi(dat, ebn.temp, sum(get(ebn) == ebv[i]))
-      }
-    }
+    dat
   }
 
-  if (groups == 2) {
-    group <- get_attr(dat, "group")
-    group <- group[active == 1]
-
-    dat <- set_epi(dat, "s.num", sum(status == "s" & group == 1))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("s.num", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(status == "s" & group == 1 & get(ebn) == ebv[i])
-        )
-      }
+  for (g in seq_len(groups)) {
+    in_group <- if (groups == 2) get_attr(dat, "group")[active] == g else rep(TRUE, length(status))
+    for (state in states) {
+      dat <- count(dat, paste0(state, ".num", group_suffix(g)), status == state & in_group)
     }
-    dat <- set_epi(dat, "i.num", sum(status == "i" & group == 1))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("i.num", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(status == "i" & group == 1 & get(ebn) == ebv[i])
-        )
-      }
-    }
-    if (type == "SIR") {
-      dat <- set_epi(dat, "r.num", sum(status == "r" & group == 1))
-      if (!is.null(ebn)) {
-        for (i in seq_along(ebun)) {
-          ebn.temp <- paste0("r.num", ebun[i])
-          dat <- set_epi(
-            dat,
-            ebn.temp,
-            sum(status == "r" & group == 1 & get(ebn) == ebv[i])
-          )
-        }
-      }
-    }
-    dat <- set_epi(dat, "num", sum(group == 1))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("num", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(group == 1 & get(ebn) == ebv[i])
-        )
-      }
-    }
-    dat <- set_epi(dat, "s.num.g2", sum(status == "s" & group == 2))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("s.num.g2", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(status == "s" & group == 2 & get(ebn) == ebv[i])
-        )
-      }
-    }
-    dat <- set_epi(dat, "i.num.g2", sum(status == "i" & group == 2))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("i.num.g2", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(status == "i" & group == 2 & get(ebn) == ebv[i])
-        )
-      }
-    }
-    if (type == "SIR") {
-      dat <- set_epi(dat, "r.num.g2", sum(status == "r" & group == 2))
-      if (!is.null(ebn)) {
-        for (i in seq_along(ebun)) {
-          ebn.temp <- paste0("r.num.g2", ebun[i])
-          dat <- set_epi(
-            dat,
-            ebn.temp,
-            sum(status == "r" & group == 2 & get(ebn) == ebv[i])
-          )
-        }
-      }
-    }
-    dat <- set_epi(dat, "num.g2", sum(group == 2))
-    if (!is.null(ebn)) {
-      for (i in seq_along(ebun)) {
-        ebn.temp <- paste0("num.g2", ebun[i])
-        dat <- set_epi(
-          dat,
-          ebn.temp,
-          sum(group == 2 & get(ebn) == ebv[i])
-        )
-      }
-    }
+    dat <- count(dat, paste0("num", group_suffix(g)), in_group)
   }
+
   return(dat)
 }
 
@@ -219,7 +88,7 @@ add_epi_by_vals <- function(dat, vals) {
 # only the counts with these names.
 add_epi_by_counts <- function(x, old_vals, new_vals, outputs = NULL) {
   epi <- x$epi
-  counts <- c("s.num", "i.num", if (isTRUE(x$control$type == "SIR")) "r.num", "num")
+  counts <- c(paste0(get_model_states(x), ".num"), "num")
   if (isTRUE(x$param$groups == 2)) {
     counts <- c(counts, paste0(counts, ".g2"))
   }

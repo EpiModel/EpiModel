@@ -51,6 +51,9 @@ saveout.dcm <- function(df, s, param, control, out = NULL) {
   # Remove NA's from flows by setting last value to penultimate value
   ns <- nrow(out$epi[[1]])
   lr.na <- sapply(out$epi, function(x) is.na(x[ns, s]) & !is.na(x[ns - 1, s]))
+  if (inherits(control$new.mod, "dcm_transitions")) {
+    lr.na <- lr.na & names(out$epi) %in% names(attr(control$new.mod, "transitions"))
+  }
   wh.lr.na <- as.numeric(which(lr.na == TRUE))
   if (length(wh.lr.na) > 0) {
     for (jj in wh.lr.na) {

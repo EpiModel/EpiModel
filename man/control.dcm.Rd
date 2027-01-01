@@ -96,6 +96,8 @@ model functions.
 
 These new models may be input and solved with \code{\link[=dcm]{dcm()}} using the
 \code{new.mod} argument, which requires as input a model function.
+\code{\link[=dcm_transitions]{dcm_transitions()}} writes the model function from a list of the flows between
+compartments, for models that do not need to be written by hand.
 }
 
 \section{Custom Solvers}{
