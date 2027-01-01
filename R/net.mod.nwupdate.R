@@ -21,7 +21,9 @@ nwupdate.net <- function(dat, at) {
   resimulate.network <- get_control(dat, "resimulate.network")
 
   ## Vital Dynamics
-  arrivals <- which(active == 1 & entrTime == at)
+  # Arrivals include those who departed later in the same step, who must be on
+  # the network to be removed from it below
+  arrivals <- which(entrTime == at)
   departures <- which(active == 0 & exitTime == at)
 
   nArrivals <- length(arrivals)
