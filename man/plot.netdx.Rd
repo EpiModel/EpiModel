@@ -21,7 +21,7 @@
   mean.lty = 1,
   qnts = 0.5,
   qnts.col = NULL,
-  qnts.alpha = 0.5,
+  qnts.alpha = 0.3,
   qnts.smooth = TRUE,
   targ.line = TRUE,
   targ.col = NULL,
@@ -29,7 +29,7 @@
   targ.lty = 2,
   plots.joined = NULL,
   legend = NULL,
-  grid = FALSE,
+  grid = NULL,
   xlim = NULL,
   xlab = NULL,
   ylim = NULL,
@@ -67,8 +67,7 @@ whether or not to impute starting times for relationships extant at
 the start of the simulation. Defaults to \code{TRUE} when
 \code{type = "duration"}.}
 
-\item{sim.lines}{If \code{TRUE}, plot individual simulation lines. Default is
-to plot lines for one-group models but not for two-group models.}
+\item{sim.lines}{If \code{TRUE}, plot individual simulation lines.}
 
 \item{sim.col}{Vector of any standard R color format for simulation lines.}
 
@@ -76,24 +75,28 @@ to plot lines for one-group models but not for two-group models.}
 
 \item{mean.line}{If \code{TRUE}, plot mean of simulations across time.}
 
-\item{mean.smooth}{If \code{TRUE}, use a loess smoother on the mean line.}
+\item{mean.smooth}{If \code{TRUE}, smooth the mean line with Friedman's super
+smoother (see \code{\link[stats:supsmu]{stats::supsmu()}}), which lowers sharp peaks slightly. Use
+\code{FALSE} to plot the mean at each time step.}
 
 \item{mean.col}{Vector of any standard R color format for mean lines.}
 
 \item{mean.lwd}{Line width for mean lines.}
 
-\item{mean.lty}{Line type for mean lines.}
+\item{mean.lty}{Line type for mean lines. The default is solid, and dashed for
+the second group in the default plot of a two-group model.}
 
 \item{qnts}{If numeric, plot polygon of simulation quantiles based on the
-range implied by the argument (see details). If \code{FALSE}, suppress
-polygon from plot.}
+range implied by the argument (see details). A vector plots one polygon
+for each range. If \code{FALSE}, suppress polygon from plot.}
 
 \item{qnts.col}{Vector of any standard R color format for polygons.}
 
 \item{qnts.alpha}{Transparency level for quantile polygons, where 0 =
 transparent and 1 = opaque (see \code{adjustcolor} function).}
 
-\item{qnts.smooth}{If \code{TRUE}, use a loess smoother on quantile polygons.}
+\item{qnts.smooth}{If \code{TRUE}, smooth the edges of the quantile polygons in the
+same way.}
 
 \item{targ.line}{If \code{TRUE}, plot target or expected value line for
 the statistic of interest.}
@@ -110,8 +113,9 @@ versus one plot per statistic if \code{FALSE}.}
 
 \item{legend}{If \code{TRUE}, plot default legend.}
 
-\item{grid}{If \code{TRUE}, a grid is added to the background of plot
-(see \code{\link[=grid]{grid()}} for details), with default of nx by ny.}
+\item{grid}{The default, \code{NULL}, draws light horizontal grid lines behind the
+data. If \code{TRUE}, vertical lines are added (see \code{\link[=grid]{grid()}}), and if
+\code{FALSE} there is no grid.}
 
 \item{xlim}{the x limits (x1, x2) of the plot.  Note that \code{x1 > x2}
     is allowed and leads to a \sQuote{reversed axis}.

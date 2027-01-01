@@ -16,20 +16,20 @@
   sim.alpha = NULL,
   popfrac = FALSE,
   qnts = 0.5,
-  qnts.alpha = 0.5,
+  qnts.alpha = 0.3,
   qnts.smooth = TRUE,
   mean.line = TRUE,
   mean.smooth = TRUE,
   add = FALSE,
   mean.lwd = 2,
-  mean.lty = 1,
+  mean.lty = NULL,
   xlim = NULL,
   ylim = NULL,
   main = NULL,
   xlab = NULL,
   ylab = NULL,
   sim.lines = FALSE,
-  grid = FALSE,
+  grid = NULL,
   leg.cex = 0.8,
   ...
 )
@@ -66,24 +66,28 @@ mean across simulations at the specified time step.}
 (see details).}
 
 \item{qnts}{If numeric, plot polygon of simulation quantiles based on the
-range implied by the argument (see details). If \code{FALSE}, suppress
-polygon from plot.}
+range implied by the argument (see details). A vector plots one polygon
+for each range. If \code{FALSE}, suppress polygon from plot.}
 
 \item{qnts.alpha}{Transparency level for quantile polygons, where 0 =
 transparent and 1 = opaque (see \code{adjustcolor} function).}
 
-\item{qnts.smooth}{If \code{TRUE}, use a loess smoother on quantile polygons.}
+\item{qnts.smooth}{If \code{TRUE}, smooth the edges of the quantile polygons in the
+same way.}
 
 \item{mean.line}{If \code{TRUE}, plot mean of simulations across time.}
 
-\item{mean.smooth}{If \code{TRUE}, use a loess smoother on the mean line.}
+\item{mean.smooth}{If \code{TRUE}, smooth the mean line with Friedman's super
+smoother (see \code{\link[stats:supsmu]{stats::supsmu()}}), which lowers sharp peaks slightly. Use
+\code{FALSE} to plot the mean at each time step.}
 
 \item{add}{If \code{TRUE}, new plot window is not called and lines are added
 to existing plot window.}
 
 \item{mean.lwd}{Line width for mean lines.}
 
-\item{mean.lty}{Line type for mean lines.}
+\item{mean.lty}{Line type for mean lines. The default is solid, and dashed for
+the second group in the default plot of a two-group model.}
 
 \item{xlim}{the x limits (x1, x2) of the plot.  Note that \code{x1 > x2}
     is allowed and leads to a \sQuote{reversed axis}.
@@ -100,11 +104,11 @@ the limits from the range of the values plotted.}
 
 \item{ylab}{a label for the y axis, defaults to a description of \code{y}.}
 
-\item{sim.lines}{If \code{TRUE}, plot individual simulation lines. Default is
-to plot lines for one-group models but not for two-group models.}
+\item{sim.lines}{If \code{TRUE}, plot individual simulation lines.}
 
-\item{grid}{If \code{TRUE}, a grid is added to the background of plot
-(see \code{\link[=grid]{grid()}} for details), with default of nx by ny.}
+\item{grid}{The default, \code{NULL}, draws light horizontal grid lines behind the
+data. If \code{TRUE}, vertical lines are added (see \code{\link[=grid]{grid()}}), and if
+\code{FALSE} there is no grid.}
 
 \item{leg.cex}{Legend scale size.}
 

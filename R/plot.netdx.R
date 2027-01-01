@@ -196,9 +196,9 @@ plot.netdx <- function(x, type = "formation", method = "l", sims = NULL,
                        sim.col = NULL, sim.lwd = NULL, mean.line = TRUE,
                        mean.smooth = TRUE, mean.col = NULL, mean.lwd = 2,
                        mean.lty = 1, qnts = 0.5, qnts.col = NULL,
-                       qnts.alpha = 0.5, qnts.smooth = TRUE, targ.line = TRUE,
+                       qnts.alpha = 0.3, qnts.smooth = TRUE, targ.line = TRUE,
                        targ.col = NULL, targ.lwd = 2, targ.lty = 2,
-                       plots.joined = NULL, legend = NULL, grid = FALSE,
+                       plots.joined = NULL, legend = NULL, grid = NULL,
                        xlim = NULL, xlab = NULL, ylim = NULL, ylab = NULL,
                        momentary = FALSE, window = NULL, maxdeg = NULL,
                        unique.partners = TRUE, ...) {
@@ -281,8 +281,8 @@ plot.netdx <- function(x, type = "formation", method = "l", sims = NULL,
   data <- sel$data
   nmstats <- sel$nmstats
   targets <- sel$targets
-  # sims only used to subset data in dynamic case
-  if (x$dynamic) data <- data[, , sims, drop = FALSE]
+  # the simulations of static diagnostics are in the rows
+  data <- if (x$dynamic) data[, , sims, drop = FALSE] else data[sims, , , drop = FALSE]
 
   plot_stats_table(
     data = data,

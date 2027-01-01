@@ -8,9 +8,9 @@ plot_degree_dist <- function(dists, method = "l", maxdeg = NULL,
                              sim.lines = FALSE, sim.col = NULL, sim.lwd = NULL,
                              mean.line = TRUE, mean.col = NULL, mean.lwd = 2,
                              mean.lty = 1, qnts = 0.5, qnts.col = NULL,
-                             qnts.alpha = 0.5, draw_legend = NULL, grid = FALSE,
+                             qnts.alpha = 0.3, draw_legend = NULL, grid = NULL,
                              xlim = NULL, ylim = NULL, xlab = NULL, ylab = NULL,
-                             ...) {
+                             main = NULL, ...) {
 
   method <- match.arg(method, c("l", "b"))
   nseries <- length(dists)
@@ -44,30 +44,21 @@ plot_degree_dist <- function(dists, method = "l", maxdeg = NULL,
   degs <- seq_len(ndeg) - 1
 
   ## Color palettes, following plot.netsim: blue then red
-  bpal <- c(4, 2, 3, 5:100)
+  bpal <- epi_colors(nseries)
   sim.col <- rep(NVL(sim.col, bpal), length.out = nseries)
   mean.col <- rep(NVL(mean.col, bpal), length.out = nseries)
-  qnts.col <- adjustcolor(rep(NVL(qnts.col, bpal), length.out = nseries),
-                          qnts.alpha)
+  qnts.col <- rep(NVL(qnts.col, bpal), length.out = nseries)
   sim.lwd <- NVL(sim.lwd, max(c(1 - nsims * 0.05, 0.5)))
 
-  draw_qnts <- is.numeric(qnts) && nsims > 1
-  if (draw_qnts) {
-    if (qnts < 0 || qnts > 1) {
-      stop("qnts must be between 0 and 1")
-    }
-    qnt.probs <- c((1 - qnts) / 2, 1 - (1 - qnts) / 2)
-    qnt.bands <- lapply(mats, function(m) {
-      apply(m, 1, quantile, probs = qnt.probs, na.rm = TRUE)
-    })
-  }
+  qnts <- if (is.numeric(qnts) && nsims > 1) check_qnts(qnts)
+  bands <- lapply(mats, get_bands, qnts, qnts.smooth = FALSE, time = degs)
 
   xlab <- NVL(xlab, "Degree")
   ylab <- NVL(ylab, "Proportion of Nodes")
   ylim <- NVL(ylim, c(0, 1.05 * max(unlist(c(
     lapply(mats, rowMeans),
     if (isTRUE(sim.lines)) mats,
-    if (isTRUE(draw_qnts)) qnt.bands
+    band_values(bands)
   )))))
 
   draw_legend <- NVL(draw_legend, nseries > 1)
@@ -85,16 +76,11 @@ plot_degree_dist <- function(dists, method = "l", maxdeg = NULL,
   }
 
   if (method == "l") {
-    plot(NULL, xlim = NVL(xlim, range(degs)), ylim = ylim, type = "n",
-         xlab = xlab, ylab = ylab, xaxt = "n", ...)
-    axis(1, at = ticks, labels = tick.labs)
+    plot_frame(NVL(xlim, range(degs)), ylim, xlab, ylab, main, grid, ...,
+               xticks = list(at = ticks, labels = tick.labs))
 
     for (j in seq_len(nseries)) {
-      if (isTRUE(draw_qnts)) {
-        polygon(c(degs, rev(degs)),
-                c(qnt.bands[[j]][1, ], rev(qnt.bands[[j]][2, ])),
-                col = qnts.col[j], border = NA)
-      }
+      draw_bands(bands[[j]], qnts.col[j], qnts.alpha)
       if (isTRUE(sim.lines)) {
         apply(mats[[j]], 2, function(y) {
           lines(degs, y, lwd = sim.lwd, col = sim.col[j])
@@ -107,12 +93,9 @@ plot_degree_dist <- function(dists, method = "l", maxdeg = NULL,
       }
     }
 
-    if (isTRUE(grid)) {
-      grid()
-    }
     if (isTRUE(draw_legend)) {
-      legend("topright", legend = legend.txt, lwd = 2, col = mean.col,
-             cex = 0.75, bg = "white")
+      place_legend(lapply(mats, function(m) list(x = degs, y = rowMeans(m))),
+                   legend = legend.txt, lwd = 2, col = mean.col, cex = 0.8)
     }
   }
 
@@ -122,26 +105,38 @@ plot_degree_dist <- function(dists, method = "l", maxdeg = NULL,
 
     ## bar labels are drawn from the tick set rather than by barplot itself,
     ## which thins them unpredictably when the degree axis is long
-    bar.args <- list(height = heights, beside = TRUE, ylim = ylim,
-                     xlab = xlab, ylab = ylab, axisnames = FALSE, ...)
-    bar.args$col <- NVL(bar.args$col, mean.col)
-    mids <- do.call(barplot, bar.args)
-    axis(1, at = colMeans(mids)[match(ticks, degs)], labels = tick.labs,
-         lty = 0)
+    dots <- list(...)
+    own <- own_axes(names(dots))
+    bar.args <- modifyList(
+      list(height = heights, beside = TRUE, ylim = ylim, xlab = xlab, ylab = ylab, main = main,
+           axisnames = FALSE, axes = own, col = mean.col, border = NA),
+      dots
+    )
+    ## the window first, then the grid, then the bars on top of it
+    mids <- do.call(barplot, modifyList(bar.args, list(col = "transparent", border = "transparent")),
+                    quote = TRUE)
+    if (!own) {
+      draw_axis(2, dots[names(dots) %in% axis_args])
+    }
+    if (!isFALSE(grid)) {
+      plot_grid(NULL)
+    }
+    do.call(barplot, modifyList(bar.args, list(add = TRUE, axes = FALSE, ann = FALSE)), quote = TRUE)
+    if (!isFALSE(dots$axes) && NVL(dots$xaxt, par("xaxt")) != "n") {
+      axis(1, at = colMeans(mids)[match(ticks, degs)], labels = tick.labs, lty = 0)
+    }
 
-    if (isTRUE(draw_qnts)) {
-      for (j in seq_len(nseries)) {
-        segments(mids[j, ], qnt.bands[[j]][1, ], mids[j, ],
-                 qnt.bands[[j]][2, ])
+    ## narrower ranges are drawn as thicker lines
+    for (j in seq_len(nseries)) {
+      for (k in seq_along(qnts)) {
+        segments(mids[j, ], bands[[j]][[k]]$lower, mids[j, ], bands[[j]][[k]]$upper,
+                 lwd = 2 * k - 1)
       }
     }
 
-    if (isTRUE(grid)) {
-      grid(nx = NA, ny = NULL)
-    }
     if (isTRUE(draw_legend)) {
       legend("topright", legend = legend.txt, pch = 15, col = bar.args$col,
-             cex = 0.75, bg = "white")
+             cex = 0.8, bty = "n")
     }
   }
 }

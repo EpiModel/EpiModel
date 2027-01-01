@@ -4,7 +4,9 @@
 #'              model simulated with [icm()].
 #'
 #' @param x An `EpiModel` model object of class `icm`.
-#' @param y Output compartments or flows from `icm` object to plot. -------
+#' @param add If `TRUE`, new plot window is not called and lines are added
+#'        to existing plot window.
+#' @param y Output compartments or flows from `icm` object to plot.
 #' @param sims A vector of simulation numbers to plot. The plot then describes
 #'        those simulations alone: the mean line and quantile bands are
 #'        calculated over them, not over the full set.
@@ -35,13 +37,18 @@
 #' quantile range. By default, the interquartile range is shown: that is the
 #' middle 50\% of the data. This is specified by `qnts=0.5`. To show the
 #' middle 95\% of the data, specify `qnts=0.95`. To toggle off the polygons
-#' where they are plotted by default, specify `qnts=FALSE`.
+#' where they are plotted by default, specify `qnts=FALSE`. To show both ranges,
+#' with the wider one lighter, specify `qnts=c(0.5, 0.95)`.
+#'
+#' The default colors are those of [epi_colors()]. In the default plot of
+#' a two-group model, the lines of the second group are dashed. To compare several models, plot a
+#' list of them (see [plot.list()]).
 #'
 #' @method plot icm
 #' @export
 #'
 #' @keywords plot
-#' @seealso [icm()]
+#' @seealso [icm()], [plot.list()]
 #'
 #' @examples
 #' \donttest{
@@ -73,213 +80,17 @@
 plot.icm <- function(x, y = NULL, popfrac = FALSE, sim.lines = FALSE,
                      sims = NULL, sim.col = NULL, sim.lwd = NULL,
                      sim.alpha = NULL, mean.line = TRUE, mean.smooth = TRUE,
-                     mean.col = NULL, mean.lwd = 2, mean.lty = 1, qnts = 0.5,
-                     qnts.col = NULL, qnts.alpha = 0.5, qnts.smooth = TRUE,
-                     legend = NULL, leg.cex = 0.8, grid = FALSE, add = FALSE,
+                     mean.col = NULL, mean.lwd = 2, mean.lty = NULL, qnts = 0.5,
+                     qnts.col = NULL, qnts.alpha = 0.3, qnts.smooth = TRUE,
+                     legend = NULL, leg.cex = 0.8, grid = NULL, add = FALSE,
                      xlim = NULL, ylim = NULL, main = "", xlab = "Time",
                      ylab = NULL,
                      ...) {
 
-  ## Model dimensions and class ##
-  nsteps <- x$control$nsteps
-  offset <- epi_start(x) - 1
-  nsims <- x$control$nsims
-  if (is.null(sims)) {
-    sims <- seq_len(nsims)
-  }
-  if (max(sims) > nsims || min(sims) < 1) {
-    stop("Set sim to between 1 and ", nsims)
-  }
-
-  ## `sims` selects the simulations the plot describes, so the data is
-  ## restricted to them here and every summary drawn below is calculated over
-  ## the same set
-  x <- subset_epi_sims(x, sims)
-  nsims <- x$control$nsims
-  sims <- seq_len(nsims)
-  if (is.null(x$param$groups) || !is.numeric(x$param$groups)) {
-    x$param$groups <- 1
-  }
-  groups <- x$param$groups
-
-
-  ## Compartments ##
-  nocomp <- is.null(y)
-  if (nocomp) {
-    legend <- if (is.null(legend)) TRUE else legend
-    if (groups == 1) {
-      y <- grep(".num$", names(x$epi), value = TRUE)
-    }
-    if (groups == 2) {
-      if (inherits(x, "icm")) {
-        y <- c(grep(".num$", names(x$epi), value = TRUE),
-               grep(".num.g2$", names(x$epi), value = TRUE))
-      }
-    }
-  } else if (!all(y %in% names(x$epi))) {
-    stop("Specified y is not available in object")
-  }
-  lcomp <- length(y)
-
-
-  ## Color palettes ##
-
-  # Main color palette
-  bpal <- c(4, 2, 3, 5:100)
-
-  # Mean line
-  if (is.null(mean.col)) {
-    mean.col <- bpal
-  } else if (length(mean.col) < lcomp) {
-    mean.col <- rep(mean.col, lcomp)
-  }
-  mean.pal <- adjustcolor(mean.col, 0.9)
-
-  # Quantile bands
-  if (is.null(qnts.col)) {
-    qnts.col <- bpal
-  } else if (length(qnts.col) < lcomp) {
-    qnts.col <- rep(qnts.col, lcomp)
-  }
-  qnts.pal <- adjustcolor(qnts.col, qnts.alpha)
-
-  # Sim lines
-  if (is.null(sim.lwd)) {
-    sim.lwd <- rep(0.75, lcomp)
-  } else {
-    if (length(sim.lwd) < lcomp) {
-      sim.lwd <- rep(sim.lwd, lcomp)
-    }
-  }
-
-  if (is.null(sim.col)) {
-    sim.col <- bpal
-  } else {
-    if (length(sim.col) < lcomp) {
-      sim.col <- rep(sim.col, lcomp)
-    }
-  }
-
-  if (is.null(sim.alpha) && nsims == 1) {
-    sim.alpha <- 0.9
-  } else if (is.null(sim.alpha) && nsims > 1) {
-    sim.alpha <- max(c(0.05, 1 - log10(nsims) / 3))
-  }
-  sim.pal <- adjustcolor(sim.col, sim.alpha)
-
-  ## Prevalence calculations ##
-  x <- denom(x, y, popfrac)
-
-  # Compartment max
-  if (!popfrac) {
-    min.prev <- min(sapply(y, function(comps) min(x$epi[[comps]], na.rm = TRUE)))
-    max.prev <- max(sapply(y, function(comps) max(x$epi[[comps]], na.rm = TRUE)))
-  } else {
-    min.prev <- 0
-    max.prev <- 1
-  }
-
-
-  ## Missing args ##
-  if (is.null(xlim)) {
-    xlim <- c(offset, offset + nsteps)
-  }
-
-  #Initialize ylim min max values
-  qnt.min <- 1E10
-  qnt.max <- -1E10
-  mean.min <- 1E10
-  mean.max <- -1E10
-
-  ## Quantile and mean line setup (used in both ylim calc and drawing) ##
-  if (qnts == FALSE || nsims == 1) {
-    disp.qnts <- FALSE
-  } else {
-    disp.qnts <- TRUE
-  }
-  if (disp.qnts && (qnts > 1 || qnts < 0)) {
-    stop("qnts must be between 0 and 1")
-  }
-
-  if (mean.line) {
-    if (length(mean.lwd) < lcomp) {
-      mean.lwd <- rep(mean.lwd, lcomp)
-    }
-    if (length(mean.lty) < lcomp) {
-      mean.lty <- rep(mean.lty, lcomp)
-    }
-  }
-
-  ## Quantiles - ylim min max ##
-  if (disp.qnts) {
-    qnt.min <- draw_qnts(x, y, qnts, qnts.pal, qnts.smooth, "epi", 0, "min", offset)
-    qnt.max <- draw_qnts(x, y, qnts, qnts.pal, qnts.smooth, "epi", 0, "max", offset)
-  }
-
-  ## Mean lines - ylim max ##
-  if (mean.line) {
-    mean.min <- draw_means(x, y, mean.smooth, mean.lwd,
-                           mean.pal, mean.lty, "epi", 0, "min", offset)
-    mean.max <- draw_means(x, y, mean.smooth, mean.lwd,
-                           mean.pal, mean.lty, "epi", 0, "max", offset)
-  }
-
-  # Dynamic scaling based on sim.lines and mean lines and quantile bands
-  if (is.null(ylim) && (popfrac || sim.lines)) {
-    ylim <- c(min.prev, max.prev)
-  } else if (is.null(ylim) && !popfrac && !sim.lines &&
-               (mean.line || disp.qnts)) {
-    ylim <- pad_range(min(qnt.min, mean.min), max(qnt.max, mean.max))
-  }
-
-  if (is.null(ylab)) {
-    ylab <- if (popfrac) "Prevalence" else "Number"
-  }
-
-  ## Main plot window ##
-  if (!add) {
-    plot(1, 1, type = "n", bty = "n",
-         xlim = xlim, ylim = ylim,
-         xlab = xlab, ylab = ylab, main = main, ...)
-  }
-
-
-  ## Quantiles - Plotting ##
-  if (disp.qnts) {
-    draw_qnts(x, y, qnts, qnts.pal, qnts.smooth, "epi", 1, "max", offset)
-  }
-
-  ## Simulation lines ##
-  if (sim.lines) {
-    for (j in seq_len(lcomp)) {
-      for (i in sims) {
-        lines(seq_len(nrow(x$epi[[y[j]]])) + offset,
-              x$epi[[y[j]]][, i], lwd = sim.lwd[j], col = sim.pal[j],
-              type = line_type(x$epi[[y[j]]][, i]), pch = 16)
-      }
-    }
-  }
-
-
-  ## Mean lines - plotting ##
-  if (mean.line) {
-    draw_means(x, y, mean.smooth, mean.lwd, mean.pal, mean.lty,
-               "epi", 1, "max", offset)
-  }
-
-  ## Grid
-  if (grid) {
-    grid()
-  }
-
-  ## Legends ##
-  if (!is.null(legend) && legend) {
-    if (groups == 2 && nocomp) {
-      leg.lty <- mean.lty
-    } else {
-      leg.lty <- 1
-    }
-    legend("topright", legend = y, lty = leg.lty, lwd = 2,
-           col = mean.pal, cex = leg.cex, bg = "white")
-  }
+  plot_epi(
+    x, y, sims, legend, mean.col, qnts.col, sim.lwd, sim.col, sim.alpha,
+    popfrac, qnts, qnts.alpha, qnts.smooth, mean.line, mean.smooth, add,
+    mean.lwd, mean.lty, xlim, ylim, main, xlab, ylab, sim.lines, grid,
+    leg.cex, ...
+  )
 }

@@ -185,12 +185,12 @@
 #' @import ergm network networkLite networkDynamic tergm ggplot2
 #' @importFrom deSolve dede ode
 #' @importFrom RColorBrewer brewer.pal brewer.pal.info
-#' @importFrom graphics abline arrows axis barplot boxplot grid legend lines mtext par plot points
-#' @importFrom graphics polygon segments text title
-#' @importFrom grDevices col2rgb colorRampPalette rgb adjustcolor
+#' @importFrom graphics plot.default abline arrows axis barplot box boxplot grid legend lines mtext par plot points
+#' @importFrom graphics axTicks polygon segments strwidth text title
+#' @importFrom grDevices col2rgb colorRampPalette hcl.colors rgb adjustcolor
 #' @importFrom stats complete.cases quantile rbinom rgeom sd setNames simulate
 #' @importFrom stats supsmu terms.formula update dgeom coef na.omit
-#' @importFrom utils head tail packageVersion combn
+#' @importFrom utils modifyList head tail packageVersion combn
 #' @importFrom ape as.phylo collapse.singles
 #' @importFrom lazyeval lazy_dots lazy_eval
 #' @importFrom statnet.common trim_env set.control.class check.control.class NVL paste.and .Deprecate_once

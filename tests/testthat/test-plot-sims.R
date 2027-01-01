@@ -1,7 +1,7 @@
 context("plot sims selection for stochastic models")
 
-# `plot.icm` and `plot_netsim_epi` are sibling paths over the same summary
-# statistics, so the `sims` behavior is checked identically for both.
+# `plot.icm` and `plot.netsim` draw the same summary statistics, so the `sims`
+# behavior is checked identically for both.
 
 # Capture what a plot call draws, by mocking the two drawing functions used for
 # the mean line, the simulation lines, and the quantile band.

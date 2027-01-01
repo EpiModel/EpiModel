@@ -79,9 +79,9 @@ test_that("smoothed lines stay within the data and bands do not cross", {
   set.seed(2)
   dat <- matrix(rpois(60 * 5, rep(c(rep(0, 5), 1:55), 5)), 60)
   expect_gte(min(get_means(dat, TRUE)$y), 0)
-  band <- get_qnts(dat, 0.5, TRUE)$y
-  expect_gte(min(band), 0)
-  expect_true(all(rev(band[61:120]) >= band[1:60]))
+  band <- get_bands(dat, 0.5, TRUE)[[1]]
+  expect_gte(min(band$lower), 0)
+  expect_true(all(band$lower <= band$upper))
 })
 
 test_that("a statistic with no data does not shift the others", {
@@ -122,14 +122,17 @@ test_that("network and diagnostic plots use main, sim.col, and ylim", {
   for (type in c("epi", "formation", "duration", "dissolution", "network")) {
     expect_true("My title" %in% drawn_titles(plot(sim, type = type, main = "My title")))
   }
+  dists <- list(cumulative = data.frame(degree = 0:1, prop = c(0.4, 0.6), sim = 1))
   for (method in c("l", "b")) {
     expect_true("My title" %in% drawn_titles(plot(dx, method = method, main = "My title")))
+    expect_true("My title" %in% drawn_titles(plot_degree_dist(dists, method = method, main = "My title")))
   }
   expect_true("My title" %in% drawn_titles(plot(dx, stats = "edges", main = "My title")))
 
   pdf(NULL)
   on.exit(dev.off(), add = TRUE)
-  expect_equal(unique(line_args(plot(dx, stats = "edges", sim.lines = TRUE, sim.col = "red"), "col")), "red")
+  cols <- line_args(plot(dx, stats = "edges", sim.lines = TRUE, sim.col = "red"), "col")
+  expect_equal(cols, c("red", "red", "black"))
   plot(dx, method = "b", ylim = c(0, 500))
   expect_gte(par("usr")[4], 500)
   dx$stats.table.formation$Target[1] <- 300

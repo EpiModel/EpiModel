@@ -18,6 +18,7 @@ S3method(merge,netsim)
 S3method(plot,dcm)
 S3method(plot,epi.data.frame)
 S3method(plot,icm)
+S3method(plot,list)
 S3method(plot,netdx)
 S3method(plot,netsim)
 S3method(plot,transmat)
@@ -99,6 +100,7 @@ export(discord_edgelist)
 export(dissolution_coefs)
 export(edgelist_censor)
 export(edges_correct)
+export(epi_colors)
 export(epiweb)
 export(geom_bands)
 export(get_args)
@@ -261,13 +263,16 @@ importFrom(grDevices,
   adjustcolor,
   col2rgb,
   colorRampPalette,
+  hcl.colors,
   rgb
 )
 importFrom(graphics,
   abline,
   arrows,
+  axTicks,
   axis,
   barplot,
+  box,
   boxplot,
   grid,
   legend,
@@ -275,9 +280,11 @@ importFrom(graphics,
   mtext,
   par,
   plot,
+  plot.default,
   points,
   polygon,
   segments,
+  strwidth,
   text,
   title
 )
@@ -317,6 +324,7 @@ importFrom(tibble,
 importFrom(utils,
   combn,
   head,
+  modifyList,
   packageVersion,
   tail
 )

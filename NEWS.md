@@ -6,6 +6,12 @@
 
 -   `netsim_scenarios()` runs a list of scenarios in batches, `merge_netsim_scenarios()` and `merge_netsim_scenarios_tibble()` merge the batch files, `get_scenarios_batches_infos()` and `get_scenarios_tibble_infos()` list them, and `make_restart_pool()`, `validate_restart_pool()` and `netsim_path_wrapper()` build, check and run from a pool of single simulation restart points. These functions come from EpiModelHPC and add no new dependency; EpiModelHPC keeps the `slurmworkflow` step templates that run the same code on a SLURM cluster. `.scenarios_setup()`, `.run_batch()` and `.batch_plan()` are exported for those step templates and are not meant to be called directly. The new *Running Scenarios in Batches and From Restart Pools* vignette describes the workflow. Compared to EpiModelHPC, `netsim_scenarios()` runs its batches in the current session instead of a `callr` subprocess, and no longer has a `libraries` argument: it attached the packages in the session running the batches, but not in the `multisession` workers running the simulations, so it never worked as intended outside of `multicore` plans. Module code written in a script must call package functions with `pkg::`. Passing `libraries` gives a warning. `netsim_path_wrapper()` now warns, like `netsim()`, when user code refers to global objects or attached packages that the workers do not have (#1104).
 
+-   `plot()` of a list of models, such as `plot(list(mod1, mod2))`, compares them on one set of axes, with one color per model and limits that fit them all; the list can hold `netsim()`, `icm()`, and single-run `dcm()` models, and data frames of the first two, and several outputs in `y` get one panel each (#1204).
+
+-   The built-in plots have new defaults: colors that readers with color blindness can tell apart, a light grid, lighter quantile bands, dashed lines for group 2, and a legend placed away from the data. `grid = FALSE` removes the grid (#1204).
+
+-   `qnts` in the plot methods now takes several ranges, such as `qnts = c(0.5, 0.95)`, and draws a band for each, and `epi_colors()` returns the default plot colors for use in added lines and legends (#1204).
+
 ### BUG FIXES
 
 -   `netsim()` no longer deletes the whole `.checkpoint.dir` after a successful run, only the checkpoint files it wrote and then the directory if it is empty (#1105).
@@ -48,6 +54,8 @@
 -   The default limits of `plot()` no longer cut off negative values, and for `dcm()` models they now fit outputs below 1, such as rates (#1203).
 -   Smoothed means and quantile bands now stay within the range of the data; they could previously show negative counts (#1203).
 -   `as.phylo.transmat()` and `plot()` of a transmission matrix now stop with a clear error when the matrix includes reinfection, which cannot be drawn as a tree (#1203).
+-   `plot()` for static `netdx()` diagnostics now draws only the simulations in `sims`, which it previously ignored (#1204).
+-   Epidemic plots with a log axis now have default limits that fit the data, and `dcm()` models with one time step are drawn as points; both previously gave an empty or squeezed plot (#1204).
 -   `comp_plot()` keeps the panels set with `par(mfrow = )`, and `geom_bands()` works when the aesthetics are set in `ggplot()` (#1203).
 
 ### OTHER
@@ -56,6 +64,7 @@
 -   `inst/bench/sis-10k.R` is a reference case that prints the `netsim()` time per step of each module, and a new test fails when its step time, relative to a CPU reference timed in the same process, exceeds 1.5 times a stored baseline (EpiModel/EpiModelHIV-p#428).
 -   `netsim()` and `netdx()` with `ncores > 1` now warn when modules or network model formulas refer to global objects or functions from attached packages, which multisession workers do not have, and `?netsim` has a new Parallel Simulation section on making such code self-contained (#1104).
 -   `netsim()` now stops with an error naming the module when a module returns `dat` with an R attribute set on it, which is what happens when magrittr is attached after EpiModel and masks `set_attr()` (#1120).
+-   `plot()` of `icm()` and `netsim()` models is faster with many simulations and time steps, about 15 times for 250 simulations of 3,000 steps, and these plots and those of their data frames now share one function (#1204, #1018).
 -   `get_posit_ids()` and `is_active_unique_ids()` are faster at 100,000 nodes, with identical output: a few unique IDs are found by binary search (#1147).
 -   `dissolution_coefs()` now warns when a duration is at or above 90% of the departure ceiling, `1 / (2 * d.rate - d.rate^2)`, naming the duration, and its error at the ceiling gives the ceiling and points at the duration before `d.rate` (#1138).
 -   `?netsim` and `?recovery.net` now explain that infection runs before recovery within a time step, so a node can recover in the step it was infected, and show how to prevent it with a custom recovery module (#1132).
