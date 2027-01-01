@@ -1085,8 +1085,9 @@ get_degree <- function(x) {
 #' Without it, the rows are labeled from 1, as in the output of [icm()] and
 #' [netsim()], including restarted simulations.
 #'
-#' For `netsim` objects, the network statistics are truncated along with the
-#' epi trackers, as both hold one row per time step. With `reset.time = TRUE`,
+#' For `netsim` objects, the network statistics, including those of partnership
+#' duration and dissolution, are truncated along with the epi trackers, as all
+#' of them hold one row per time step. With `reset.time = TRUE`,
 #' the times of the attribute history, the raw records, the transmission
 #' matrix, and the cumulative edgelist are shifted to the new time steps as
 #' well, so that [get_attr_at()], [get_transmat()] and [make_networkDynamic()]
@@ -1190,14 +1191,28 @@ truncate_sim.netsim <- function(x, at, reset.time = TRUE) {
   rows <- (at - epi_start(x) + 1):(x$control$nsteps)
   x <- truncate_sim.icm(x, at = at, reset.time = reset.time)
 
-  # the network statistics hold one row per time step, like the epi trackers
+  # the network statistics, and the duration and dissolution statistics, hold
+  # one row per time step, like the epi trackers
+  keep_rows <- function(d) {
+    if (is.null(d)) return(NULL)
+    d <- d[intersect(rows, seq_len(nrow(d))), , drop = FALSE]
+    structure(d, ess = ess(d))
+  }
   if (!is.null(x$stats$nwstats)) {
     x$stats$nwstats <- lapply(x$stats$nwstats, function(nwstats) {
       if (is.null(nwstats)) return(NULL)
-      lapply(nwstats, function(d) {
-        if (is.null(d)) return(NULL)
-        d <- d[intersect(rows, seq_len(nrow(d))), , drop = FALSE]
-        structure(d, ess = ess(d))
+      lapply(nwstats, keep_rows)
+    })
+  }
+  if (!is.null(x$diss.stats)) {
+    x$diss.stats <- lapply(x$diss.stats, function(diss.stats) {
+      if (is.null(diss.stats)) return(NULL)
+      lapply(diss.stats, function(ds) {
+        # a layer without an edges-only dissolution model has none
+        if (is.null(ds)) return(NULL)
+        elts <- c("meanage", "meanageimputed", "propdiss")
+        ds[elts] <- lapply(ds[elts], keep_rows)
+        ds
       })
     })
   }

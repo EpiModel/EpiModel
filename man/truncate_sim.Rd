@@ -44,8 +44,9 @@ the \code{plot} and \code{summary} methods, and \code{\link[=comp_plot]{comp_plo
 Without it, the rows are labeled from 1, as in the output of \code{\link[=icm]{icm()}} and
 \code{\link[=netsim]{netsim()}}, including restarted simulations.
 
-For \code{netsim} objects, the network statistics are truncated along with the
-epi trackers, as both hold one row per time step. With \code{reset.time = TRUE},
+For \code{netsim} objects, the network statistics, including those of partnership
+duration and dissolution, are truncated along with the epi trackers, as all
+of them hold one row per time step. With \code{reset.time = TRUE},
 the times of the attribute history, the raw records, the transmission
 matrix, and the cumulative edgelist are shifted to the new time steps as
 well, so that \code{\link[=get_attr_at]{get_attr_at()}}, \code{\link[=get_transmat]{get_transmat()}} and \code{\link[=make_networkDynamic]{make_networkDynamic()}}
