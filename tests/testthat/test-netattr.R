@@ -29,6 +29,33 @@ test_that("Updating attributes in open populations", {
   expect_is(sim1, "netsim")
 })
 
+test_that("group 2 arrivals do not stop when group 1 is empty (#1200)", {
+  skip_on_cran()
+  nw <- network_initialize(n = 20)
+  nw <- set_vertex_attribute(nw, "group", rep(1:2, each = 10))
+  est <- netest(nw, ~edges, 8, dissolution_coefs(~offset(edges), 10), verbose = FALSE)
+  init <- init.net(i.num = 1, i.num.g2 = 1)
+
+  # everyone in group 1 departs at step 2
+  arrivals_g2 <- function(a.rate.g2, tergmLite) {
+    param <- param.net(inf.prob = 0, inf.prob.g2 = 0, a.rate = 0, a.rate.g2 = a.rate.g2,
+                       ds.rate = 1, di.rate = 1, ds.rate.g2 = 0, di.rate.g2 = 0)
+    control <- control.net(type = "SI", nsteps = 5, nsims = 1, resimulate.network = TRUE,
+                           tergmLite = tergmLite, verbose = FALSE)
+    sim <- netsim(est, param, init, control)
+    expect_equal(sim$epi$num$sim1, c(10, 0, 0, 0, 0))
+    expect_equal(sim$epi$a.flow$sim1[-1], rep(0, 4))
+    expect_equal(diff(sim$epi$num.g2$sim1), sim$epi$a.flow.g2$sim1[-1])
+    sim$epi$a.flow.g2$sim1[-1]
+  }
+  for (tergmLite in c(TRUE, FALSE)) {
+    # one arrival per person in group 2 at each step
+    expect_equal(arrivals_g2(1, tergmLite), c(10, 20, 40, 80))
+    # without a rate of its own, group 2 has arrivals by the size of group 1
+    expect_equal(arrivals_g2(NA, tergmLite), rep(0, 4))
+  }
+})
+
 test_that("SIR model with epi.by parameter", {
   skip_on_cran()
   nw <- network_initialize(n = 50)
