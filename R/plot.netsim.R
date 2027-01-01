@@ -637,7 +637,7 @@ plot_netsim_stats <- function(x, type, sims, stats, network, duration.imputed,
     xlim = xlim, xlab = xlab,
     ylim = ylim, ylab = ylab,
     # network statistics follow the epi trackers of a truncated object
-    time.offset = if (type == "formation") epi_start(x) - 1L else 0L,
+    time.offset = epi_start(x) - 1L,
     ...
   )
 }
