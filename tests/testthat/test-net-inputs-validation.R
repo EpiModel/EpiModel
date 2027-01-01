@@ -117,6 +117,67 @@ test_that("update_params turns arrivals and departures on and off (#1202)", {
   expect_identical(epi, run(ref))
 })
 
+test_that("netsim sets the defaults of param.net() that are missing (#1211, #1212)", {
+  nw <- network_initialize(n = 50)
+  est <- netest(nw, ~edges, 20, dissolution_coefs(~offset(edges), 10), verbose = FALSE)
+  run <- function(param, type = "SI", ...) {
+    set.seed(1)
+    control <- control.net(type = type, nsteps = 5, nsims = 1, verbose = FALSE, ...)
+    sim <- netsim(est, param, init.net(i.num = 10), control)
+    sim[c("param", "epi")]
+  }
+  as_table <- function(...) {
+    values <- c(...)
+    data.frame(param = names(values), value = as.character(values), type = "numeric")
+  }
+  expect_same_run <- function(param, ref, ...) {
+    x <- run(param, ...)
+    y <- run(ref, ...)
+    expect_setequal(names(x$param), names(y$param))
+    expect_identical(x$param[names(y$param)], y$param[names(y$param)])
+    expect_identical(x$epi, y$epi)
+  }
+
+  # from a table, which keeps only its own parameters
+  tables <- list(as_table(inf.prob = 0.5),
+                 as_table(inf.prob = 0.5, act.rate = 2, inter.eff = 0.5),
+                 as_table(inf.prob = 0.5, inter.eff = 0.5, inter.start = 3),
+                 as_table(inf.prob = 0.5, a.rate = 0.1, ds.rate = 0.1, di.rate = 0.1))
+  for (tbl in tables) {
+    param <- param.net_from_table(tbl)
+    expect_named(param, tbl$param)
+    expect_same_run(param, param.net(data.frame.params = tbl))
+  }
+  expect_same_run(param.net_from_table(tables[[2]]), param.net(data.frame.params = tables[[2]]),
+                  type = NULL, infection.FUN = infection.net)
+
+  # with rates added to or removed from a table that has a value of `vital`
+  closed <- param.net_to_table(param.net(inf.prob = 0.5))
+  rates <- as_table(a.rate = 0.1, ds.rate = 0.1, di.rate = 0.1)
+  open <- param.net_to_table(param.net(data.frame.params = rbind(closed, rates)))
+  for (tbl in list(closed, rbind(closed, rates), open, open[!open$param %in% rates$param, ])) {
+    expect_same_run(param.net_from_table(tbl), param.net(data.frame.params = tbl))
+  }
+  expect_identical(param.net_to_table(param.net_from_table(open)), open)
+
+  # from update_params(), where a scenario can then change `inter.start`
+  param <- update_params(param.net(inf.prob = 0.5), list(inter.eff = 1))
+  expect_equal(param$inter.start, 1)
+  expect_same_run(param, param.net(inf.prob = 0.5, inter.eff = 1))
+  param$inter.start <- NULL
+  expect_same_run(param, param.net(inf.prob = 0.5, inter.eff = 1))
+  late <- list(inter.eff = 1, inter.start = 3)
+  expect_same_run(update_params(param.net(inf.prob = 0.5), late), do.call(param.net, c(inf.prob = 0.5, late)))
+
+  # the checks of param.net() still apply
+  expect_error(run(param.net_from_table(as_table(inf.prob = 0.5, inf.prob.m2 = 0.5))),
+               "\\.m2 suffix have been removed")
+
+  # a value set by the user stays
+  expect_false(run(update_params(param.net(inf.prob = 0.5, a.rate = 0.1, ds.rate = 0.1, di.rate = 0.1),
+                                 list(vital = FALSE)))$param$vital)
+})
+
 test_that("init.net rejects conflicting initial-condition arguments", {
   expect_error(init.net(i.num = 10, status.vector = rep("s", 10)),
                "i.num OR status.vector")

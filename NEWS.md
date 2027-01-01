@@ -18,6 +18,8 @@
 -   `netsim()` now stops with an error at the start when a control updater sets a module (such as `infection.FUN`) or `module.order`; it previously reported the change and ignored it (#1131).
 -   `netsim()` now skips a parameter or control updater that has no values, which could stop the run, and stops with an error when an updater sets a value to `NULL`, which was ignored (#1179).
 -   Arrival and departure rates added with `update_params()` to parameters that had none are now used; they were previously ignored (#1202).
+-   The output of `param.net_from_table()` now works in `netsim()` as it does through `param.net(data.frame.params = )`: the defaults are set, and arrivals and departures follow the rates in the table (#1211).
+-   `update_params()` now sets `inter.start` to 1 when it adds an `inter.eff` and there is no `inter.start`; `netsim()` previously stopped (#1212).
 -   Fix `dedup_cumulative_edgelist()`, which invented spells across gaps, left overlaps, and closed ongoing spells, so `get_forward_reachable()` and `get_backward_reachable()` could report false paths on its output (#1106).
 -   `netsim()` now stops with an error when a built-in model has `NA` in `init.net(status.vector = )`, which could make the numbers susceptible and infected `NA` at every step, or in `infTime.vector` for an infected node (#1184).
 -   The `"current"` rule of `attr.rules` in `control.net()`, which is the default, no longer counts nodes that have already departed when `tergmLite = FALSE`, so results change for models with both arrivals and departures that use it (#1166).
