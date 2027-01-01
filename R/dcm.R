@@ -197,7 +197,15 @@ dcm <- function(param, init, control) {
 
   # Print model option ------------------------------------------------------
   if (control$print.mod == TRUE) {
+    if (inherits(model, "dcm_transitions")) {
+      return(print(model, code = TRUE))
+    }
     return(print(model))
+  }
+
+  # Inputs of a model built with dcm_transitions()
+  if (inherits(model, "dcm_transitions")) {
+    init <- init_dcm_transitions(model, param, init)
   }
 
 
@@ -261,24 +269,30 @@ dcm <- function(param, init, control) {
            call. = FALSE)
     }
 
+    func <- model
+    if (inherits(model, "dcm_transitions")) {
+      check_dcm_rates(model, times[1], t0, all.p)
+      func <- dcm_solver_fun(model)
+    }
+
     ## Differential equation solvers
     if (!is.null(control$solver)) {
       df <- data.frame(control$solver(y = t0,
                                       times = times,
-                                      func = model,
+                                      func = func,
                                       parms = all.p,
                                       control = control))
     } else if (control$dede == FALSE) {
       df <- data.frame(do.call(ode, c(list(y = t0,
                                            times = times,
-                                           func = model,
+                                           func = func,
                                            parms = all.p,
                                            method = control$odemethod),
                                       control$ode.args)))
     } else {
       df <- data.frame(do.call(dede, c(list(y = t0,
                                             times = times,
-                                            func = model,
+                                            func = func,
                                             parms = all.p),
                                        control$ode.args)))
     }
