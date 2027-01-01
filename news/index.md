@@ -128,6 +128,9 @@
   given seed, and the epidemic itself with
   [`by_infection_duration()`](https://epimodel.github.io/EpiModel/reference/by_infection_duration.md)
   ([\#1186](https://github.com/EpiModel/EpiModel/issues/1186)).
+- In two-group models with an `a.rate.g2`, arrivals into group 2 no
+  longer stop once group 1 is empty
+  ([\#1200](https://github.com/EpiModel/EpiModel/issues/1200)).
 - [`trim_netest()`](https://epimodel.github.io/EpiModel/reference/trim_netest.md)
   no longer modifies the `netest` object passed to it when the model was
   fit with `nested.edapprox = FALSE` or `edapprox = FALSE`
