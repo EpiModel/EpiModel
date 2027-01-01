@@ -20,6 +20,11 @@ param.net_from_table(long.param.df)
 
 A list object of class `param.net`, which can be passed to
 [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md).
+It holds only the parameters in the table:
+[`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+sets the defaults of
+[`param.net()`](https://epimodel.github.io/EpiModel/reference/param.net.md),
+such as an `act.rate` of 1, for the others.
 
 ## long.param.df
 

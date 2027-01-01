@@ -94,6 +94,19 @@
   [`update_params()`](https://epimodel.github.io/EpiModel/reference/update_params.md)
   to parameters that had none are now used; they were previously ignored
   ([\#1202](https://github.com/EpiModel/EpiModel/issues/1202)).
+- The output of
+  [`param.net_from_table()`](https://epimodel.github.io/EpiModel/reference/param.net_from_table.md)
+  now works in
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  as it does through `param.net(data.frame.params = )`: the defaults are
+  set, and arrivals and departures follow the rates in the table
+  ([\#1211](https://github.com/EpiModel/EpiModel/issues/1211)).
+- [`update_params()`](https://epimodel.github.io/EpiModel/reference/update_params.md)
+  now sets `inter.start` to 1 when it adds an `inter.eff` and there is
+  no `inter.start`;
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  previously stopped
+  ([\#1212](https://github.com/EpiModel/EpiModel/issues/1212)).
 - Fix
   [`dedup_cumulative_edgelist()`](https://epimodel.github.io/EpiModel/reference/dedup_cumulative_edgelist.md),
   which invented spells across gaps, left overlaps, and closed ongoing
