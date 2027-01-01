@@ -107,6 +107,8 @@
 <li>
 <code><a href="../reference/netsim.html">netsim()</a></code> now handles nodes that arrive and depart in the same time step, which can happen when <code>module.order</code> has arrivals before departures; it previously stopped with an error or, with <code>tergmLite = TRUE</code>, could leave the network with the wrong size (<a href="https://github.com/EpiModel/EpiModel/issues/1201" class="external-link">#1201</a>).</li>
 <li>
+<code><a href="../reference/netsim.html">netsim()</a></code> no longer stops when everyone has departed and the formation model or <code>nwstats.formula</code> uses a nodal attribute; the network statistics are then 0 (<a href="https://github.com/EpiModel/EpiModel/issues/1213" class="external-link">#1213</a>).</li>
+<li>
 <code><a href="../reference/get_attr.html">remove_node_attr()</a></code> and <code><a href="../reference/delete_attr.html">delete_attr()</a></code> called with an empty ID vector now leave <code>dat</code> unchanged instead of dropping every node from every attribute (<a href="https://github.com/EpiModel/EpiModel/issues/1142" class="external-link">#1142</a>).</li>
 <li>
 <code><a href="../reference/get_attr.html">get_attr()</a></code>, <code><a href="../reference/get_attr.html">set_attr()</a></code>, and <code><a href="../reference/get_attr.html">remove_node_attr()</a></code> now stop with an error when <code>posit_ids</code> holds <code>NA</code> or values below 1 (<a href="https://github.com/EpiModel/EpiModel/issues/1143" class="external-link">#1143</a>).</li>

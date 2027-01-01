@@ -176,6 +176,10 @@
   previously stopped with an error or, with `tergmLite = TRUE`, could
   leave the network with the wrong size
   ([\#1201](https://github.com/EpiModel/EpiModel/issues/1201)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  no longer stops when everyone has departed and the formation model or
+  `nwstats.formula` uses a nodal attribute; the network statistics are
+  then 0 ([\#1213](https://github.com/EpiModel/EpiModel/issues/1213)).
 - [`remove_node_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md)
   and
   [`delete_attr()`](https://epimodel.github.io/EpiModel/reference/delete_attr.md)
