@@ -130,12 +130,16 @@ plot.icm <- function(x, y = NULL, popfrac = FALSE, sim.lines = FALSE,
   # Mean line
   if (is.null(mean.col)) {
     mean.col <- bpal
+  } else if (length(mean.col) < lcomp) {
+    mean.col <- rep(mean.col, lcomp)
   }
   mean.pal <- adjustcolor(mean.col, 0.9)
 
   # Quantile bands
   if (is.null(qnts.col)) {
     qnts.col <- bpal
+  } else if (length(qnts.col) < lcomp) {
+    qnts.col <- rep(qnts.col, lcomp)
   }
   qnts.pal <- adjustcolor(qnts.col, qnts.alpha)
 
@@ -225,8 +229,7 @@ plot.icm <- function(x, y = NULL, popfrac = FALSE, sim.lines = FALSE,
     ylim <- c(min.prev, max.prev)
   } else if (is.null(ylim) && !popfrac && !sim.lines &&
                (mean.line || disp.qnts)) {
-    ylim <- c(min(qnt.min * 0.9, mean.min * 0.9),
-              max(qnt.max * 1.1, mean.max * 1.1))
+    ylim <- pad_range(min(qnt.min, mean.min), max(qnt.max, mean.max))
   }
 
   if (is.null(ylab)) {

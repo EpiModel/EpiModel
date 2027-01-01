@@ -35,7 +35,7 @@
 #'    theme_minimal()
 #' }
 #'
-geom_bands <- function(mapping, lower = 0.25, upper = 0.75, alpha = 0.25, ...) {
+geom_bands <- function(mapping = NULL, lower = 0.25, upper = 0.75, alpha = 0.25, ...) {
   stat_summary(mapping,
                geom = "ribbon",
                fun.min = function(x) quantile(x, lower),

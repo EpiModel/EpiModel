@@ -1,16 +1,19 @@
 # Helper function to convert a `data.frame` obtained with
 # `as.data.frame(netsim)` back into an `epi` list format.
 df2epi <- function(x) {
-  n_steps <- max(x$time) - min(x$time) + 1L
+  first <- min(x$time)
+  n_steps <- max(x$time) - first + 1L
   sims <- unique(x$sim)
-  n_sims <- length(sims)
-  colnames <- paste0("sim", sims)
+  # values are placed by time and simulation, so the rows can be in any order
+  cells <- cbind(x$time - first + 1L, match(x$sim, sims))
   epi_names <- setdiff(names(x), c("time", "sim"))
   sapply(
     epi_names,
     \(nme) {
-      t <- as.data.frame(matrix(x[[nme]], nrow = n_steps, ncol = n_sims))
-      names(t) <- colnames
+      t <- matrix(NA, nrow = n_steps, ncol = length(sims))
+      t[cells] <- x[[nme]]
+      t <- as.data.frame(t)
+      names(t) <- paste0("sim", sims)
       t
     },
     USE.NAMES = TRUE,
@@ -39,12 +42,22 @@ plot.epi.data.frame <- function(x, y = NULL, sims = NULL, legend = NULL,
                                 ylim = NULL, main = NULL, xlab = NULL, ylab = NULL,
                                 sim.lines = FALSE, grid = FALSE, leg.cex = 0.8,
                                 ...) {
+  ## `sims` refers to the simulation numbers in the data frame, which may hold
+  ## only some of the simulations of the model
+  ids <- unique(x$sim)
+  if (!is.null(sims)) {
+    if (!all(sims %in% ids)) {
+      stop("sims must be among the simulations in the data frame")
+    }
+    sims <- match(sims, ids)
+  }
   ntemp <- list(
     epi = df2epi(x),
+    param = list(groups = if (any(grepl("\\.num\\.g2$", names(x)))) 2 else 1),
     control = list(
       nsteps = max(x$time) - min(x$time) + 1L,
       epi.start = min(x$time),
-      nsims = max(x$sim)
+      nsims = length(ids)
     )
   )
   plot_netsim_epi(

@@ -231,7 +231,7 @@ plot.netsim <- function(x, type = "epi", y = NULL, popfrac = FALSE,
 
   if (type == "network") {
     plot_netsim_network(x, at, sims, network, shp.g2, col.status, vertex.cex,
-                        ...)
+                        main = NVL(main, ""), ...)
   } else if (type == "epi") {
     plot_netsim_epi(
       x, y, sims, legend, mean.col, qnts.col, sim.lwd, sim.col, sim.alpha,
@@ -244,7 +244,8 @@ plot.netsim <- function(x, type = "epi", y = NULL, popfrac = FALSE,
       x, type, sims, stats, network, duration.imputed, method, sim.lines,
       sim.col, sim.lwd, mean.line, mean.smooth, mean.col, mean.lwd, mean.lty,
       qnts, qnts.col, qnts.alpha, qnts.smooth, targ.line, targ.col, targ.lwd,
-      targ.lty, plots.joined, legend, grid, xlim, xlab, ylim, ylab, ...
+      targ.lty, plots.joined, legend, grid, xlim, xlab, ylim, ylab,
+      main = main, ...
     )
   }
 }
@@ -391,10 +392,16 @@ plot_netsim_epi <- function(x, y = NULL, sims = NULL, legend = NULL,
 
   # Mean line
   mean.col <- if (is.null(mean.col)) bpal else mean.col
+  if (length(mean.col) < lcomp) {
+    mean.col <- rep(mean.col, lcomp)
+  }
   mean.pal <- adjustcolor(mean.col, 0.9)
 
   # Quantile bands
   qnts.col <- if (is.null(qnts.col)) bpal else qnts.col
+  if (length(qnts.col) < lcomp) {
+    qnts.col <- rep(qnts.col, lcomp)
+  }
   qnts.pal <- adjustcolor(qnts.col, qnts.alpha)
 
   # Sim lines
@@ -479,10 +486,7 @@ plot_netsim_epi <- function(x, y = NULL, sims = NULL, legend = NULL,
     ylim <- c(min.prev, max.prev)
   } else if (is.null(ylim) && !popfrac && !sim.lines &&
                (mean.line || disp.qnts)) {
-    ylim <- c(
-      min(qnt.min * 0.9, mean.min * 0.9),
-      max(qnt.max * 1.1, mean.max * 1.1)
-    )
+    ylim <- pad_range(min(qnt.min, mean.min), max(qnt.max, mean.max))
   }
 
   main <- if (is.null(main)) "" else main

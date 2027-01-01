@@ -143,18 +143,22 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
   x <- denom(x, y, popfrac)
 
 
-  ## Compartment ymax calculations
+  ## Compartment limits
   if (popfrac == FALSE) {
-    allmax <- sapply(1:lcomp, function(i) max(x$epi[[y[i]]], na.rm = TRUE))
-    ymax <- ceiling(max(allmax))
+    ymin <- min(0, sapply(y, function(nm) min(x$epi[[nm]], na.rm = TRUE)))
+    ymax <- max(sapply(y, function(nm) max(x$epi[[nm]], na.rm = TRUE)))
+    if (ymax > 1) {
+      ymax <- ceiling(ymax)
+    }
   } else {
+    ymin <- 0
     ymax <- 1
   }
 
 
   ## Defaults for ylim, xlim
   if (is.null(ylim)) {
-    ylim <- c(0, ymax)
+    ylim <- c(ymin, ymax)
   }
 
   if (is.null(xlim)) {
@@ -273,10 +277,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
         }
       }
       if (use.brewer == FALSE) {
-        pal <- adjustcolor(rep(col, lcomp), alpha)
-        if (groups == 2 && noy == TRUE) {
-          pal <- adjustcolor(rep(col, times = 2), alpha)
-        }
+        pal <- adjustcolor(rep(col, length.out = lcomp), alpha)
       }
     }
   }
@@ -312,7 +313,7 @@ plot.dcm <- function(x, y = NULL, popfrac = FALSE, run = NULL, col = NULL,
     if (nruns == 1) {
       for (i in 1:lcomp) {
         lines(x$control$timesteps, x$epi[[y[i]]][, 1],
-              lwd = lwd, lty = lty[i], col = pal[i])
+              lwd = lwd[i], lty = lty[i], col = pal[i])
       }
     }
     if (nruns > 1) {
