@@ -150,6 +150,12 @@
   now ignores the `infTime.vector` too, and it warns when `r.num`, or
   the split of `i.num` and `i.num.g2` between groups, differs from the
   network ([\#1185](https://github.com/EpiModel/EpiModel/issues/1185)).
+- [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  now handles nodes that arrive and depart in the same time step, which
+  can happen when `module.order` has arrivals before departures; it
+  previously stopped with an error or, with `tergmLite = TRUE`, could
+  leave the network with the wrong size
+  ([\#1201](https://github.com/EpiModel/EpiModel/issues/1201)).
 - [`remove_node_attr()`](https://epimodel.github.io/EpiModel/reference/get_attr.md)
   and
   [`delete_attr()`](https://epimodel.github.io/EpiModel/reference/delete_attr.md)
