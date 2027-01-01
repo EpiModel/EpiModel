@@ -169,6 +169,12 @@
   [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
   previously gave their ties the wrong duration and left out the ties of
   arrivals ([\#1168](https://github.com/EpiModel/EpiModel/issues/1168)).
+- [`truncate_sim()`](https://epimodel.github.io/EpiModel/reference/truncate_sim.md)
+  for
+  [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md)
+  models now also truncates the duration and dissolution statistics, so
+  their plots and the printed table no longer use the steps that were
+  cut ([\#1205](https://github.com/EpiModel/EpiModel/issues/1205)).
 - `apportion_lr(shuffled = TRUE)` now returns the right value when asked
   for a single number; it previously returned a random number up to that
   value ([\#1165](https://github.com/EpiModel/EpiModel/issues/1165)).

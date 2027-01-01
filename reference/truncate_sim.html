@@ -126,8 +126,9 @@ row kept is stored in <code>control$epi.start</code>, from which <code><a href="
 the <code>plot</code> and <code>summary</code> methods, and <code><a href="comp_plot.html">comp_plot()</a></code> label the time steps.
 Without it, the rows are labeled from 1, as in the output of <code><a href="icm.html">icm()</a></code> and
 <code><a href="netsim.html">netsim()</a></code>, including restarted simulations.</p>
-<p>For <code>netsim</code> objects, the network statistics are truncated along with the
-epi trackers, as both hold one row per time step. With <code>reset.time = TRUE</code>,
+<p>For <code>netsim</code> objects, the network statistics, including those of partnership
+duration and dissolution, are truncated along with the epi trackers, as all
+of them hold one row per time step. With <code>reset.time = TRUE</code>,
 the times of the attribute history, the raw records, the transmission
 matrix, and the cumulative edgelist are shifted to the new time steps as
 well, so that <code><a href="get_attr_at.html">get_attr_at()</a></code>, <code><a href="get_transmat.html">get_transmat()</a></code> and <code><a href="make_networkDynamic.html">make_networkDynamic()</a></code>

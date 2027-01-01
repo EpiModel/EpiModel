@@ -57,8 +57,9 @@ output of
 [`netsim()`](https://epimodel.github.io/EpiModel/reference/netsim.md),
 including restarted simulations.
 
-For `netsim` objects, the network statistics are truncated along with
-the epi trackers, as both hold one row per time step. With
+For `netsim` objects, the network statistics, including those of
+partnership duration and dissolution, are truncated along with the epi
+trackers, as all of them hold one row per time step. With
 `reset.time = TRUE`, the times of the attribute history, the raw
 records, the transmission matrix, and the cumulative edgelist are
 shifted to the new time steps as well, so that
